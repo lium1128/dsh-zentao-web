@@ -15,6 +15,7 @@ import { loadConfig, saveConfig, passwordFromConfig } from './lib/store.mjs'
 import { TOOL_DEFS, validateActArgs, summarizeList, summarizeDetail, summarizeAction } from './lib/tool-defs.mjs'
 import { renderJson } from './lib/render.mjs'
 import { normalizeBaseInput } from './lib/web.mjs'
+import { collectOverview } from './lib/overview.mjs'
 
 export const name = 'dsh-zentao-web'
 export const inject = ['tools']
@@ -140,12 +141,19 @@ function registerRoutes(ctx, engine) {
 
     route('test', async () => engine.test())
 
-    route('list', (body) => engine.list({
-      kind: ['bug', 'story', 'task'].includes(body.kind) ? body.kind : 'bug',
-      filter: ['assignedTo', 'openedBy', 'assignedBy', 'resolvedBy'].includes(body.filter) ? body.filter : 'assignedTo',
-      page: Math.max(1, Number(body.page) || 1),
-      pageSize: Math.min(100, Math.max(1, Number(body.pageSize) || 20)),
-    }))
+    route('overview', () => collectOverview(engine))
+
+    route('list', (body) => {
+      const kind = ['bug', 'story', 'task'].includes(body.kind) ? body.kind : 'bug'
+      // Let engine.list reject a non-native bucket instead of quietly
+      // substituting assignedTo (the old route used to hide that mistake).
+      const filter = typeof body.filter === 'string' && body.filter ? body.filter : 'assignedTo'
+      return engine.list({
+        kind, filter,
+        page: Math.max(1, Number(body.page) || 1),
+        pageSize: Math.min(100, Math.max(1, Number(body.pageSize) || 20)),
+      })
+    })
 
     route('detail', (body) => engine.detail(body.kind, body.id))
 

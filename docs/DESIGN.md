@@ -29,19 +29,30 @@
 
 - `lib/web.mjs` — 无依赖；`resolveSite` 用任意入口 URL 都行（origin 或 /biz 或深层链接）
 - `lib/work.mjs` — 归一化 list 项与详情（`stripHtml`）
+- `lib/overview.mjs` — 概览：聚合四个原生桶、去重、逾期/到期/高优、优先队列与采样标记
 - `lib/actions.mjs` — 参数校验 + 动作 POST
 - `lib/engine.mjs` — 会话缓存 key=baseUrl|account|password；session-expired 自动重登一次
 - `lib/store.mjs` — 共享配置（0600 原子写）
-- `index.js` — DSH Host 路由 `/api/zentao-web/{state,settings,test,list,detail,act}` + 三个工具
+- `index.js` — DSH Host 路由 `/api/zentao-web/{state,settings,test,overview,list,detail,act}` + 三个工具
 - `client/client.js` — 主面板 `main` slot + 侧栏 `sidebar.panellist`
 
-## 面板界面（v0.2.0）
+## 面板界面（v0.3.0）
 
 - 颜色、圆角、阴影都使用宿主的 `--dsw-alias-*` 变量并带 fallback，`--ztw-*` 别名负责映射到设计令牌，因此能跟随 DSH 的浅色/深色主题。
-- 列表：Hero（连接状态 / 账号 / 刷新 / 设置）→ 类型 tabs → 四个范围胶囊 → 分页 → 四张统计卡（当前结果、本页待处理、逾期、P1–P2 高优）→ 条目卡（类型、状态、优先级、严重度、负责人、截止日期）。
+- 导航：Hero（连接状态 / 账号 / 刷新 / 设置）→ 概览 / 缺陷 / 需求 / 任务 tabs。
+- 概览（默认）：5 张统计卡（指派给我、待我评审、已逾期、3 天内到期、高优 P1–P2）→ 优先队列（已逾期 → 优先级 → 截止时间，最多 12 条，来源含「待我评审」徽标）。数据来自 `/api/zentao-web/overview`；按 kind+id 去重，已完成状态不进队列。
+- 列表：类型 tabs → 按类型的原生范围胶囊 → 分页 → 四张统计卡（当前结果、本页待处理、逾期、P1–P2 高优）→ 条目卡（类型、状态、优先级、严重度、负责人、截止日期）。
 - 详情：渐变 hero 卡 + 事实网格 → 操作条（备注 / 指派 / 解决 / 关闭 / 重新激活；需求与任务只有前两个）→ 描述与最近动态双栏。
 - 写操作弹窗：遮罩 + 590px 卡片，危险提示、字段校验、提交中禁用；Escape 或点遮罩取消；成功后清掉弹窗并重读详情。
 - 响应式：`.ztw-root` 设 `container-type: inline-size`，760px 容器断点把统计卡/详情/表单折成 2 列或 1 列；另有 880px 视口断点兜底；`prefers-reduced-motion` 时关闭动画。
+
+## 「我的地盘」范围修正（v0.3.0）
+
+从禅道自己的 `/my-work-{kind}.html` 抓取 `data-id` / `title` 确认 biz13.0 的原生范围：**bug 只有 assignedTo，story 是 assignedTo + reviewBy，task 只有 assignedTo**。
+
+旧版的 `my-work-story-openedBy/assignedBy/resolvedBy` 虽然被服务端返回 200，但不是 story 的原生桶：实测 assignedTo 0、assignedBy 51、openedBy 0、resolvedBy 13006 条全量需求；这正是「不是我的 / 评审中的也能看到」的来源。现在由 `FILTERS_BY_KIND` 白名单约束，非原生范围抛 `zentao/bad-request`，不再把别人的条目混进来。
+
+`lib/overview.mjs` 只聚合四个原生桶；每桶每页 100 条，最多 300 条，超出时 `sampled: true`。`attention`（逾期、3 天内到期、高优）与优先队列基于已加载行；`totals` 仍用服务端分页的准确总数，概览会在采样时明确提示。
 
 ## 安全
 

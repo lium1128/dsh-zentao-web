@@ -14,7 +14,8 @@ const HELP = `zentao-web — 禅道网页会话命令行
   zentao-web config --base-url http://host/biz --account 账号 --password 密码
       （也可以用 --password-stdin 从标准输入读密码；不传密码则沿用当前配置）
   zentao-web test
-  zentao-web list [--kind bug|story|task] [--filter assignedTo|openedBy|assignedBy|resolvedBy] [--page N] [--page-size N] [--json]
+  zentao-web list [--kind bug|story|task] [--filter assignedTo|reviewBy] [--page N] [--page-size N] [--json]
+      filter 是禅道原生的「我的地盘」范围：assignedTo 所有类型可用，reviewBy 仅 story（待我评审）。
   zentao-web get <kind> <id> [--json]
   zentao-web comment <kind> <id> --message "..."
   zentao-web assign <kind> <id> --to account [--comment ...] [--status ...] [--execution ID] [--left 0]

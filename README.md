@@ -6,11 +6,15 @@
 
 ## 界面
 
+![我的工作概览（演示数据）](docs/screenshots/overview.png)
+
 ![禅道工作台列表（演示数据）](docs/screenshots/list.png)
 
 ![缺陷详情（演示数据）](docs/screenshots/detail.png)
 
 ![备注确认弹窗（演示数据）](docs/screenshots/dialog.png)
+
+![需求「待我评审」范围（演示数据）](docs/screenshots/story-review.png)
 
 > 截图是 1440px 宽度下的演示数据；面板使用宿主设计令牌，并随容器宽度自适应（宽 < 760px 时表单/详情/统计卡自动折叠）。
 
@@ -19,7 +23,8 @@
 | 能力 | 说明 |
 | --- | --- |
 | 登录 | 禅道地址可只填域名；自动识别 webRoot；`md5(md5(pw)+verifyRand)` 网页登录 |
-| 读 | 「我的地盘」4 个范围：指派给我（assignedTo）、我创建的（openedBy）、我指派的（assignedBy）、我解决的（resolvedBy） × bug / story / task |
+| 读 | 禅道 13「我的地盘」的原生范围：缺陷/任务只有指派给我（assignedTo）；需求是指派给我（assignedTo）与待我评审（reviewBy） |
+| 概览 | 汇总四个原生桶：指派给我、待我评审、已逾期、3 天内到期、高优 P1–P2；按 逾期 → 优先级 → 截止日 排出优先队列（最多 12 条） |
 | 详情 | 描述、状态、负责人、时间、最近动态（actions） |
 | 写 | 备注（bug/story/task）、指派、解决 Bug、关闭 Bug、重新激活 Bug |
 | 确认 | UI 弹窗确认；Agent 工具必须 `user_confirmed=true` 才执行 |
@@ -31,7 +36,7 @@
 
 在 DSH 的 **插件** 页用「添加插件」选择本目录（本地链接安装），或让 DSH Agent 执行 `plugin_manager` 的 `action: install_bundle`、`target` 指向本目录。
 
-装好后：侧边栏出现 **禅道网页** → 打开面板 → 右上 **设置** → 填 **禅道地址** 和 **账号**、**密码** → **保存并测试连接**。然后按 **缺陷 / 需求 / 任务** 切换类型，用 **指派给我 / 我创建的 / 我指派的 / 我解决的** 范围胶囊筛选；顶部四张统计卡显示当前结果数、本页待处理、逾期与 P1–P2 高优。点列表项看详情；详情页的 **备注 / 指派 / 解决 / 关闭 / 重新激活** 会弹确认框，提交即写回。
+装好后：侧边栏出现 **禅道网页** → 打开面板 → 右上 **设置** → 填 **禅道地址** 和 **账号**、**密码** → **保存并测试连接**。默认先到 **概览**：5 张卡显示指派给我、待我评审、已逾期、3 天内到期、高优 P1–P2，下面按「逾期 → 高优 → 更早截止」排优先队列。上方 **概览 / 缺陷 / 需求 / 任务** tabs 可切换；范围胶囊按禅道原生语义显示——缺陷和任务只有 **指派给我**，需求是 **指派给我 / 待我评审**。列表顶部四张统计卡显示当前结果数、本页待处理、逾期与 P1–P2 高优。点列表项看详情；详情页的 **备注 / 指派 / 解决 / 关闭 / 重新激活** 会弹确认框，提交即写回。
 
 ### MCP server（Codex / WorkBuddy）
 
@@ -54,7 +59,8 @@ MCP 暴露的工具与 DSH 工具同名同参：`zentao_web_list`、`zentao_web_
 # 在仓库目录里直接跑，或者 npm link 后全局用 zentao-web
 node bin/zentao-web.mjs config --base-url http://zentao.example.com/biz --account zhangsan --password '***'
 node bin/zentao-web.mjs test
-node bin/zentao-web.mjs list --kind bug --filter resolvedBy --page-size 5
+node bin/zentao-web.mjs list --kind story --filter reviewBy --page-size 5
+# filter 按类型：bug/task 只有 assignedTo；story 是 assignedTo 或 reviewBy（待我评审）
 node bin/zentao-web.mjs get bug 12345
 node bin/zentao-web.mjs comment bug 12345 --message "已定位，处理中"
 node bin/zentao-web.mjs assign bug 12345 --to zhangsan --comment "转给你"
@@ -76,7 +82,7 @@ node bin/zentao-web.mjs activate 12345 --builds trunk --comment "问题复现"
 
 | 工具 | 作用 |
 | --- | --- |
-| `zentao_web_list` | 列表：`kind`(bug/story/task)、`filter`(assignedTo/openedBy/assignedBy/resolvedBy)、`page`、`pageSize` |
+| `zentao_web_list` | 列表：`kind`(bug/story/task)、`filter`(assignedTo；story 还支持 reviewBy)、`page`、`pageSize` |
 | `zentao_web_get` | 详情：`kind`、`id` → 字段 + 描述 + 最近动态 |
 | `zentao_web_act` | 写：`action` ∈ comment/assign/resolve/close/activate，**必须** `user_confirmed: true`；并带对应参数（`comment`、`assignedTo`、`resolution`、`resolvedBuild`、`duplicateBug`、`status`、`executionId`、`left`、`openedBuild`） |
 
@@ -85,6 +91,7 @@ node bin/zentao-web.mjs activate 12345 --builds trunk --comment "问题复现"
 ## 已知限制
 
 - 还没有：附件上传、新建 Bug/需求、批量操作、「派发 Agent」工作流。
+- 数据口径：只使用禅道 13「我的地盘」原生桶（缺陷/任务的 assignedTo，需求的 assignedTo + reviewBy）。`openedBy` / `assignedBy` / `resolvedBy` 不是这一版需求页的原生桶，已移除；每个桶最多加载 300 条，未全载时界面会标注为样本统计。
 - 任务指派需要提供 `executionId` 与 `left`（剩余工时）——禅道网页表单要求这两项。
 - 需求指派需要带当前 `status`（调用方或面板会自动带上）。
 - 「重新激活」需要至少一个影响版本（`openedBuild`）。
@@ -101,7 +108,8 @@ ZENTAO_WEB_CONNECTION_TEST=1 node --test test/live.test.mjs   # 可选：对真�
 目录：
 
 - `lib/web.mjs` — 网页会话客户端（cookie、登录、webRoot 探测）
-- `lib/work.mjs` — 「我的地盘」列表与详情
+- `lib/work.mjs` — 「我的地盘」原生桶与详情
+- `lib/overview.mjs` — 个人工作概览：四桶聚合、去重、风险排序、采样标记
 - `lib/actions.mjs` — 5 个写操作
 - `lib/engine.mjs` — 会话缓存、重试、统一入口
 - `lib/store.mjs` — `~/.zentao-web/config.json`
@@ -116,13 +124,13 @@ ZENTAO_WEB_CONNECTION_TEST=1 node --test test/live.test.mjs   # 可选：对真�
 
 已通过：
 
-- `node --test`：18 项单元测试全过（另有 1 项 live 测试默认 skip）。
-- 真实禅道只读联调（`ZENTAO_WEB_CONNECTION_TEST=1`）：网页登录、列表、详情调通。
+- `node --test`：23 项（22 通过、0 失败、1 项 live 默认 skip）。单独跑 live 只读联调 1 项通过。
+- 真实禅道只读联调（`ZENTAO_WEB_CONNECTION_TEST=1`）：网页登录、`story reviewBy`、`bug assignedTo`、详情调通。`collectOverview` 对真实账号四桶聚合可运行（当前账号四桶均为 0 条）；`story openedBy` 这类旧桶由引擎明确拒绝为 `zentao/bad-request`。
 - 真实禅道写：在已关闭 Bug #75084 上添加一条测试备注，回读详情确认历史里出现该备注；该次返回的 `parent.location.reload` 片段已纳入成功判定并有单元测试。
 - DSH：`plugin_manager` 本地安装成功（applied）；3 个工具已注册，`zentao_web_list` 实测返回列表。
 - CLI：`config` / `test` / `list` / `get` 调通。
 - MCP：`initialize`、`tools/list`、`tools/call zentao_web_list` 调通。
-- 界面独立预览：JSDOM + 无头 Chrome 跑通 列表 → 详情 → 备注弹窗 → 提交成功 → 设置 五态，console error 为 0；900 / 760 / 600px 宽度下列表无溢出。演示数据截图见 `docs/screenshots/`。
+- 界面独立预览：JSDOM + 无头 Chrome 跑通 概览 → 详情 → 备注弹窗 → 提交成功 → 缺陷列表 → 需求 `待我评审` → 设置；控制台错误为 0；900 / 760 / 600px 宽度下概览无溢出。演示数据截图见 `docs/screenshots/`。
 
 尚未验证：
 
