@@ -4,6 +4,16 @@
 
 它不用禅道 REST v2，而是走**禅道自己的网页会话**：从登录页读取 `webRoot`（能自动识别 `/biz` 这类子路径），用 verifyRand 登录、cookie 会话，再调用禅道 Web UI 的 JSON 接口。正是这条路在 **禅道 biz13.0** 上实测可用，而 REST v2 的 `/my/*` 会 403。
 
+## 界面
+
+![禅道工作台列表（演示数据）](docs/screenshots/list.png)
+
+![缺陷详情（演示数据）](docs/screenshots/detail.png)
+
+![备注确认弹窗（演示数据）](docs/screenshots/dialog.png)
+
+> 截图是 1440px 宽度下的演示数据；面板使用宿主设计令牌，并随容器宽度自适应（宽 < 760px 时表单/详情/统计卡自动折叠）。
+
 ## 能力
 
 | 能力 | 说明 |
@@ -21,7 +31,7 @@
 
 在 DSH 的 **插件** 页用「添加插件」选择本目录（本地链接安装），或让 DSH Agent 执行 `plugin_manager` 的 `action: install_bundle`、`target` 指向本目录。
 
-装好后：侧边栏出现 **禅道网页** → 打开面板 → 右上 **设置** → 填 **禅道地址** 和 **账号**、**密码** → **保存并测试连接**。然后按 **缺陷 / 需求 / 任务** 标签和 **范围** 下拉筛选，点列表项看详情；详情页的 **备注 / 指派 / 解决 / 关闭 / 重新激活** 会弹确认框，提交即写回。
+装好后：侧边栏出现 **禅道网页** → 打开面板 → 右上 **设置** → 填 **禅道地址** 和 **账号**、**密码** → **保存并测试连接**。然后按 **缺陷 / 需求 / 任务** 切换类型，用 **指派给我 / 我创建的 / 我指派的 / 我解决的** 范围胶囊筛选；顶部四张统计卡显示当前结果数、本页待处理、逾期与 P1–P2 高优。点列表项看详情；详情页的 **备注 / 指派 / 解决 / 关闭 / 重新激活** 会弹确认框，提交即写回。
 
 ### MCP server（Codex / WorkBuddy）
 
@@ -74,7 +84,7 @@ node bin/zentao-web.mjs activate 12345 --builds trunk --comment "问题复现"
 
 ## 已知限制
 
-- 这是 `v0.1.0`：没有附件上传、没有新建 Bug/需求、没有批量操作、没有「派发 Agent」工作流。
+- 还没有：附件上传、新建 Bug/需求、批量操作、「派发 Agent」工作流。
 - 任务指派需要提供 `executionId` 与 `left`（剩余工时）——禅道网页表单要求这两项。
 - 需求指派需要带当前 `status`（调用方或面板会自动带上）。
 - 「重新激活」需要至少一个影响版本（`openedBuild`）。
@@ -112,11 +122,12 @@ ZENTAO_WEB_CONNECTION_TEST=1 node --test test/live.test.mjs   # 可选：对真�
 - DSH：`plugin_manager` 本地安装成功（applied）；3 个工具已注册，`zentao_web_list` 实测返回列表。
 - CLI：`config` / `test` / `list` / `get` 调通。
 - MCP：`initialize`、`tools/list`、`tools/call zentao_web_list` 调通。
+- 界面独立预览：JSDOM + 无头 Chrome 跑通 列表 → 详情 → 备注弹窗 → 提交成功 → 设置 五态，console error 为 0；900 / 760 / 600px 宽度下列表无溢出。演示数据截图见 `docs/screenshots/`。
 
 尚未验证：
 
 - 指派、解决、关闭、重新激活 4 个写操作只在单元测试里覆盖了路由与表单，尚未在真实单据上执行。
-- DSH Web 面板的可视化未做浏览器实测。
+- DSH 宿主内的最终视觉确认尚未做：截图来自 JSDOM 独立渲染 + 无头 Chrome 的演示数据，请在 DSH 里打开「禅道网页」查看真实数据效果。
 
 ## License
 

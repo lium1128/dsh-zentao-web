@@ -4,26 +4,25 @@ window.__ModuleLoader__.load({
     const React = require('react')
     const h = React.createElement
     const { useState, useEffect, useCallback } = React
-
     const NS = 'dsh-zentao-web'
     const PANEL_ID = 'dsh-zentao-web'
+    const CSS = ".ztw-root, .ztw-root * { box-sizing: border-box; }\n.ztw-root {\n  --ztw-accent: var(--dsw-alias-state-business-primary, #0a66d6);\n  --ztw-accent-strong: var(--dsw-alias-button-primary-fill, #0a66d6);\n  --ztw-on-accent: var(--dsw-alias-label-primary-foreground, #fff);\n  --ztw-bg: var(--dsw-alias-bg-base, #f4f5f8);\n  --ztw-surface: var(--dsw-alias-bg-layer-1, #fff);\n  --ztw-surface-2: var(--dsw-alias-bg-layer-2, #f1f3f6);\n  --ztw-text: var(--dsw-alias-label-primary, #17181c);\n  --ztw-text-2: var(--dsw-alias-label-secondary, #5f6570);\n  --ztw-text-3: var(--dsw-alias-label-tertiary, #8b919c);\n  --ztw-line: var(--dsw-alias-border-l3, rgba(20, 28, 45, .13));\n  --ztw-line-soft: var(--dsw-alias-border-l2, rgba(20, 28, 45, .075));\n  --ztw-line-strong: color-mix(in srgb, var(--ztw-text) 22%, transparent);\n  --ztw-hover: var(--dsw-alias-interactive-bg-hover, rgba(20, 28, 45, .05));\n  --ztw-success: var(--dsw-alias-state-success-primary, #0b7d50);\n  --ztw-warn: var(--dsw-alias-state-warn-primary, #a15c07);\n  --ztw-danger: var(--dsw-alias-state-error-primary, #b42318);\n  --ztw-shadow-sm: 0 1px 2px rgb(16 24 40 / 4%), 0 8px 22px -16px rgb(16 24 40 / 20%);\n  --ztw-shadow: 0 2px 4px rgb(16 24 40 / 4%), 0 16px 36px -20px rgb(16 24 40 / 28%);\n  position: relative;\n  height: 100%;\n  overflow: auto;\n  background-color: var(--ztw-bg);\n  background-image: radial-gradient(980px 460px at 4% -8%, color-mix(in srgb, var(--ztw-accent) 15%, transparent), transparent 62%), radial-gradient(820px 420px at 98% -12%, color-mix(in srgb, #7c3aed 12%, transparent), transparent 62%);\n  color: var(--ztw-text);\n  font: 14px/1.55 -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif;\n  -webkit-font-smoothing: antialiased;\n  container-type: inline-size;\n  container-name: ztw-panel;\n}\n.ztw-root button, .ztw-root input, .ztw-root select, .ztw-root textarea { font-family: inherit; }\n.ztw-root :is(button, a, input, select, textarea):focus-visible { outline: 2px solid color-mix(in srgb, var(--ztw-accent) 68%, transparent); outline-offset: 2px; }\n.ztw-shell { width: 100%; max-width: 1160px; margin: 0 auto; padding: 26px clamp(16px, 2.4vw, 30px) 54px; display: flex; flex-direction: column; gap: 18px; }\n.ztw-hero { display: flex; align-items: center; gap: 14px 22px; flex-wrap: wrap; }\n.ztw-brand { display: flex; align-items: center; gap: 14px; flex: 1 1 320px; min-width: 0; }\n.ztw-mark { flex: none; width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, color-mix(in srgb, var(--ztw-accent) 86%, #fff), color-mix(in srgb, #7c3aed 75%, var(--ztw-accent))); box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--ztw-accent) 70%, transparent); }\n.ztw-eyebrow { font-size: 10.5px; font-weight: 700; letter-spacing: .17em; color: var(--ztw-accent); text-transform: uppercase; }\n.ztw-title { margin: 2px 0 3px; font-size: 27px; line-height: 1.2; font-weight: 680; letter-spacing: -.025em; }\n.ztw-sub { margin: 0; font-size: 12.5px; color: var(--ztw-text-2); overflow-wrap: anywhere; }\n.ztw-hero-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }\n.ztw-conn { display: inline-flex; align-items: center; gap: 8px; max-width: 310px; padding: 6px 11px; border: 1px solid var(--ztw-line); border-radius: 999px; background: color-mix(in srgb, var(--ztw-surface) 80%, transparent); font-size: 11.5px; color: var(--ztw-text-2); }\n.ztw-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--ztw-success); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ztw-success) 16%, transparent); }\n.ztw-conntext { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.ztw-conntail { flex: none; color: var(--ztw-text-3); }\n.ztw-btn { appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px; padding: 6px 13px; border: 1px solid var(--ztw-line); border-radius: 10px; background: var(--ztw-surface); color: var(--ztw-text); font-size: 12.5px; font-weight: 600; line-height: 1.35; white-space: nowrap; cursor: pointer; transition: background .15s ease, border-color .15s ease, box-shadow .15s ease, transform .15s ease; box-shadow: 0 1px 1px rgb(16 24 40 / 3%); }\n.ztw-btn:hover:not(:disabled) { background: var(--ztw-hover); border-color: var(--ztw-line-strong); }\n.ztw-btn:active:not(:disabled) { transform: translateY(1px); }\n.ztw-btn:disabled { opacity: .5; cursor: default; }\n.ztw-btn-primary { border-color: transparent; background: var(--ztw-accent-strong); color: var(--ztw-on-accent); box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--ztw-accent) 60%, transparent); }\n.ztw-btn-primary:hover:not(:disabled) { background: var(--dsw-alias-button-primary-hover, color-mix(in srgb, var(--ztw-accent) 88%, #000)); border-color: transparent; }\n.ztw-btn-ghost { background: transparent; border-color: transparent; box-shadow: none; }\n.ztw-btn-ghost:hover:not(:disabled) { background: var(--ztw-hover); border-color: transparent; }\n.ztw-btn-danger { color: var(--ztw-danger); }\n.ztw-btn-danger:hover:not(:disabled) { background: color-mix(in srgb, var(--ztw-danger) 8%, transparent); border-color: color-mix(in srgb, var(--ztw-danger) 25%, transparent); }\n.ztw-iconbtn { display: inline-flex; width: 34px; height: 34px; padding: 0; align-items: center; justify-content: center; border: 1px solid var(--ztw-line); border-radius: 10px; background: var(--ztw-surface); color: var(--ztw-text-2); cursor: pointer; transition: background .15s ease, color .15s ease, border-color .15s ease; }\n.ztw-iconbtn:hover:not(:disabled) { color: var(--ztw-text); background: var(--ztw-hover); border-color: var(--ztw-line-strong); }\n.ztw-iconbtn:disabled { opacity: .5; cursor: default; }\n.ztw-spin { animation: ztw-spin 1s linear infinite; }\n@keyframes ztw-spin { to { transform: rotate(360deg); } }\n.ztw-alert { display: flex; align-items: flex-start; gap: 8px; padding: 10px 13px; border-radius: 12px; font-size: 12px; line-height: 1.55; border: 1px solid transparent; }\n.ztw-alert > .ztw-icon { flex: none; margin-top: 2px; }\n.ztw-alert-success { color: var(--ztw-success); background: color-mix(in srgb, var(--ztw-success) 9%, transparent); border-color: color-mix(in srgb, var(--ztw-success) 22%, transparent); }\n.ztw-alert-error { color: var(--ztw-danger); background: color-mix(in srgb, var(--ztw-danger) 8%, transparent); border-color: color-mix(in srgb, var(--ztw-danger) 22%, transparent); }\n.ztw-alert-warn { color: var(--ztw-warn); background: color-mix(in srgb, var(--ztw-warn) 9%, transparent); border-color: color-mix(in srgb, var(--ztw-warn) 24%, transparent); }\n.ztw-alert-info { color: var(--ztw-text-2); background: color-mix(in srgb, var(--ztw-accent) 6%, var(--ztw-surface)); border-color: color-mix(in srgb, var(--ztw-accent) 18%, transparent); }\n.ztw-muted { color: var(--ztw-text-3); font-size: 12px; }\n.ztw-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }\n.ztw-tabs, .ztw-filters { display: inline-flex; gap: 3px; padding: 3px; border-radius: 11px; background: var(--ztw-surface-2); border: 1px solid var(--ztw-line-soft); }\n.ztw-tab { appearance: none; display: inline-flex; align-items: center; gap: 7px; height: 31px; padding: 0 13px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--ztw-text-2); font-size: 12.5px; font-weight: 600; line-height: 1; white-space: nowrap; cursor: pointer; }\n.ztw-tab:hover { color: var(--ztw-text); }\n.ztw-tab[aria-selected=\"true\"] { background: var(--ztw-surface); color: var(--ztw-text); border-color: var(--ztw-line); box-shadow: 0 1px 3px rgb(16 24 40 / 10%); }\n.ztw-tab .ztw-icon { opacity: .7; }\n.ztw-tab[aria-selected=\"true\"] .ztw-icon { opacity: 1; color: var(--ztw-accent); }\n.ztw-chipbtn { appearance: none; display: inline-flex; align-items: center; height: 29px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: var(--ztw-text-2); font-size: 11.5px; font-weight: 550; white-space: nowrap; cursor: pointer; }\n.ztw-chipbtn:hover { color: var(--ztw-text); background: color-mix(in srgb, var(--ztw-text) 5%, transparent); }\n.ztw-chipbtn[aria-pressed=\"true\"] { background: var(--ztw-surface); color: var(--ztw-accent); box-shadow: 0 1px 3px rgb(16 24 40 / 10%); font-weight: 650; }\n.ztw-toolspacer { flex: 1 1 auto; }\n.ztw-pager { display: inline-flex; align-items: center; gap: 4px; }\n.ztw-pagerbtn { appearance: none; display: inline-grid; place-items: center; width: 28px; height: 28px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--ztw-text-2); cursor: pointer; }\n.ztw-pagerbtn:hover:not(:disabled) { background: var(--ztw-hover); color: var(--ztw-text); }\n.ztw-pagerbtn:disabled { opacity: .35; cursor: default; }\n.ztw-pagelabel { min-width: 42px; text-align: center; font-size: 11.5px; color: var(--ztw-text-2); font-variant-numeric: tabular-nums; }\n.ztw-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }\n.ztw-stat { --stat: var(--ztw-text-2); position: relative; overflow: hidden; padding: 14px 16px 13px; border: 1px solid var(--ztw-line); border-radius: 15px; background: var(--ztw-surface); box-shadow: var(--ztw-shadow-sm); }\n.ztw-stat::after { content: ''; position: absolute; right: -24px; top: -26px; width: 76px; height: 76px; border-radius: 50%; background: color-mix(in srgb, var(--stat) 9%, transparent); pointer-events: none; }\n.ztw-stat-accent { --stat: var(--ztw-accent); }\n.ztw-stat-info { --stat: #3563c9; }\n.ztw-stat-danger { --stat: var(--ztw-danger); }\n.ztw-stat-warn { --stat: var(--ztw-warn); }\n.ztw-stat-k { font-size: 11px; font-weight: 600; letter-spacing: .02em; color: var(--ztw-text-2); }\n.ztw-stat-v { margin-top: 3px; font-size: 25px; line-height: 1.15; font-weight: 680; letter-spacing: -.03em; color: var(--stat); font-variant-numeric: tabular-nums; }\n.ztw-stat-s { margin-top: 3px; font-size: 10.5px; color: var(--ztw-text-3); }\n.ztw-stat-zero .ztw-stat-v { color: var(--ztw-text-3); }\n.ztw-list { display: flex; flex-direction: column; gap: 9px; }\n.ztw-item { position: relative; display: flex; width: 100%; align-items: flex-start; gap: 12px; text-align: left; padding: 14px 14px 13px 15px; border: 1px solid var(--ztw-line-soft); border-radius: 15px; background: var(--ztw-surface); color: var(--ztw-text); font: inherit; cursor: pointer; box-shadow: var(--ztw-shadow-sm); transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease; }\n.ztw-item::before { content: ''; position: absolute; left: 0; top: 16px; bottom: 16px; width: 3px; border-radius: 0 3px 3px 0; background: var(--kind, var(--ztw-accent)); opacity: .82; }\n.ztw-item:hover { transform: translateY(-1px); border-color: color-mix(in srgb, var(--ztw-accent) 32%, var(--ztw-line)); box-shadow: 0 12px 26px -16px rgb(16 24 40 / 30%), 0 2px 4px rgb(16 24 40 / 5%); }\n.ztw-kind-bug { --kind: #cf3f3f; }\n.ztw-kind-story { --kind: #365fd6; }\n.ztw-kind-task { --kind: #0d865c; }\n.ztw-item-icon { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; color: var(--kind); background: color-mix(in srgb, var(--kind) 11%, var(--ztw-surface)); border: 1px solid color-mix(in srgb, var(--kind) 15%, transparent); }\n.ztw-item-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }\n.ztw-item-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }\n.ztw-item-id { font-size: 10.5px; font-weight: 700; letter-spacing: .06em; color: var(--ztw-text-3); }\n.ztw-item-title { font-size: 14px; font-weight: 620; line-height: 1.45; color: var(--ztw-text); overflow-wrap: anywhere; }\n.ztw-item-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; color: var(--ztw-text-3); font-size: 11.5px; margin-top: 2px; }\n.ztw-meta-item { display: inline-flex; align-items: center; gap: 4px; }\n.ztw-meta-danger { color: var(--ztw-danger); }\n.ztw-item-go { flex: none; align-self: center; color: var(--ztw-text-3); opacity: .55; transition: transform .15s ease, opacity .15s ease, color .15s ease; }\n.ztw-item:hover .ztw-item-go { opacity: 1; transform: translateX(2px); color: var(--ztw-accent); }\n.ztw-pill { display: inline-flex; align-items: center; height: 21px; padding: 0 8px; border-radius: 999px; font-size: 10.5px; line-height: 1; font-weight: 650; letter-spacing: .01em; white-space: nowrap; border: 1px solid transparent; }\n.ztw-tone-neutral { background: color-mix(in srgb, var(--ztw-text) 6%, transparent); color: var(--ztw-text-2); }\n.ztw-tone-muted { background: color-mix(in srgb, var(--ztw-text) 5%, transparent); color: var(--ztw-text-3); }\n.ztw-tone-info { background: color-mix(in srgb, var(--ztw-accent) 10%, transparent); color: var(--ztw-accent); }\n.ztw-tone-success { background: color-mix(in srgb, var(--ztw-success) 10%, transparent); color: var(--ztw-success); }\n.ztw-tone-warn { background: color-mix(in srgb, var(--ztw-warn) 11%, transparent); color: var(--ztw-warn); }\n.ztw-tone-danger { background: color-mix(in srgb, var(--ztw-danger) 10%, transparent); color: var(--ztw-danger); }\n.ztw-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 46px 20px 48px; text-align: center; border: 1px dashed var(--ztw-line-strong); border-radius: 18px; background: color-mix(in srgb, var(--ztw-surface) 75%, transparent); }\n.ztw-empty-art { display: grid; place-items: center; width: 70px; height: 70px; border-radius: 22px; background: color-mix(in srgb, var(--ztw-accent) 9%, transparent); color: var(--ztw-accent); }\n.ztw-empty-title { margin: 8px 0 0; font-size: 15px; font-weight: 650; }\n.ztw-empty-hint { margin: 0 0 8px; max-width: 380px; color: var(--ztw-text-2); font-size: 12px; }\n.ztw-skel { background: linear-gradient(90deg, var(--ztw-surface-2) 25%, color-mix(in srgb, var(--ztw-surface) 70%, var(--ztw-surface-2)) 37%, var(--ztw-surface-2) 63%); background-size: 600px 100%; animation: ztw-shimmer 1.4s linear infinite; border-radius: 8px; }\n@keyframes ztw-shimmer { 0% { background-position: -300px 0; } 100% { background-position: 300px 0; } }\n.ztw-skelitem { display: flex; align-items: flex-start; gap: 12px; padding: 16px; border: 1px solid var(--ztw-line-soft); border-radius: 15px; background: var(--ztw-surface); }\n.ztw-skelsymbol { width: 36px; height: 36px; border-radius: 11px; flex: none; }\n.ztw-skelmain { flex: 1; display: flex; flex-direction: column; gap: 8px; }\n.ztw-skelline { height: 10px; }\n.ztw-detailbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }\n.ztw-link { display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px; border-radius: 9px; font-size: 12px; font-weight: 550; color: var(--ztw-accent); text-decoration: none; }\n.ztw-link:hover { background: color-mix(in srgb, var(--ztw-accent) 8%, transparent); text-decoration: underline; text-underline-offset: 2px; }\n.ztw-herocard { position: relative; overflow: hidden; padding: 24px 26px; border: 1px solid var(--ztw-line); border-radius: 20px; background: linear-gradient(180deg, color-mix(in srgb, var(--ztw-accent) 5%, var(--ztw-surface)) 0%, var(--ztw-surface) 42%); box-shadow: var(--ztw-shadow-sm); }\n.ztw-herocard::after { content: ''; position: absolute; right: -80px; top: -120px; width: 260px; height: 260px; border-radius: 50%; background: color-mix(in srgb, var(--ztw-accent) 9%, transparent); pointer-events: none; }\n.ztw-herocard > * { position: relative; z-index: 1; }\n.ztw-herocard-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }\n.ztw-kindmark { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: color-mix(in srgb, var(--kind) 13%, var(--ztw-surface)); color: var(--kind); }\n.ztw-herocard-id { font-size: 12px; font-weight: 650; color: var(--ztw-text-3); letter-spacing: .04em; margin-right: 2px; }\n\n.ztw-herocard-pills { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-left: auto; }\n.ztw-fact { min-width: 0; }\n.ztw-detailtitle { font-size: clamp(20px, 2.2vw, 26px); line-height: 1.35; letter-spacing: -.02em; margin: 14px 0 22px; font-weight: 650; overflow-wrap: anywhere; }\n.ztw-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 18px; padding-top: 18px; border-top: 1px solid var(--ztw-line-soft); }\n.ztw-fact-k { font-size: 11px; color: var(--ztw-text-3); letter-spacing: .03em; }\n.ztw-fact-v { font-size: 12.5px; color: var(--ztw-text); margin-top: 2px; font-weight: 550; overflow-wrap: anywhere; }\n.ztw-actionbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 2px; }\n.ztw-actionbar-label { font-size: 10.5px; letter-spacing: .1em; color: var(--ztw-text-3); font-weight: 700; text-transform: uppercase; margin-right: 4px; }\n.ztw-detailgrid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 16px; align-items: start; }\n.ztw-panel { background: var(--ztw-surface); border: 1px solid var(--ztw-line); border-radius: 18px; padding: 18px 22px 20px; box-shadow: var(--ztw-shadow-sm); }\n.ztw-panel-title { margin: 0 0 12px; font-size: 13px; font-weight: 650; letter-spacing: -.005em; display: flex; align-items: center; gap: 7px; }\n.ztw-desc { font: inherit; font-size: 12.5px; line-height: 1.75; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ztw-text); tab-size: 2; }\n.ztw-timeline { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }\n.ztw-tl-item { position: relative; display: flex; gap: 10px; padding: 0 0 16px; }\n.ztw-tl-item:not(:last-child)::before { content: ''; position: absolute; left: 13px; top: 28px; bottom: 0; width: 1px; background: var(--ztw-line-soft); }\n.ztw-tl-item:last-child { padding-bottom: 0; }\n.ztw-avatar { flex: none; width: 28px; height: 28px; border-radius: 999px; display: grid; place-items: center; font-size: 11px; font-weight: 700; color: var(--ztw-accent); background: color-mix(in srgb, var(--ztw-accent) 11%, transparent); border: 1px solid color-mix(in srgb, var(--ztw-accent) 16%, transparent); z-index: 1; }\n.ztw-tl-main { min-width: 0; flex: 1; }\n.ztw-tl-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }\n.ztw-tl-actor { font-weight: 650; font-size: 12.5px; }\n.ztw-tl-action { font-size: 12px; color: var(--ztw-text-2); }\n.ztw-tl-date { margin-left: auto; color: var(--ztw-text-3); font-size: 11px; white-space: nowrap; }\n.ztw-tl-comment { margin-top: 5px; padding: 8px 10px; border-radius: 10px; background: var(--ztw-surface-2); font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ztw-text); }\n.ztw-settings { padding: 22px 24px; border: 1px solid var(--ztw-line); border-radius: 18px; background: var(--ztw-surface); box-shadow: var(--ztw-shadow-sm); }\n.ztw-section-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px; }\n.ztw-section-icon { flex: none; width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; color: var(--ztw-accent); background: color-mix(in srgb, var(--ztw-accent) 10%, transparent); }\n.ztw-section-title { margin: 0; font-size: 15px; font-weight: 650; }\n.ztw-section-desc { margin: 3px 0 0; font-size: 12px; color: var(--ztw-text-2); }\n.ztw-formgrid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 13px 16px; }\n.ztw-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }\n.ztw-field-wide { grid-column: 1 / -1; }\n.ztw-label { font-size: 12px; font-weight: 600; color: var(--ztw-text-2); }\n.ztw-input, .ztw-select, .ztw-textarea { width: 100%; font: inherit; font-size: 12.5px; color: var(--ztw-text); background: var(--ztw-surface); border: 1px solid var(--ztw-line); border-radius: 10px; padding: 9px 11px; min-height: 36px; outline: none; transition: border-color .15s ease, box-shadow .15s ease; }\n.ztw-input:hover, .ztw-select:hover, .ztw-textarea:hover { border-color: var(--ztw-line-strong); }\n.ztw-input:focus, .ztw-select:focus, .ztw-textarea:focus { border-color: color-mix(in srgb, var(--ztw-accent) 50%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ztw-accent) 14%, transparent); }\n.ztw-input::placeholder, .ztw-textarea::placeholder { color: var(--ztw-text-3); }\n.ztw-input:disabled { opacity: .6; }\n.ztw-textarea { min-height: 96px; resize: vertical; line-height: 1.6; }\n.ztw-hint { font-size: 11.5px; line-height: 1.55; color: var(--ztw-text-3); margin: 0; }\n.ztw-formfoot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 18px; }\n.ztw-fineprint { margin: 12px 0 0; font-size: 11px; color: var(--ztw-text-3); }\n.ztw-overlay { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: flex-start; justify-content: center; padding: 6vh 16px 24px; overflow: auto; background: rgb(9 12 20 / 46%); backdrop-filter: blur(5px); }\n.ztw-modal { width: min(580px, 100%); background: var(--ztw-surface); color: var(--ztw-text); border: 1px solid var(--ztw-line); border-radius: 20px; padding: 22px; box-shadow: 0 30px 90px -20px rgb(0 0 0 / 55%), 0 2px 6px rgb(0 0 0 / 15%); }\n.ztw-modal-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px; }\n.ztw-modalsymbol { flex: none; width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; color: var(--ztw-accent); background: color-mix(in srgb, var(--ztw-accent) 10%, transparent); }\n.ztw-modalheadcopy { flex: 1; min-width: 0; }\n.ztw-modaltitle { margin: 0; font-size: 17px; font-weight: 650; line-height: 1.35; }\n.ztw-modalclose { flex: none; }\n.ztw-modalitem { padding: 10px 12px; border-radius: 10px; background: var(--ztw-surface-2); color: var(--ztw-text-2); font-size: 12.5px; line-height: 1.5; overflow-wrap: anywhere; }\n.ztw-modalfoot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 16px; }\n.ztw-modalbody { display: flex; flex-direction: column; gap: 12px; }\n@media (max-width: 880px) { .ztw-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ztw-detailgrid { grid-template-columns: minmax(0, 1fr); } .ztw-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ztw-formgrid { grid-template-columns: 1fr; } }\n@container ztw-panel (max-width: 760px) { .ztw-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ztw-detailgrid { grid-template-columns: minmax(0, 1fr); } .ztw-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ztw-formgrid { grid-template-columns: 1fr; } .ztw-toolspacer { display: none; } }\n@media (prefers-reduced-motion: reduce) { .ztw-spin, .ztw-skel { animation: none !important; } .ztw-item, .ztw-btn { transition: none !important; } }\n"
 
     const zh = {
-      nav: '禅道网页',
-      title: '禅道网页工作台',
-      subtitle: '用禅道网页会话读取我的 Bug / 需求 / 任务，并直接写回状态与备注',
-      refresh: '刷新', settings: '设置', close: '关闭', cancel: '取消', back: '← 返回列表',
+      nav: '禅道网页', eyebrow: 'ZENTAO · WORKBENCH', title: '禅道工作台',
+      subtitle: '用禅道网页会话，读取我的缺陷、需求与任务，并直接把状态与备注写回禅道。',
+      refresh: '刷新', settings: '设置', close: '关闭', cancel: '取消', back: '返回列表',
       save: '保存并测试连接', saving: '正在保存…', loading: '正在读取…',
-      noConfig: '还没有配置禅道地址和账号。', configure: '打开设置',
+      noConfig: '还没有配置禅道地址和账号。', configure: '打开设置', backWork: '返回工作台',
       filterLabel: '范围', kindBug: '缺陷', kindStory: '需求', kindTask: '任务',
       fAssignedTo: '指派给我', fOpenedBy: '我创建的', fAssignedBy: '我指派的', fResolvedBy: '我解决的',
       total: '共', page: '第', of: '页', prev: '上一页', next: '下一页',
-      empty: '没有匹配的条目', loadFailed: '读取失败', listFailed: '列表读取失败',
+      empty: '没有匹配的条目', emptyHint: '换个范围看看，或点刷新再试一次。', loadFailed: '读取失败', listFailed: '列表读取失败',
       dTitle: '标题', dStatus: '状态', dAssignee: '负责人', dOpenedBy: '创建人', dOpenedDate: '创建时间',
       dUpdated: '最后更新', dDeadline: '截止', dProduct: '产品', dType: '类型', dSeverity: '严重度', dPriority: '优先级',
-      description: '描述', history: '最近动态', actions: '操作', noDescription: '（没有描述）',
+      description: '描述', history: '最近动态', actions: '操作', noDescription: '（没有描述）', noHistory: '还没有动态',
       actComment: '备注', actAssign: '指派', actAssignee: '接收人', actResolve: '解决', actClose: '关闭', actActivate: '重新激活',
-      commentPh: '写一条备注…', assignToPh: '接收人账号（如 zhangsan）', senderComment: '备注（可选）',
+      commentPh: '写一条备注…', assignToPh: '接收人账号（如 zhangsan）', senderComment: '备注（可选）', commentContent: '备注内容',
       resolution: '解决方案', resolvedBuild: '解决版本', duplicateBug: '重复 Bug 号', date: '解决日期',
       openedBuild: '影响版本（逗号分隔）', left: '剩余工时', status: '当前状态',
       submit: '确认提交', submitting: '提交中…', confirmHint: '这一步会真的修改禅道里的单据。',
@@ -35,24 +34,29 @@ window.__ModuleLoader__.load({
       backToSettings: '修改配置', noUsers: '没有可选的用户', unknownError: '未知错误',
       actMenu: '选择一个操作', none: '没有可执行的操作',
       assignStatus: '当前状态（指派需求时必填）', execId: '执行 ID（指派任务必填）',
+      connectionTitle: '连接禅道', connectionDesc: '填写禅道地址和账号，保存后马上测试一次登录与读取。',
+      credentialNote: '凭据只保存在本机（~/.zentao-web/config.json，权限 0600）。',
+      connected: '网页会话已连接', statTotal: '当前结果', statTotalSub: '当前筛选范围', statOpen: '本页待处理', statOpenSub: '尚未结束',
+      statOverdue: '本页逾期', statOverdueSub: '已过截止时间', statHigh: '本页高优', statHighSub: 'P1 – P2',
+      overdue: '已逾期', updatedAt: '更新于', deadline: '截止', owner: '负责人', viewInZenTao: '在禅道中打开',
+      typeCodeBug: 'BUG', typeCodeStory: 'STORY', typeCodeTask: 'TASK', retry: '重试', filterAria: '筛选范围', kindAria: '单据类型',
     }
 
     const en = {
-      nav: 'ZenTao Web',
-      title: 'ZenTao web workbench',
-      subtitle: 'Read my bugs, stories and tasks through the ZenTao web session and write back status and comments',
-      refresh: 'Refresh', settings: 'Settings', close: 'Close', cancel: 'Cancel', back: '← Back to list',
+      nav: 'ZenTao Web', eyebrow: 'ZENTAO · WORKBENCH', title: 'ZenTao workbench',
+      subtitle: 'Use your ZenTao web session to read bugs, stories and tasks — and write status and comments straight back.',
+      refresh: 'Refresh', settings: 'Settings', close: 'Close', cancel: 'Cancel', back: 'Back to list',
       save: 'Save and test connection', saving: 'Saving…', loading: 'Loading…',
-      noConfig: 'No ZenTao URL and account configured yet.', configure: 'Open settings',
-      filterLabel: 'Bucket', kindBug: 'Bugs', kindStory: 'Stories', kindTask: 'Tasks',
+      noConfig: 'No ZenTao URL and account configured yet.', configure: 'Open settings', backWork: 'Back to workbench',
+      filterLabel: 'Scope', kindBug: 'Bugs', kindStory: 'Stories', kindTask: 'Tasks',
       fAssignedTo: 'Assigned to me', fOpenedBy: 'Opened by me', fAssignedBy: 'Assigned by me', fResolvedBy: 'Resolved by me',
       total: 'Total', page: 'Page', of: 'of', prev: 'Previous', next: 'Next',
-      empty: 'No matching items', loadFailed: 'Load failed', listFailed: 'Failed to load the list',
+      empty: 'No matching items', emptyHint: 'Try another scope, or refresh again.', loadFailed: 'Load failed', listFailed: 'Failed to load the list',
       dTitle: 'Title', dStatus: 'Status', dAssignee: 'Assignee', dOpenedBy: 'Opened by', dOpenedDate: 'Opened',
       dUpdated: 'Last updated', dDeadline: 'Deadline', dProduct: 'Product', dType: 'Type', dSeverity: 'Severity', dPriority: 'Priority',
-      description: 'Description', history: 'Recent activity', actions: 'Actions', noDescription: '(no description)',
+      description: 'Description', history: 'Recent activity', actions: 'Actions', noDescription: '(no description)', noHistory: 'No activity yet',
       actComment: 'Comment', actAssign: 'Assign', actAssignee: 'Assignee', actResolve: 'Resolve', actClose: 'Close', actActivate: 'Reactivate',
-      commentPh: 'Write a comment…', assignToPh: 'Assignee account (e.g. zhangsan)', senderComment: 'Comment (optional)',
+      commentPh: 'Write a comment…', assignToPh: 'Assignee account (e.g. zhangsan)', senderComment: 'Comment (optional)', commentContent: 'Comment',
       resolution: 'Resolution', resolvedBuild: 'Resolved build', duplicateBug: 'Duplicate bug ID', date: 'Resolved date',
       openedBuild: 'Affected builds (comma separated)', left: 'Remaining hours', status: 'Current status',
       submit: 'Confirm', submitting: 'Submitting…', confirmHint: 'This really changes the ZenTao item.',
@@ -64,65 +68,53 @@ window.__ModuleLoader__.load({
       backToSettings: 'Edit configuration', noUsers: 'No users available', unknownError: 'Unknown error',
       actMenu: 'Pick an action', none: 'No action available',
       assignStatus: 'Current status (required when assigning a story)', execId: 'Execution ID (required when assigning a task)',
+      connectionTitle: 'Connect ZenTao', connectionDesc: 'Enter your ZenTao URL and account; saving tests login and a read request right away.',
+      credentialNote: 'Credentials stay on this machine (~/.zentao-web/config.json, mode 0600).',
+      connected: 'Web session connected', statTotal: 'Results', statTotalSub: 'Current scope', statOpen: 'Open on this page', statOpenSub: 'Still in flow',
+      statOverdue: 'Overdue on this page', statOverdueSub: 'Past the deadline', statHigh: 'High priority here', statHighSub: 'P1 – P2',
+      overdue: 'Overdue', updatedAt: 'Updated', deadline: 'Deadline', owner: 'Owner', viewInZenTao: 'Open in ZenTao',
+      typeCodeBug: 'BUG', typeCodeStory: 'STORY', typeCodeTask: 'TASK', retry: 'Retry', filterAria: 'Filter scope', kindAria: 'Item type',
     }
 
-    const CSS = `
-.ztw-root { box-sizing:border-box; height:100%; overflow:auto; padding:20px clamp(12px,1vw,20px) 24px;
-  background:var(--dsw-alias-bg-base,#f5f5f7); color:var(--dsw-alias-label-primary,#1d1d1f);
-  font:13px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-.ztw-shell { max-width:1100px; margin:0 auto; display:flex; flex-direction:column; gap:14px; }
-.ztw-head { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
-.ztw-title { margin:0; font-size:24px; line-height:1.2; font-weight:650; letter-spacing:-.02em; }
-.ztw-sub { margin-top:2px; font-size:12px; color:var(--dsw-alias-label-secondary,#62626a); }
-.ztw-grow { flex:1 1 auto; min-width:0; }
-.ztw-btn { appearance:none; border:1px solid color-mix(in srgb, var(--dsw-alias-label-primary,#1d1d1f) 18%, transparent);
-  background:var(--dsw-alias-bg-layer-1,#fff); color:inherit; border-radius:8px; min-height:32px; padding:5px 12px; font-size:13px; cursor:pointer; }
-.ztw-btn:hover:not(:disabled) { background:color-mix(in srgb, currentColor 7%, transparent); }
-.ztw-btn:disabled { opacity:.55; cursor:default; }
-.ztw-btn-primary { background:#0066d6; border-color:transparent; color:#fff; }
-.ztw-btn-primary:hover:not(:disabled) { background:#0058be; }
-.ztw-btn-danger { color:#b42318; border-color:color-mix(in srgb,#b42318 35%, transparent); }
-.ztw-tabs { display:flex; gap:6px; flex-wrap:wrap; }
-.ztw-tab { border:1px solid transparent; background:transparent; padding:6px 12px; border-radius:8px; cursor:pointer; color:inherit; font-size:13px; }
-.ztw-tab[aria-selected="true"] { background:color-mix(in srgb,#0066d6 12%, transparent); color:#0066d6; font-weight:600; }
-.ztw-bar { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
-.ztw-select, .ztw-input, .ztw-textarea { font:inherit; color:inherit; background:var(--dsw-alias-bg-layer-1,#fff);
-  border:1px solid color-mix(in srgb,var(--dsw-alias-label-primary,#1d1d1f) 18%, transparent); border-radius:8px; padding:6px 9px; box-sizing:border-box; }
-.ztw-textarea { width:100%; min-height:80px; resize:vertical; font-family:inherit; }
-.ztw-input { width:100%; }
-.ztw-field { display:flex; flex-direction:column; gap:4px; margin-bottom:10px; }
-.ztw-label { font-size:12px; color:var(--dsw-alias-label-secondary,#62626a); }
-.ztw-list { display:flex; flex-direction:column; gap:8px; }
-.ztw-card { display:block; width:100%; text-align:left; border:1px solid color-mix(in srgb,var(--dsw-alias-label-primary,#1d1d1f) 10%, transparent);
-  background:var(--dsw-alias-bg-layer-1,#fff); border-radius:10px; padding:10px 12px; cursor:pointer; color:inherit; font:inherit; }
-.ztw-card:hover { border-color:color-mix(in srgb,#0066d6 45%, transparent); }
-.ztw-card-top { display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:12px; color:var(--dsw-alias-label-secondary,#62626a); }
-.ztw-card-title { font-size:14px; font-weight:600; margin:3px 0 2px; overflow-wrap:anywhere; }
-.ztw-chip { display:inline-block; border-radius:999px; padding:1px 8px; font-size:11px;
-  background:color-mix(in srgb,#0066d6 10%, transparent); color:#1663b5; }
-.ztw-note { padding:8px 10px; border-radius:8px; font-size:12px; border:1px solid color-mix(in srgb,#0066d6 28%, transparent);
-  background:color-mix(in srgb,#0066d6 7%, transparent); }
-.ztw-error { color:#b42318; white-space:pre-wrap; overflow-wrap:anywhere; }
-.ztw-ok { color:#087443; white-space:pre-wrap; }
-.ztw-overlay { position:fixed; inset:0; z-index:50; display:flex; align-items:flex-start; justify-content:center;
-  background:rgb(0 0 0 / 35%); padding:48px 16px; overflow:auto; }
-.ztw-dialog { box-sizing:border-box; width:min(560px,100%); background:var(--dsw-alias-bg-layer-1,#fff); color:var(--dsw-alias-label-primary,#1d1d1f);
-  border-radius:14px; padding:18px; box-shadow:0 12px 48px rgb(0 0 0 / 28%); }
-.ztw-dialog h2 { margin:0 0 10px; font-size:17px; }
-.ztw-dlg-actions { display:flex; gap:8px; justify-content:flex-end; margin-top:12px; }
-.ztw-desc { white-space:pre-wrap; overflow-wrap:anywhere; font:inherit; margin:.4em 0 0; max-height:260px; overflow:auto;
-  padding:8px 10px; border-radius:8px; background:color-mix(in srgb, currentColor 4%, transparent); }
-.ztw-meta { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:6px 14px; font-size:12px; }
-.ztw-meta div { min-width:0; overflow-wrap:anywhere; }
-.ztw-meta b { color:var(--dsw-alias-label-secondary,#62626a); font-weight:normal; }
-.ztw-hist { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px; }
-.ztw-hist li { border-left:2px solid color-mix(in srgb,#0066d6 30%, transparent); padding:2px 0 2px 8px; font-size:12px; }
-.ztw-hstat { display:flex; gap:8px; flex-wrap:wrap; margin:6px 0; }
-.ztw-detail-head { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-.ztw-pagers { display:flex; gap:8px; align-items:center; font-size:12px; }
-.ztw-pg-btn { padding:3px 9px; border:1px solid currentColor; border-radius:6px; background:transparent; cursor:pointer; color:inherit; }
-.ztw-mono { font-family:ui-monospace, Menlo, monospace; font-size:12px; overflow-wrap:anywhere; }
-`
+    const ICONS = {
+      logo: ['M8.5 9.5h7a4 4 0 0 1 4 4v4.5a5.5 5.5 0 0 1-11 0v-4.5a4 4 0 0 1 4-4Z', 'M9.6 9.5 7.9 7.8M14.4 9.5l1.7-1.7', 'M4 14.5h4.5M15.5 14.5H20', 'M5 19.5l3.2-1.8M19 19.5l-3.2-1.8', 'M12 13.5v6.5'],
+      bug: ['M8 9.5h8a3 3 0 0 1 3 3v.5a7 7 0 0 1-14 0v-.5a3 3 0 0 1 3-3Z', 'M9 9.5 7.6 8.1M15 9.5l1.4-1.4', 'M4 13.5h3M17 13.5h3', 'M5 19l2.8-1.7M19 19l-2.8-1.7', 'M12 12.5v8'],
+      story: ['M6 3.5h8.5L18.5 7.5V20.5H6z', 'M14.5 3.5v4h4', 'M9 12h6', 'M9 16h4'],
+      task: ['M5 4.5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-13a1 1 0 0 1 1-1Z', 'M8.5 12l2.5 2.5 4.5-5.5'],
+      refresh: ['M20 7v5h-5', 'M20 12a8 8 0 1 0-2.2 5.5'],
+      settings: ['M4 7h8M16 7h4', 'M14 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z', 'M4 17h4M12 17h8', 'M8 15a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z'],
+      close: ['M6 6l12 12', 'M18 6 6 18'],
+      'chevron-left': ['M15 5l-7 7 7 7'],
+      'chevron-right': ['M9 5l7 7-7 7'],
+      'arrow-left': ['M20 12H5', 'M11 6l-6 6 6 6'],
+      external: ['M14 4h6v6M20 4l-9 9', 'M19 14v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5'],
+      message: ['M21 11.5a8.5 8.5 0 0 1-8.5 8.5H5l-2 2V11.5A8.5 8.5 0 0 1 11.5 3h1A8.5 8.5 0 0 1 21 11.5Z'],
+      user: ['M20 21a8 8 0 0 0-16 0', 'M12 13a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Z'],
+      clock: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z', 'M12 7v5l3.5 2'],
+      history: ['M3 12a9 9 0 1 0 3-6.7', 'M3 4v5h5', 'M12 8v5l3 2'],
+      check: ['M5 12.5l4.5 4.5L19 7'],
+      'check-circle': ['M21 11a9 9 0 1 1-5.3-8.2', 'M8 11.5l3 3L21 4.5'],
+      alert: ['M12 3.5 22 20.5H2z', 'M12 9v5', 'M12 17.5h.01'],
+      lock: ['M6 10.5h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1Z', 'M8 10.5V8a4 4 0 0 1 8 0v2.5'],
+      inbox: ['M4 5h16l1.5 9H15a3 3 0 0 1-6 0H2.5L4 5Z', 'M4 14v5h16v-5'],
+      spark: ['M12 2.5 14 9l6.5 2-6.5 2-2 6.5-2-6.5-6.5-2L10 9z'],
+    }
+    const KIND_META = {
+      bug: { label: 'kindBug', code: 'typeCodeBug', icon: 'bug' },
+      story: { label: 'kindStory', code: 'typeCodeStory', icon: 'story' },
+      task: { label: 'kindTask', code: 'typeCodeTask', icon: 'task' },
+    }
+    const KIND_TABS = ['bug', 'story', 'task']
+    const FILTERS = [['assignedTo', 'fAssignedTo'], ['openedBy', 'fOpenedBy'], ['assignedBy', 'fAssignedBy'], ['resolvedBy', 'fResolvedBy']]
+    const RESOLUTIONS = [
+      ['fixed', '已解决'], ['bydesign', '设计如此'], ['duplicate', '重复 Bug'], ['external', '外部原因'],
+      ['notrepro', '无法重现'], ['tostory', '转需求'], ['willnotfix', '不予解决'], ['postponed', '延期处理'],
+    ]
+    const FINISHED = new Set(['closed', 'done', 'cancel', 'cancelled', 'rejected', 'resolved', 'duplicate'])
+    const STATUS_ZH = { active: '激活', resolved: '已解决', closed: '已关闭', draft: '草稿', reviewing: '评审中', changed: '已变更', wait: '未开始', doing: '进行中', done: '已完成', pause: '已暂停', cancel: '已取消', rejected: '已拒绝', duplicate: '重复', postponed: '延期' }
+    const STATUS_EN = { active: 'Active', resolved: 'Resolved', closed: 'Closed', draft: 'Draft', reviewing: 'Reviewing', changed: 'Changed', wait: 'Waiting', doing: 'In progress', done: 'Done', pause: 'Paused', cancel: 'Cancelled', rejected: 'Rejected', duplicate: 'Duplicate', postponed: 'Postponed' }
+    const ACTION_ZH = { opened: '创建', created: '创建', edited: '编辑', assigned: '指派', resolved: '解决', closed: '关闭', activated: '激活', commented: '评论', reviewed: '评审', changed: '变更', confirmed: '确认', started: '开始', finished: '完成', paused: '暂停', canceled: '取消', cancelled: '取消', reopened: '重新激活', deleted: '删除', linked: '关联' }
+    const ACTION_EN = { opened: 'opened', created: 'created', edited: 'edited', assigned: 'assigned', resolved: 'resolved', closed: 'closed', activated: 'activated', commented: 'commented', reviewed: 'reviewed', changed: 'changed', confirmed: 'confirmed', started: 'started', finished: 'finished', paused: 'paused', canceled: 'canceled', cancelled: 'cancelled', reopened: 'reopened', deleted: 'deleted', linked: 'linked' }
 
     function ensureStyles() {
       if (typeof document === 'undefined') return () => {}
@@ -134,7 +126,7 @@ window.__ModuleLoader__.load({
         element.textContent = CSS
         document.head.appendChild(element)
       }
-      return () => { if (element?.parentNode) element.parentNode.removeChild(element) }
+      return () => { if (element && element.parentNode) element.parentNode.removeChild(element) }
     }
 
     async function api(path, body) {
@@ -153,29 +145,183 @@ window.__ModuleLoader__.load({
       return payload.value
     }
 
-    const RESOLUTIONS = [
-      ['fixed', '已解决'], ['bydesign', '设计如此'], ['duplicate', '重复 Bug'], ['external', '外部原因'],
-      ['notrepro', '无法重现'], ['tostory', '转需求'], ['willnotfix', '不予解决'], ['postponed', '延期处理'],
-    ]
-
     function today() {
       const d = new Date()
       const pad = (n) => String(n).padStart(2, '0')
       return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate())
     }
+    function dateOnly(value) { return value ? String(value).slice(0, 10) : '' }
+    function dateTime(value) { return value ? String(value).slice(0, 16) : '' }
+    function hasNumber(value) { return value !== null && value !== undefined && value !== '' && Number.isFinite(Number(value)) }
+    function isEnglish(t) { return t('kindBug') === 'Bugs' }
+    function statusText(t, status) {
+      if (!status) return '—'
+      const table = isEnglish(t) ? STATUS_EN : STATUS_ZH
+      return table[String(status).toLowerCase()] || String(status)
+    }
+    function actionText(t, action) {
+      const table = isEnglish(t) ? ACTION_EN : ACTION_ZH
+      return table[String(action || '').toLowerCase()] || String(action || '')
+    }
+    function statusTone(status) {
+      const s = String(status || '').toLowerCase()
+      if (['closed', 'cancel', 'cancelled', 'rejected', 'duplicate', 'postponed'].includes(s)) return 'muted'
+      if (['resolved', 'done', 'finished'].includes(s)) return 'success'
+      if (['active', 'doing', 'confirmed', 'processing'].includes(s)) return 'info'
+      if (['reviewing', 'changed', 'pause', 'paused'].includes(s)) return 'warn'
+      return 'neutral'
+    }
+    function priTone(pri) { const n = Number(pri); return n <= 1 ? 'danger' : n === 2 ? 'warn' : 'neutral' }
+    function sevTone(sev) { const n = Number(sev); return n <= 1 ? 'danger' : n <= 3 ? 'warn' : 'neutral' }
+    function displayName(users, account) {
+      const value = String(account || '').trim()
+      if (!value || value.toLowerCase() === 'closed') return ''
+      const found = (users || []).find((user) => user.account === value)
+      return (found && found.name) || value
+    }
+    function isFinished(item) { return FINISHED.has(String(item && item.status || '').toLowerCase()) }
+    function isOverdue(item) {
+      if (!item || !item.deadline || isFinished(item)) return false
+      const day = String(item.deadline).slice(0, 10)
+      return day.length === 10 && day < today()
+    }
+    function statCounts(list) {
+      let open = 0, overdue = 0, high = 0
+      for (const item of list.items || []) {
+        if (!isFinished(item)) open += 1
+        if (isOverdue(item)) overdue += 1
+        if (hasNumber(item.pri) && Number(item.pri) <= 2) high += 1
+      }
+      return { total: Number(list.total) || 0, open, overdue, high }
+    }
+    function hostOf(value) {
+      try { const url = new URL(value); return url.host + (url.pathname && url.pathname !== '/' ? url.pathname.replace(/\/$/, '') : '') }
+      catch { return String(value || '').replace(/^https?:\/\//, '').replace(/\/$/, '') }
+    }
+
+    function Icon(props) {
+      const paths = ICONS[props.name] || []
+      return h('svg', {
+        width: props.size || 16, height: props.size || 16, viewBox: '0 0 24 24', fill: 'none',
+        stroke: 'currentColor', strokeWidth: props.name === 'logo' ? 1.9 : 1.8,
+        strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true,
+        className: 'ztw-icon' + (props.className ? ' ' + props.className : ''),
+      }, paths.map((d, index) => h('path', { key: index, d })))
+    }
 
     function Btn(props) {
-      return h('button', { type: 'button', disabled: props.disabled, className: 'ztw-btn' + (props.kind ? ' ztw-btn-' + props.kind : ''), onClick: props.onClick, title: props.title }, props.children)
+      const cls = 'ztw-btn' + (props.kind ? ' ztw-btn-' + props.kind : '') + (props.className ? ' ' + props.className : '')
+      return h('button', {
+        type: 'button', className: cls, disabled: props.disabled, onClick: props.onClick,
+        title: props.title, 'aria-label': props.ariaLabel,
+      }, props.icon ? h(Icon, { name: props.icon, size: 15, className: props.iconClass }) : null, h('span', null, props.children))
+    }
+
+    function Pill(props) {
+      return h('span', { className: 'ztw-pill ztw-tone-' + (props.tone || 'neutral'), title: props.title }, props.children)
+    }
+
+    function StatCards(props) {
+      const t = props.t
+      const counts = statCounts(props.list)
+      const cards = [
+        ['statTotal', counts.total, t('statTotalSub'), 'ztw-stat-accent'],
+        ['statOpen', counts.open, t('statOpenSub'), 'ztw-stat-info'],
+        ['statOverdue', counts.overdue, t('statOverdueSub'), 'ztw-stat-danger'],
+        ['statHigh', counts.high, t('statHighSub'), 'ztw-stat-warn'],
+      ]
+      return h('div', { className: 'ztw-stats' }, cards.map(([key, value, sub, cls]) =>
+        h('div', { key, className: 'ztw-stat ' + cls + (value === 0 ? ' ztw-stat-zero' : '') },
+          h('div', { className: 'ztw-stat-k' }, t(key)),
+          h('div', { className: 'ztw-stat-v' }, String(value)),
+          h('div', { className: 'ztw-stat-s' }, sub))))
+    }
+
+    function Pager(props) {
+      const t = props.t
+      const page = Number(props.list.page) || 1
+      const pageTotal = Math.max(1, Number(props.list.pageTotal) || 1)
+      return h('div', { className: 'ztw-pager', role: 'navigation', 'aria-label': 'Pagination' },
+        h('button', { type: 'button', className: 'ztw-pagerbtn', disabled: page <= 1 || props.disabled, 'aria-label': t('prev'),
+          onClick: () => props.onPage(page - 1) }, h(Icon, { name: 'chevron-left', size: 17 })),
+        h('span', { className: 'ztw-pagelabel' }, page + ' / ' + pageTotal),
+        h('button', { type: 'button', className: 'ztw-pagerbtn', disabled: page >= pageTotal || props.disabled, 'aria-label': t('next'),
+          onClick: () => props.onPage(page + 1) }, h(Icon, { name: 'chevron-right', size: 17 })))
+    }
+
+    function ListSkeleton() {
+      const widths = ['34%', '68%', '48%', '78%', '56%']
+      return h('div', { className: 'ztw-list', 'aria-hidden': true }, widths.map((width, index) =>
+        h('div', { key: index, className: 'ztw-skelitem' },
+          h('div', { className: 'ztw-skel ztw-skelsymbol' }),
+          h('div', { className: 'ztw-skelmain' },
+            h('div', { className: 'ztw-skel ztw-skelline', style: { width: '24%' } }),
+            h('div', { className: 'ztw-skel ztw-skelline', style: { width, height: 14 } }),
+            h('div', { className: 'ztw-skel ztw-skelline', style: { width: '32%' } })))));
+    }
+
+    function EmptyState(props) {
+      const t = props.t
+      return h('div', { className: 'ztw-empty' },
+        h('div', { className: 'ztw-empty-art' }, h(Icon, { name: 'inbox', size: 34 })),
+        h('h3', { className: 'ztw-empty-title' }, t('empty')),
+        h('p', { className: 'ztw-empty-hint' }, t('emptyHint')),
+        h(Btn, { icon: 'refresh', onClick: props.onRefresh }, t('refresh')))
+    }
+
+    function ItemCard(props) {
+      const { t, item, users, onOpen } = props
+      const meta = KIND_META[item.kind] || KIND_META.bug
+      const assignee = displayName(users, item.assignedTo)
+      const overdue = isOverdue(item)
+      const head = [
+        h('span', { key: 'id', className: 'ztw-item-id' }, t(meta.code) + ' · #' + item.id),
+        h(Pill, { key: 'status', tone: statusTone(item.status) }, statusText(t, item.status)),
+        overdue ? h(Pill, { key: 'overdue', tone: 'danger' }, t('overdue')) : null,
+        hasNumber(item.pri) ? h(Pill, { key: 'pri', tone: priTone(item.pri) }, 'P' + item.pri) : null,
+        hasNumber(item.severity) ? h(Pill, { key: 'sev', tone: sevTone(item.severity) }, 'S' + item.severity) : null,
+      ]
+      const metaRow = [
+        assignee ? h('span', { key: 'assignee', className: 'ztw-meta-item' }, h(Icon, { name: 'user', size: 13 }), assignee) : null,
+        item.deadline ? h('span', { key: 'deadline', className: 'ztw-meta-item' + (overdue ? ' ztw-meta-danger' : '') }, h(Icon, { name: 'clock', size: 13 }), dateOnly(item.deadline)) : null,
+        item.lastEditedDate ? h('span', { key: 'updated', className: 'ztw-meta-item' }, h(Icon, { name: 'history', size: 13 }), t('updatedAt') + ' ' + dateOnly(item.lastEditedDate)) : null,
+      ]
+      return h('button', { type: 'button', className: 'ztw-item ztw-kind-' + item.kind, onClick: () => onOpen(item) },
+        h('span', { className: 'ztw-item-icon' }, h(Icon, { name: meta.icon, size: 19 })),
+        h('span', { className: 'ztw-item-main' },
+          h('span', { className: 'ztw-item-head' }, head),
+          h('span', { className: 'ztw-item-title' }, item.title),
+          h('span', { className: 'ztw-item-meta' }, metaRow)),
+        h('span', { className: 'ztw-item-go', 'aria-hidden': true }, h(Icon, { name: 'chevron-right', size: 18 })))
+    }
+
+    function Timeline(props) {
+      const { t, history, users } = props
+      if (!history || history.length === 0) return h('p', { className: 'ztw-muted', style: { margin: 0 } }, t('noHistory'))
+      return h('ol', { className: 'ztw-timeline' }, history.slice(0, 12).map((entry, index) => {
+        const actor = displayName(users, entry.actor) || entry.actor || '?'
+        const initial = String(actor).trim().slice(0, 1).toUpperCase() || '?'
+        return h('li', { key: entry.id || index, className: 'ztw-tl-item' },
+          h('span', { className: 'ztw-avatar', 'aria-hidden': true }, initial),
+          h('div', { className: 'ztw-tl-main' },
+            h('div', { className: 'ztw-tl-head' },
+              h('span', { className: 'ztw-tl-actor' }, actor),
+              h('span', { className: 'ztw-tl-action' }, actionText(t, entry.action)),
+              h('time', { className: 'ztw-tl-date' }, dateTime(entry.date))),
+            entry.comment ? h('div', { className: 'ztw-tl-comment' }, entry.comment) : null))
+      }))
     }
 
     function SettingsForm(props) {
       const t = props.t
-      const initial = props.state?.settings ?? { baseUrl: '', account: '' }
+      const initial = (props.state && props.state.settings) || { baseUrl: '', account: '' }
       const [baseUrl, setBaseUrl] = useState(initial.baseUrl || '')
       const [account, setAccount] = useState(initial.account || '')
       const [password, setPassword] = useState('')
       const [busy, setBusy] = useState(false)
       const [message, setMessage] = useState(null)
+      const credential = Boolean(props.state && props.state.passwordConfigured)
+      const submitDisabled = busy || !baseUrl.trim() || !account.trim() || (!credential && !password)
 
       const submit = async () => {
         setBusy(true); setMessage(null)
@@ -187,28 +333,33 @@ window.__ModuleLoader__.load({
           setMessage({ ok: true, text: t('connOk') + ': ' + result.site.baseUrl + ' · ' + result.account })
         } catch (error) {
           setMessage({ ok: false, text: (error.code ? '[' + error.code + '] ' : '') + (error.message || t('unknownError')) })
-        } finally {
-          setBusy(false)
-        }
+        } finally { setBusy(false) }
       }
 
-      return h('div', null,
-        h('div', { className: 'ztw-field' },
-          h('label', { className: 'ztw-label' }, t('baseUrl')),
-          h('input', { className: 'ztw-input', value: baseUrl, placeholder: 'https://zentao.example.com/biz', onChange: (e) => setBaseUrl(e.target.value) }),
-          h('div', { className: 'ztw-label' }, t('urlHint'))),
-        h('div', { className: 'ztw-field' },
-          h('label', { className: 'ztw-label' }, t('account')),
-          h('input', { className: 'ztw-input', value: account, autoComplete: 'off', onChange: (e) => setAccount(e.target.value) })),
-        h('div', { className: 'ztw-field' },
-          h('label', { className: 'ztw-label' }, t('password')),
-          h('input', { className: 'ztw-input', type: 'password', value: password, autoComplete: 'current-password',
-            placeholder: props.state?.passwordConfigured ? t('passwordSaved') : '', onChange: (e) => setPassword(e.target.value) })),
-        h('div', { className: 'ztw-label' }, t('saveHint')),
-        h('div', { className: 'ztw-bar', style: { marginTop: 10 } },
-          h(Btn, { kind: 'primary', disabled: busy || !baseUrl.trim() || !account.trim(), onClick: submit }, busy ? t('saving') : t('save')),
-          props.onClose ? h(Btn, { onClick: props.onClose }, t('close')) : null),
-        message ? h('div', { className: message.ok ? 'ztw-ok' : 'ztw-error', style: { marginTop: 10 } }, message.text) : null)
+      return h('section', { className: 'ztw-settings' },
+        h('div', { className: 'ztw-section-head' },
+          h('div', { className: 'ztw-section-icon' }, h(Icon, { name: 'lock', size: 20 })),
+          h('div', null,
+            h('h2', { className: 'ztw-section-title' }, t('connectionTitle')),
+            h('p', { className: 'ztw-section-desc' }, t('connectionDesc')))),
+        h('div', { className: 'ztw-formgrid' },
+          h('label', { className: 'ztw-field' },
+            h('span', { className: 'ztw-label' }, t('baseUrl')),
+            h('input', { className: 'ztw-input', value: baseUrl, placeholder: 'https://zentao.example.com/biz', onChange: (e) => setBaseUrl(e.target.value) })),
+          h('label', { className: 'ztw-field' },
+            h('span', { className: 'ztw-label' }, t('account')),
+            h('input', { className: 'ztw-input', value: account, autoComplete: 'off', onChange: (e) => setAccount(e.target.value) })),
+          h('label', { className: 'ztw-field ztw-field-wide' },
+            h('span', { className: 'ztw-label' }, t('password')),
+            h('input', { className: 'ztw-input', type: 'password', value: password, autoComplete: 'current-password',
+              placeholder: credential ? t('passwordSaved') : '', onChange: (e) => setPassword(e.target.value) }))),
+        h('p', { className: 'ztw-hint', style: { marginTop: 10 } }, t('urlHint') + ' ' + t('saveHint')),
+        h('div', { className: 'ztw-formfoot' },
+          h(Btn, { kind: 'primary', disabled: submitDisabled, onClick: () => { void submit() } }, busy ? t('saving') : t('save')),
+          props.onClose ? h(Btn, { kind: 'ghost', onClick: props.onClose }, t('backWork')) : null),
+        message ? h('div', { className: 'ztw-alert ' + (message.ok ? 'ztw-alert-success' : 'ztw-alert-error'), role: 'status', style: { marginTop: 12 } },
+          h(Icon, { name: message.ok ? 'check-circle' : 'alert', size: 16 }), h('span', null, message.text)) : null,
+        h('p', { className: 'ztw-fineprint' }, t('credentialNote')))
     }
 
     function ActionDialog(props) {
@@ -223,9 +374,23 @@ window.__ModuleLoader__.load({
       const [openedBuild, setOpenedBuild] = useState('trunk')
       const [left, setLeft] = useState('0')
 
+      useEffect(() => {
+        if (typeof window === 'undefined') return undefined
+        const onKey = (event) => { if (event.key === 'Escape' && !busy) props.onCancel() }
+        window.addEventListener('keydown', onKey)
+        return () => window.removeEventListener('keydown', onKey)
+      }, [busy, props.onCancel])
+
       const label = action === 'comment' ? t('actComment') : action === 'assign' ? t('actAssign') : action === 'resolve' ? t('actResolve') : action === 'close' ? t('actClose') : t('actActivate')
+      const kindLabel = t(KIND_META[kind] ? KIND_META[kind].label : 'kindBug')
+      const actionIcon = action === 'comment' ? 'message' : action === 'assign' || action === 'activate' ? 'user' : action === 'resolve' ? 'check' : 'lock'
+      const field = (text, input) => h('label', { className: 'ztw-field' }, h('span', { className: 'ztw-label' }, text), input)
+      const hasText = (value) => String(value || '').trim().length > 0
+      const duplicateOk = resolution !== 'duplicate' || (hasText(duplicateBug) && Number.isFinite(Number(duplicateBug.trim())))
+      const canSubmit = action === 'comment' ? hasText(comment) : action === 'assign' ? hasText(assignedTo) : action === 'resolve' ? (hasText(resolvedBuild) && duplicateOk) : action === 'activate' ? hasText(openedBuild) : true
 
       const submit = () => {
+        if (!canSubmit) return
         const payload = { action, kind: kind || 'bug', id: item.id }
         if (action === 'comment') payload.comment = comment
         if (action === 'assign') {
@@ -240,38 +405,101 @@ window.__ModuleLoader__.load({
         }
         if (action === 'close') payload.comment = comment
         if (action === 'activate') {
-          payload.openedBuild = openedBuild.split(',').map((s) => s.trim()).filter(Boolean)
+          payload.openedBuild = openedBuild.split(/[,，]/).map((s) => s.trim()).filter(Boolean)
           payload.assignedTo = assignedTo.trim(); payload.comment = comment
         }
         props.onSubmit(payload)
       }
 
-      const field = (text, input) => h('div', { className: 'ztw-field' }, h('label', { className: 'ztw-label' }, text), input)
+      const fields = []
+      if (action === 'assign' || action === 'activate') {
+        fields.push(field(t('actAssignee'), h('input', { className: 'ztw-input', list: 'ztw-users-' + item.id, value: assignedTo, placeholder: t('assignToPh'), onChange: (e) => setAssignedTo(e.target.value) })));
+        if (users && users.length) fields.push(h('datalist', { id: 'ztw-users-' + item.id }, users.slice(0, 500).map((u) => h('option', { key: u.account, value: u.account }, u.name))));
+        if (kind === 'task' && action === 'assign') {
+          fields.push(field(t('left'), h('input', { className: 'ztw-input', type: 'number', min: 0, step: '0.5', value: left, onChange: (e) => setLeft(e.target.value) })));
+          if (!item.executionId) fields.push(h('p', { className: 'ztw-hint' }, t('execId')));
+        }
+      }
+      if (action === 'resolve') {
+        fields.push(field(t('resolution'), h('select', { className: 'ztw-select', value: resolution, onChange: (e) => setResolution(e.target.value) },
+          RESOLUTIONS.map(([value, text]) => h('option', { key: value, value }, text + ' (' + value + ')')))));
+        fields.push(field(t('resolvedBuild'), h('input', { className: 'ztw-input', value: resolvedBuild, onChange: (e) => setResolvedBuild(e.target.value) })));
+        fields.push(field(t('date'), h('input', { className: 'ztw-input', value: resolvedDate, onChange: (e) => setResolvedDate(e.target.value) })));
+        if (resolution === 'duplicate') fields.push(field(t('duplicateBug'), h('input', { className: 'ztw-input', inputMode: 'numeric', value: duplicateBug, onChange: (e) => setDuplicateBug(e.target.value) })));
+      }
+      if (action === 'activate') fields.push(field(t('openedBuild'), h('input', { className: 'ztw-input', value: openedBuild, onChange: (e) => setOpenedBuild(e.target.value) })));
+      fields.push(field(action === 'comment' ? t('commentContent') : t('senderComment'), h('textarea', { className: 'ztw-textarea', value: comment, placeholder: t('commentPh'), autoFocus: action === 'comment', onChange: (e) => setComment(e.target.value) })));
 
-      return h('div', { className: 'ztw-overlay', role: 'presentation' },
-        h('div', { className: 'ztw-dialog', role: 'dialog', 'aria-label': label },
-          h('h2', null, label + ' · ' + (kind === 'bug' ? 'Bug' : kind === 'story' ? '需求' : '任务') + ' #' + item.id),
-          h('div', { className: 'ztw-label' }, item.title),
-          h('div', { className: 'ztw-note', style: { margin: '10px 0' } }, t('confirmHint')),
-          (action === 'assign' || action === 'activate') ? h('div', null,
-            field(t('actAssignee'), h('input', { className: 'ztw-input', list: 'ztw-users-' + item.id, value: assignedTo, placeholder: t('assignToPh'), onChange: (e) => setAssignedTo(e.target.value) })),
-            users?.length ? h('datalist', { id: 'ztw-users-' + item.id }, users.slice(0, 500).map((u) => h('option', { key: u.account, value: u.account }, u.name))) : null,
-            kind === 'task' ? h('div', null,
-              field(t('left'), h('input', { className: 'ztw-input', type: 'number', min: 0, step: '0.5', value: left, onChange: (e) => setLeft(e.target.value) })),
-              item.executionId ? null : h('div', { className: 'ztw-label', style: { marginBottom: 8 } }, t('execId'))) : null) : null,
-          action === 'resolve' ? h('div', null,
-            field(t('resolution'), h('select', { className: 'ztw-select', value: resolution, onChange: (e) => setResolution(e.target.value) },
-              RESOLUTIONS.map(([value, text]) => h('option', { key: value, value }, text + ' (' + value + ')')))),
-            field(t('resolvedBuild'), h('input', { className: 'ztw-input', value: resolvedBuild, onChange: (e) => setResolvedBuild(e.target.value) })),
-            field(t('date'), h('input', { className: 'ztw-input', value: resolvedDate, onChange: (e) => setResolvedDate(e.target.value) })),
-            resolution === 'duplicate' ? field(t('duplicateBug'), h('input', { className: 'ztw-input', inputMode: 'numeric', value: duplicateBug, onChange: (e) => setDuplicateBug(e.target.value) })) : null) : null,
-          action === 'activate' ? field(t('openedBuild'), h('input', { className: 'ztw-input', value: openedBuild, onChange: (e) => setOpenedBuild(e.target.value) })) : null,
-          action !== 'resolve' && action !== 'activate' ? field(t('senderComment'), h('textarea', { className: 'ztw-textarea', value: comment, placeholder: t('commentPh'), onChange: (e) => setComment(e.target.value) })) : null,
-          action === 'resolve' || action === 'activate' ? field(t('senderComment'), h('textarea', { className: 'ztw-textarea', value: comment, placeholder: t('commentPh'), onChange: (e) => setComment(e.target.value) })) : null,
-          error ? h('div', { className: 'ztw-error' }, error) : null,
-          h('div', { className: 'ztw-dlg-actions' },
+      return h('div', { className: 'ztw-overlay', role: 'presentation', onClick: (event) => { if (event.target === event.currentTarget && !busy) props.onCancel() } },
+        h('div', { className: 'ztw-modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': label },
+          h('div', { className: 'ztw-modal-head' },
+            h('div', { className: 'ztw-modalsymbol' }, h(Icon, { name: actionIcon, size: 20 })),
+            h('div', { className: 'ztw-modalheadcopy' }, h('h2', { className: 'ztw-modaltitle' }, label + ' · ' + kindLabel + ' #' + item.id)),
+            h('button', { type: 'button', className: 'ztw-iconbtn ztw-modalclose', 'aria-label': t('close'), disabled: busy, onClick: props.onCancel }, h(Icon, { name: 'close', size: 16 }))),
+          h('div', { className: 'ztw-modalbody' },
+            h('div', { className: 'ztw-modalitem' }, item.title),
+            h('div', { className: 'ztw-alert ztw-alert-warn' }, h(Icon, { name: 'alert', size: 16 }), h('span', null, t('confirmHint'))),
+            ...fields),
+          error ? h('div', { className: 'ztw-alert ztw-alert-error', role: 'alert', style: { marginTop: 12 } }, h(Icon, { name: 'alert', size: 16 }), h('span', null, error)) : null,
+          h('div', { className: 'ztw-modalfoot' },
             h(Btn, { disabled: busy, onClick: props.onCancel }, t('cancel')),
-            h(Btn, { kind: 'primary', disabled: busy, onClick: submit }, busy ? t('submitting') : t('submit')))))
+            h(Btn, { kind: 'primary', disabled: busy || !canSubmit, onClick: submit }, busy ? t('submitting') : t('submit')))))
+    }
+
+    function DetailView(props) {
+      const { t, detail, notice, onBack, onAction, actionDialog, actionBusy, actionError, onCloseAction, onSubmitAction } = props
+      const item = detail.item
+      const users = detail.users || []
+      const meta = KIND_META[item.kind] || KIND_META.bug
+      const overdue = isOverdue(item)
+      const facts = [
+        [t('dAssignee'), displayName(users, item.assignedTo) || '—'],
+        [t('dOpenedBy'), displayName(users, item.openedBy) || '—'],
+        [t('dOpenedDate'), dateTime(item.openedDate) || '—'],
+        [t('dUpdated'), dateTime(item.lastEditedDate) || '—'],
+        [t('dDeadline'), item.deadline ? dateOnly(item.deadline) : '—'],
+        [t('dProduct'), item.productName || '—'],
+      ]
+      const chips = [
+        h(Pill, { key: 'status', tone: statusTone(item.status) }, statusText(t, item.status)),
+        overdue ? h(Pill, { key: 'overdue', tone: 'danger' }, t('overdue')) : null,
+        hasNumber(item.severity) ? h(Pill, { key: 'sev', tone: sevTone(item.severity) }, 'S' + item.severity) : null,
+        hasNumber(item.pri) ? h(Pill, { key: 'pri', tone: priTone(item.pri) }, 'P' + item.pri) : null,
+      ]
+      const actionButtons = [
+        h(Btn, { key: 'comment', kind: 'primary', icon: 'message', onClick: () => onAction('comment') }, t('actComment')),
+        h(Btn, { key: 'assign', kind: 'ghost', icon: 'user', onClick: () => onAction('assign') }, t('actAssign')),
+      ]
+      if (item.kind === 'bug') {
+        actionButtons.push(h(Btn, { key: 'resolve', kind: 'ghost', icon: 'check-circle', onClick: () => onAction('resolve') }, t('actResolve')));
+        actionButtons.push(h(Btn, { key: 'close', kind: 'ghost', icon: 'lock', onClick: () => onAction('close') }, t('actClose')));
+        actionButtons.push(h(Btn, { key: 'activate', kind: 'ghost', icon: 'refresh', onClick: () => onAction('activate') }, t('actActivate')));
+      }
+
+      return h('div', { className: 'ztw-detail' },
+        h('div', { className: 'ztw-detailbar' },
+          h(Btn, { kind: 'ghost', icon: 'arrow-left', onClick: onBack }, t('back')),
+          item.url ? h('a', { className: 'ztw-link', href: item.url, target: '_blank', rel: 'noreferrer' }, h(Icon, { name: 'external', size: 15 }), t('viewInZenTao')) : null),
+        notice ? h('div', { className: 'ztw-alert ztw-alert-success', role: 'status' }, h(Icon, { name: 'check-circle', size: 16 }), h('span', null, notice)) : null,
+        h('section', { className: 'ztw-herocard ztw-kind-' + item.kind },
+          h('div', { className: 'ztw-herocard-top' },
+            h('span', { className: 'ztw-kindmark' }, h(Icon, { name: meta.icon, size: 20 })),
+            h('span', { className: 'ztw-herocard-id' }, t(meta.code) + ' · #' + item.id),
+            h('span', { className: 'ztw-herocard-pills' }, chips)),
+          h('h1', { className: 'ztw-detailtitle' }, item.title),
+          h('div', { className: 'ztw-facts' }, facts.map(([key, value], index) =>
+            h('div', { key: index, className: 'ztw-fact' }, h('div', { className: 'ztw-fact-k' }, key), h('div', { className: 'ztw-fact-v' }, value))))),
+        h('div', { className: 'ztw-actionbar' },
+          h('span', { className: 'ztw-actionbar-label' }, t('actions')),
+          ...actionButtons),
+        h('div', { className: 'ztw-detailgrid' },
+          h('section', { className: 'ztw-panel' },
+            h('h3', { className: 'ztw-panel-title' }, h(Icon, { name: 'message', size: 15 }), t('description')),
+            detail.description ? h('pre', { className: 'ztw-desc' }, detail.description) : h('p', { className: 'ztw-muted' }, t('noDescription'))),
+          h('section', { className: 'ztw-panel' },
+            h('h3', { className: 'ztw-panel-title' }, h(Icon, { name: 'history', size: 15 }), t('history')),
+            h(Timeline, { t, history: detail.history, users }))),
+        actionDialog ? h(ActionDialog, { key: actionDialog, t, kind: item.kind, item, action: actionDialog, users, busy: actionBusy, error: actionError, onCancel: onCloseAction, onSubmit: onSubmitAction }) : null)
     }
 
     function Panel(props) {
@@ -294,27 +522,31 @@ window.__ModuleLoader__.load({
       const [notice, setNotice] = useState('')
       const [tick, setTick] = useState(0)
 
+      const errorText = (error) => (error && error.code ? '[' + error.code + '] ' : '') + (error && error.message ? error.message : String(error || t('unknownError')))
+
       const loadState = useCallback(async () => {
-        try { const value = await api('state'); setBoot(value); setBootError('') } catch (error) { setBootError(error.message) }
-      }, [])
+        try { const value = await api('state'); setBoot(value); setBootError('') }
+        catch (error) { setBootError(errorText(error)) }
+      }, [t])
 
       useEffect(() => { void loadState() }, [loadState])
 
+      const hasDetail = Boolean(detail)
       useEffect(() => {
-        if (!boot?.settings?.baseUrl || !boot.passwordConfigured) return
+        if (!boot?.settings?.baseUrl || !boot.passwordConfigured || settingsOpen || hasDetail) return undefined
         let alive = true
         setLoading(true); setListError('')
         api('list', { kind, filter, page, pageSize: 20 })
           .then((value) => { if (alive) setList(value) })
-          .catch((error) => { if (alive) setListError((error.code ? '[' + error.code + '] ' : '') + error.message) })
+          .catch((error) => { if (alive) setListError(errorText(error)) })
           .finally(() => { if (alive) setLoading(false) })
         return () => { alive = false }
-      }, [boot?.settings?.baseUrl, boot?.passwordConfigured, kind, filter, page, tick])
+      }, [boot, boot?.settings?.baseUrl, boot?.passwordConfigured, kind, filter, page, tick, settingsOpen, hasDetail, t])
 
       const openDetail = async (item) => {
-        setDetail(null); setDetailError(''); setDetailLoading(true); setNotice('')
+        setDetail(null); setDetailError(''); setDetailLoading(true); setNotice(''); setActionDialog(null); setActionError('')
         try { setDetail(await api('detail', { kind: item.kind, id: item.id })) }
-        catch (error) { setDetailError((error.code ? '[' + error.code + '] ' : '') + error.message) }
+        catch (error) { setDetailError(errorText(error)) }
         finally { setDetailLoading(false) }
       }
 
@@ -328,109 +560,90 @@ window.__ModuleLoader__.load({
         try {
           const result = await api('act', payload)
           setActionDialog(null)
-          setNotice(t('actDone') + ': ' + (result.message || result.action))
+          const message = result && typeof result.message === 'string' ? result.message.trim() : ''
+          setNotice(t('actDone') + (message && message !== '成功' ? ': ' + message : ''))
           await reloadDetail()
           setTick((n) => n + 1)
-        } catch (error) {
-          setActionError((error.code ? '[' + error.code + '] ' : '') + error.message)
-        } finally { setActionBusy(false) }
+        } catch (error) { setActionError(errorText(error)) }
+        finally { setActionBusy(false) }
       }
 
-      if (bootError) return h('div', { className: 'ztw-root' }, h('div', { className: 'ztw-error' }, t('loadFailed') + ': ' + bootError), h(Btn, { onClick: loadState }, t('refresh')))
+      const handleSettingsState = (next) => {
+        setBoot(next); setBootError(''); setSettingsOpen(true)
+        setDetail(null); setDetailError(''); setDetailLoading(false); setActionDialog(null); setActionError(''); setNotice('')
+        setList(null); setPage(1); setTick((n) => n + 1)
+      }
 
       const configured = Boolean(boot?.settings?.baseUrl)
-      const header = h('div', { className: 'ztw-head' },
-        h('div', { className: 'ztw-grow' }, h('h1', { className: 'ztw-title' }, t('title')), h('div', { className: 'ztw-sub' }, t('subtitle'))),
-        configured ? h(Btn, { onClick: () => setTick((n) => n + 1), disabled: loading }, t('refresh')) : null,
-        h(Btn, { onClick: () => setSettingsOpen(true) }, t('settings')))
+      const ready = configured && Boolean(boot?.passwordConfigured)
 
-      if (!boot) return h('div', { className: 'ztw-root' }, h('div', { className: 'ztw-shell' }, header, h('div', { className: 'ztw-note' }, t('loading'))))
-      if (!configured) return h('div', { className: 'ztw-root' }, h('div', { className: 'ztw-shell' }, header,
-        h('div', { className: 'ztw-note' }, t('noConfig')),
-        h(SettingsForm, { t, state: boot, onState: setBoot })))
+      const hero = h('header', { className: 'ztw-hero' },
+        h('div', { className: 'ztw-brand' },
+          h('span', { className: 'ztw-mark' }, h(Icon, { name: 'logo', size: 26 })),
+          h('div', null,
+            h('div', { className: 'ztw-eyebrow' }, t('eyebrow')),
+            h('h1', { className: 'ztw-title' }, t('title')),
+            h('p', { className: 'ztw-sub' }, t('subtitle')))),
+        h('div', { className: 'ztw-hero-actions' },
+          configured ? h('span', { className: 'ztw-conn', title: t('connected') },
+            h('span', { className: 'ztw-dot' }),
+            h('span', { className: 'ztw-conntext' }, hostOf(boot.settings.baseUrl)),
+            h('span', { className: 'ztw-conntail' }, '· ' + (boot.settings.account || ''))) : null,
+          configured ? h('button', { type: 'button', className: 'ztw-iconbtn', title: t('refresh'), 'aria-label': t('refresh'), disabled: loading,
+            onClick: () => { setNotice(''); if (detail) { void reloadDetail() } else { setTick((n) => n + 1) } } },
+            h(Icon, { name: 'refresh', size: 17, className: loading ? 'ztw-spin' : '' })) : null,
+          boot ? h(Btn, { kind: 'ghost', icon: 'settings', onClick: () => setSettingsOpen(true) }, t('settings')) : null))
 
-      if (settingsOpen) return h('div', { className: 'ztw-root' }, h('div', { className: 'ztw-shell' }, header,
-        h(SettingsForm, { t, state: boot, onState: setBoot, onClose: () => setSettingsOpen(false) })))
+      const frame = (...children) => h('div', { className: 'ztw-root' }, h('div', { className: 'ztw-shell' }, hero, ...children))
 
-      if (!boot.passwordConfigured) return h('div', { className: 'ztw-root' }, h('div', { className: 'ztw-shell' }, header,
-        h('div', { className: 'ztw-note' }, t('passwordMissing'))))
+      if (bootError) return frame(
+        h('div', { className: 'ztw-alert ztw-alert-error', role: 'alert' }, h(Icon, { name: 'alert', size: 16 }), h('span', null, t('loadFailed') + ': ' + bootError)),
+        h('div', null, h(Btn, { icon: 'refresh', onClick: () => { void loadState() } }, t('retry'))))
 
-      const tabs = h('div', { className: 'ztw-tabs', role: 'tablist' },
-        [['bug', t('kindBug')], ['story', t('kindStory')], ['task', t('kindTask')]].map(([value, text]) =>
-          h('button', { key: value, type: 'button', role: 'tab', className: 'ztw-tab', 'aria-selected': kind === value,
-            onClick: () => { setKind(value); setPage(1); setDetail(null); setNotice('') } }, text)))
+      if (!boot) return frame(h(ListSkeleton))
 
-      const filters = h('select', { className: 'ztw-select', value: filter,
-        onChange: (e) => { setFilter(e.target.value); setPage(1); setDetail(null) } },
-        [['assignedTo', t('fAssignedTo')], ['openedBy', t('fOpenedBy')], ['assignedBy', t('fAssignedBy')], ['resolvedBy', t('fResolvedBy')]].map(([value, text]) =>
-          h('option', { key: value, value }, text)))
+      if (settingsOpen || !ready) return frame(
+        !configured ? h('div', { className: 'ztw-alert ztw-alert-info' }, h(Icon, { name: 'alert', size: 16 }), h('span', null, t('noConfig'))) : null,
+        configured && !boot.passwordConfigured ? h('div', { className: 'ztw-alert ztw-alert-warn' }, h(Icon, { name: 'lock', size: 16 }), h('span', null, t('passwordMissing'))) : null,
+        h(SettingsForm, { t, state: boot, onState: handleSettingsState, onClose: ready ? () => setSettingsOpen(false) : undefined }))
 
-      if (detailLoading) return h('div', { className: 'ztw-root' }, h('div', { className: 'ztw-shell' }, header, h('div', { className: 'ztw-note' }, t('loading'))))
+      if (detailLoading) return frame(h('div', { className: 'ztw-muted', style: { padding: '44px 0', textAlign: 'center' } }, t('loading')))
 
-      if (detail) {
-        const item = detail.item
-        const showAction = (name, text) => h(Btn, { onClick: () => { setActionError(''); setActionDialog(name) } }, text)
-        return h('div', { className: 'ztw-root' }, h('div', { className: 'ztw-shell' },
-          header,
-          h('div', null, h(Btn, { onClick: () => { setDetail(null); setNotice('') } }, t('back'))),
-          notice ? h('div', { className: 'ztw-note ztw-ok' }, notice) : null,
-          h('div', { className: 'ztw-detail-head' },
-            h('span', { className: 'ztw-chip' }, (item.kind === 'bug' ? 'Bug' : item.kind === 'story' ? '需求' : '任务') + ' #' + item.id),
-            h('span', { className: 'ztw-chip' }, item.status),
-            item.severity ? h('span', { className: 'ztw-chip' }, 'S' + item.severity) : null,
-            h('span', { className: 'ztw-chip' }, 'P' + (item.pri ?? '-'))),
-          h('h2', { style: { margin: '4px 0 8px', fontSize: 20, lineHeight: 1.3 } }, item.title),
-          h('div', { className: 'ztw-meta' },
-            h('div', null, h('b', null, t('dAssignee') + ': '), item.assignedTo || '-'),
-            h('div', null, h('b', null, t('dOpenedBy') + ': '), item.openedBy || '-'),
-            h('div', null, h('b', null, t('dOpenedDate') + ': '), item.openedDate || '-'),
-            h('div', null, h('b', null, t('dUpdated') + ': '), item.lastEditedDate || '-'),
-            item.deadline ? h('div', null, h('b', null, t('dDeadline') + ': '), item.deadline) : null,
-            item.productName ? h('div', null, h('b', null, t('dProduct') + ': '), item.productName) : null,
-            item.type ? h('div', null, h('b', null, t('dType') + ': '), item.type) : null,
-            item.stage ? h('div', null, h('b', null, t('dStatus') + ': '), item.stage) : null),
-          h('div', { className: 'ztw-bar' },
-            showAction('comment', t('actComment')),
-            showAction('assign', t('actAssign')),
-            item.kind === 'bug' ? showAction('resolve', t('actResolve')) : null,
-            item.kind === 'bug' ? showAction('close', t('actClose')) : null,
-            item.kind === 'bug' ? showAction('activate', t('actActivate')) : null),
-          h('h3', { style: { margin: '6px 0 0' } }, t('description')),
-          h('pre', { className: 'ztw-desc' }, detail.description || t('noDescription')),
-          h('h3', { style: { margin: '6px 0 0' } }, t('history')),
-          h('ul', { className: 'ztw-hist' }, (detail.history ?? []).slice(0, 12).map((entry) =>
-            h('li', { key: entry.id },
-              h('span', { className: 'ztw-mono' }, entry.date + ' '),
-              h('strong', null, entry.actorName || entry.actor || '?'), ' ', entry.action,
-              entry.comment ? h('div', { style: { whiteSpace: 'pre-wrap' } }, entry.comment.slice(0, 400)) : null))),
-          actionDialog ? h(ActionDialog, { t, kind: item.kind, item, action: actionDialog, users: detail.users, busy: actionBusy, error: actionError,
-            onCancel: () => setActionDialog(null), onSubmit: runAction }) : null))
-      }
+      if (detail) return frame(h(DetailView, {
+        t, detail, notice,
+        onBack: () => { setDetail(null); setNotice(''); setActionDialog(null); setActionError(''); setDetailError('') },
+        onAction: (name) => { setActionError(''); setActionDialog(name) },
+        actionDialog, actionBusy, actionError,
+        onCloseAction: () => { if (!actionBusy) setActionDialog(null) },
+        onSubmitAction: (payload) => { void runAction(payload) },
+      }))
 
-      return h('div', { className: 'ztw-root' }, h('div', { className: 'ztw-shell' },
-        header,
-        h('div', { className: 'ztw-bar' }, tabs, filters,
-          h('span', { className: 'ztw-label' }, loading ? t('loading') : '') ),
-        notice ? h('div', { className: 'ztw-note ztw-ok' }, notice) : null,
-        listError ? h('div', { className: 'ztw-error' }, t('listFailed') + ': ' + listError) : null,
-        list ? h('div', null,
-          h('div', { className: 'ztw-bar' },
-            h('span', { className: 'ztw-label' }, t('total') + ' ' + list.total + ' · ' + t('page') + ' ' + list.page + ' / ' + Math.max(1, list.pageTotal)),
-            h('div', { className: 'ztw-pagers' },
-              h('button', { type: 'button', className: 'ztw-pg-btn', disabled: list.page <= 1, onClick: () => setPage(list.page - 1) }, t('prev')),
-              h('button', { type: 'button', className: 'ztw-pg-btn', disabled: list.page >= list.pageTotal, onClick: () => setPage(list.page + 1) }, t('next')))),
-          list.items.length === 0 ? h('div', { className: 'ztw-note', style: { marginTop: 8 } }, t('empty')) : null,
-          h('div', { className: 'ztw-list', style: { marginTop: 8 } }, list.items.map((item) =>
-            h('button', { key: item.id, type: 'button', className: 'ztw-card', onClick: () => void openDetail(item) },
-              h('div', { className: 'ztw-card-top' },
-                h('span', null, '#' + item.id),
-                h('span', { className: 'ztw-chip' }, item.status),
-                item.severity ? h('span', null, 'S' + item.severity) : null,
-                h('span', null, 'P' + (item.pri ?? '-')),
-                item.assignedTo ? h('span', null, '→ ' + item.assignedTo) : null,
-                item.lastEditedDate ? h('span', null, item.lastEditedDate) : null),
-              h('div', { className: 'ztw-card-title' }, item.title))))) : null,
-        detailError ? h('div', { className: 'ztw-error' }, detailError) : null))
+      const tabs = h('div', { className: 'ztw-tabs', role: 'tablist', 'aria-label': t('kindAria') },
+        KIND_TABS.map((value) => {
+          const meta = KIND_META[value]
+          return h('button', { key: value, type: 'button', role: 'tab', 'aria-selected': kind === value, className: 'ztw-tab',
+            onClick: () => { setKind(value); setPage(1); setNotice(''); setDetailError('') } },
+            h(Icon, { name: meta.icon, size: 15 }), t(meta.label))
+        }))
+
+      const filters = h('div', { className: 'ztw-filters', role: 'group', 'aria-label': t('filterAria') },
+        FILTERS.map(([value, key]) => h('button', { key: value, type: 'button', className: 'ztw-chipbtn', 'aria-pressed': filter === value,
+          onClick: () => { setFilter(value); setPage(1); setDetailError('') } }, t(key))))
+
+      const pagerList = list || { page, pageTotal: 1, total: 0, items: [] }
+      const toolbar = h('div', { className: 'ztw-toolbar' },
+        tabs, filters, h('span', { className: 'ztw-toolspacer' }),
+        h(Pager, { t, list: pagerList, disabled: loading || !list, onPage: setPage }))
+
+      const content = []
+      if (detailError) content.push(h('div', { key: 'detailError', className: 'ztw-alert ztw-alert-error', role: 'alert' }, h(Icon, { name: 'alert', size: 16 }), h('span', null, t('loadFailed') + ': ' + detailError)))
+      if (listError) content.push(h('div', { key: 'listError', className: 'ztw-alert ztw-alert-error', role: 'alert' }, h(Icon, { name: 'alert', size: 16 }), h('span', null, t('listFailed') + ': ' + listError)))
+      if (loading && !list) content.push(h(ListSkeleton, { key: 'skeleton' }))
+      else if (list && list.items.length === 0) content.push(h(EmptyState, { key: 'empty', t, onRefresh: () => setTick((n) => n + 1) }))
+      else if (list) content.push(h('div', { key: 'list', className: 'ztw-list' }, list.items.map((item) =>
+        h(ItemCard, { key: item.kind + ':' + item.id, t, item, users: list.users || [], onOpen: (it) => { void openDetail(it) } }))))
+
+      return frame(toolbar, list ? h(StatCards, { t, list }) : null, ...content)
     }
 
     function SidebarIcon(props) {

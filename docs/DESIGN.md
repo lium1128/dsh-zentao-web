@@ -35,6 +35,14 @@
 - `index.js` — DSH Host 路由 `/api/zentao-web/{state,settings,test,list,detail,act}` + 三个工具
 - `client/client.js` — 主面板 `main` slot + 侧栏 `sidebar.panellist`
 
+## 面板界面（v0.2.0）
+
+- 颜色、圆角、阴影都使用宿主的 `--dsw-alias-*` 变量并带 fallback，`--ztw-*` 别名负责映射到设计令牌，因此能跟随 DSH 的浅色/深色主题。
+- 列表：Hero（连接状态 / 账号 / 刷新 / 设置）→ 类型 tabs → 四个范围胶囊 → 分页 → 四张统计卡（当前结果、本页待处理、逾期、P1–P2 高优）→ 条目卡（类型、状态、优先级、严重度、负责人、截止日期）。
+- 详情：渐变 hero 卡 + 事实网格 → 操作条（备注 / 指派 / 解决 / 关闭 / 重新激活；需求与任务只有前两个）→ 描述与最近动态双栏。
+- 写操作弹窗：遮罩 + 590px 卡片，危险提示、字段校验、提交中禁用；Escape 或点遮罩取消；成功后清掉弹窗并重读详情。
+- 响应式：`.ztw-root` 设 `container-type: inline-size`，760px 容器断点把统计卡/详情/表单折成 2 列或 1 列；另有 880px 视口断点兜底；`prefers-reduced-motion` 时关闭动画。
+
 ## 安全
 
 - 密码只存在 `~/.zentao-web/config.json`（0600，目录 0700）与 DSH credentials（`ZENTAO_WEB_PASSWORD`），日志与工具输出里不打印。
