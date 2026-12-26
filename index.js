@@ -148,8 +148,10 @@ function registerRoutes(ctx, engine) {
       // Let engine.list reject a non-native bucket instead of quietly
       // substituting assignedTo (the old route used to hide that mistake).
       const filter = typeof body.filter === 'string' && body.filter ? body.filter : 'assignedTo'
+      const scope = typeof body.scope === 'string' && body.scope ? body.scope : 'work'
+      const query = typeof body.query === 'string' ? body.query : ''
       return engine.list({
-        kind, filter,
+        kind, filter, scope, query,
         page: Math.max(1, Number(body.page) || 1),
         pageSize: Math.min(100, Math.max(1, Number(body.pageSize) || 20)),
       })
@@ -179,6 +181,8 @@ function registerTools(ctx, engine) {
   const listTool = make('zentao_web_list', (args) => engine.list({
     kind: args.kind ?? 'bug',
     filter: args.filter ?? 'assignedTo',
+    scope: args.scope ?? 'work',
+    query: args.query ?? '',
     page: Number(args.page) || 1,
     pageSize: Number(args.pageSize) || 20,
   }), (value) => summarizeList(value) + '\n\n' + renderJson(value))

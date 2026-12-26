@@ -14,8 +14,9 @@ const HELP = `zentao-web — 禅道网页会话命令行
   zentao-web config --base-url http://host/biz --account 账号 --password 密码
       （也可以用 --password-stdin 从标准输入读密码；不传密码则沿用当前配置）
   zentao-web test
-  zentao-web list [--kind bug|story|task] [--filter assignedTo|reviewBy] [--page N] [--page-size N] [--json]
-      filter 是禅道原生的「我的地盘」范围：assignedTo 所有类型可用，reviewBy 仅 story（待我评审）。
+  zentao-web list [--kind bug|story|task] [--filter ...] [--scope work|contribute] [--query 关键词] [--page N] [--page-size N] [--json]
+      work：assignedTo 所有类型、reviewBy 仅 story；contribute：由我解决/关闭/评审/完成（bug: resolvedBy,closedBy；story: closedBy,reviewedBy；task: finishedBy,closedBy）。
+      --query 按标题或编号搜索该类型我的全部工作+完成范围（有扫描上限，结果标明是否截断）。
   zentao-web get <kind> <id> [--json]
   zentao-web comment <kind> <id> --message "..."
   zentao-web assign <kind> <id> --to account [--comment ...] [--status ...] [--execution ID] [--left 0]
@@ -84,7 +85,7 @@ async function main() {
 
   if (command === 'list') {
     const value = await engine.list({
-      kind: flags.kind || 'bug', filter: flags.filter || 'assignedTo',
+      kind: flags.kind || 'bug', filter: flags.filter || 'assignedTo', scope: flags.scope || 'work', query: flags.query || '',
       page: Number(flags.page) || 1, pageSize: Number(flags['page-size'] || flags.pageSize) || 20,
     })
     console.log(flags.json ? renderJson(value) : renderList(value)); return

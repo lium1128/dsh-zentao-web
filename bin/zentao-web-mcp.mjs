@@ -27,6 +27,7 @@ async function callTool(name, args) {
   if (name === 'zentao_web_list') {
     const value = await engine.list({
       kind: args?.kind ?? 'bug', filter: args?.filter ?? 'assignedTo',
+      scope: args?.scope ?? 'work', query: args?.query ?? '',
       page: Number(args?.page) || 1, pageSize: Number(args?.pageSize) || 20,
     })
     return { content: [{ type: 'text', text: summarizeList(value) + '\n\n' + renderJson(value) }], structuredContent: value }
