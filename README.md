@@ -34,7 +34,7 @@ codex mcp add zentao-web -- node /绝对路径/dsh-zentao-web/bin/zentao-web-mcp
 codex mcp list
 ```
 
-WorkBuddy：在它的 **MCP 设置 → 添加服务器**（stdio）中填 命令 `node`、参数 `/绝对路径/dsh-zentao-web/bin/zentao-web-mcp.mjs`。
+WorkBuddy：**专家·技能·连接器 → 连接器 → 右上角「自定义连接器」**，新增一个 stdio MCP 服务：命令 `node`，参数 `/绝对路径/dsh-zentao-web/bin/zentao-web-mcp.mjs`。
 
 MCP 暴露的工具与 DSH 工具同名同参：`zentao_web_list`、`zentao_web_get`、`zentao_web_act`。
 
