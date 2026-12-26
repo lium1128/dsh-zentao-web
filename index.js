@@ -163,6 +163,17 @@ function registerRoutes(ctx, engine) {
       // The UI dialog already confirms; the call itself is the confirmation.
       return engine.act(body)
     })
+
+    route('form', (body) => engine.form({
+      kind: String(body.kind || ''),
+      id: body.id ?? '',
+      productId: body.productId ?? '',
+      executionId: body.executionId ?? '',
+    }))
+
+    route('save', (body) => engine.save(body))
+
+    route('workspace', () => engine.workspace())
   })
 }
 

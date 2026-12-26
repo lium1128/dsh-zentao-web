@@ -1,10 +1,11 @@
 # 界面图集（演示数据）
 
-这些截图来自 `client/client.js` 在 JSDOM 独立渲染、再由无头 Chrome 截取，所有账号、编号、标题和动态均为演示数据，不代表真实禅道条目。截图宽度为 1440px。
+这些截图来自 `client/client.js` 在 JSDOM 独立渲染、再由无头 Chrome 截取，所有账号、编号、标题和动态均为演示数据，不代表真实禅道条目。截图宽度为 1440px，共 22 张。
 
 ## 概览与列表
 
 - [我的工作概览](overview.png) — 5 张统计卡、来源徽标与优先队列
+- [按角色开始](overview-roles.png) — 产品经理 / 测试 / 研发入口
 - [缺陷列表](list.png) — 工作/贡献范围胶囊、四张统计卡、行内快捷动作
 - [需求「待我评审」](story-review.png) — 禅道原生 reviewBy 范围
 - [需求「指派给我」](story-assigned.png) — 需求工作范围
@@ -15,6 +16,18 @@
 - [全类型搜索](search.png) — 标题/编号搜索，显示扫描进度与来源
 - [行内快捷备注](quick-action.png) — 从列表卡片直接打开动作弹窗
 - [搜索结果详情](search-detail.png) — 搜索后可继续查看详情
+
+## 新建、编辑与工作区（v0.5.0）
+
+- [新建菜单](create-menu.png) — 缺陷 / 需求 / 任务 / 反馈 / 产品 / 项目六种类型
+- [角色直达：提 Bug](role-bug-form.png) — 从「测试」入口打开真实表单
+- [动态新建表单](create-form.png) — 字段、必填、选项来自禅道当前表单，支持附件
+- [更多字段](create-more.png) — 非必填字段收进可展开区域
+- [新建成功](created-list.png) — 保存提示与新条目回到列表
+- [产品与项目工作区](workspace.png) — 产品/项目卡片、统计、权限提示
+- [从产品卡提需求](story-form.png) — 上下文带入 productId
+- [编辑缺陷](edit-form.png) — 重新读取当前编辑表单
+- [编辑成功](edit-success.png) — 回到详情并显示已更新标题
 
 ## 详情、操作与设置
 

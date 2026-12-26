@@ -6,7 +6,7 @@ window.__ModuleLoader__.load({
     const { useState, useEffect, useCallback, useRef } = React
     const NS = 'dsh-zentao-web'
     const PANEL_ID = 'dsh-zentao-web'
-    const CSS = ".ztw-root, .ztw-root * { box-sizing: border-box; }\n.ztw-root {\n  --ztw-accent: var(--dsw-alias-state-business-primary, #0a66d6);\n  --ztw-accent-strong: var(--dsw-alias-button-primary-fill, #0a66d6);\n  --ztw-on-accent: var(--dsw-alias-label-primary-foreground, #fff);\n  --ztw-bg: var(--dsw-alias-bg-base, #f4f5f8);\n  --ztw-surface: var(--dsw-alias-bg-layer-1, #fff);\n  --ztw-surface-2: var(--dsw-alias-bg-layer-2, #f1f3f6);\n  --ztw-text: var(--dsw-alias-label-primary, #17181c);\n  --ztw-text-2: var(--dsw-alias-label-secondary, #5f6570);\n  --ztw-text-3: var(--dsw-alias-label-tertiary, #8b919c);\n  --ztw-line: var(--dsw-alias-border-l3, rgba(20, 28, 45, .13));\n  --ztw-line-soft: var(--dsw-alias-border-l2, rgba(20, 28, 45, .075));\n  --ztw-line-strong: color-mix(in srgb, var(--ztw-text) 22%, transparent);\n  --ztw-hover: var(--dsw-alias-interactive-bg-hover, rgba(20, 28, 45, .05));\n  --ztw-success: var(--dsw-alias-state-success-primary, #0b7d50);\n  --ztw-warn: var(--dsw-alias-state-warn-primary, #a15c07);\n  --ztw-danger: var(--dsw-alias-state-error-primary, #b42318);\n  --ztw-shadow-sm: 0 1px 2px rgb(16 24 40 / 4%), 0 8px 22px -16px rgb(16 24 40 / 20%);\n  --ztw-shadow: 0 2px 4px rgb(16 24 40 / 4%), 0 16px 36px -20px rgb(16 24 40 / 28%);\n  position: relative;\n  height: 100%;\n  overflow: auto;\n  background-color: var(--ztw-bg);\n  background-image: radial-gradient(980px 460px at 4% -8%, color-mix(in srgb, var(--ztw-accent) 15%, transparent), transparent 62%), radial-gradient(820px 420px at 98% -12%, color-mix(in srgb, #7c3aed 12%, transparent), transparent 62%);\n  color: var(--ztw-text);\n  font: 14px/1.55 -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif;\n  -webkit-font-smoothing: antialiased;\n  container-type: inline-size;\n  container-name: ztw-panel;\n}\n.ztw-root button, .ztw-root input, .ztw-root select, .ztw-root textarea { font-family: inherit; }\n.ztw-root :is(button, a, input, select, textarea):focus-visible { outline: 2px solid color-mix(in srgb, var(--ztw-accent) 68%, transparent); outline-offset: 2px; }\n.ztw-shell { width: 100%; max-width: 1160px; margin: 0 auto; padding: 26px clamp(16px, 2.4vw, 30px) 54px; display: flex; flex-direction: column; gap: 18px; }\n.ztw-hero { display: flex; align-items: center; gap: 14px 22px; flex-wrap: wrap; }\n.ztw-brand { display: flex; align-items: center; gap: 14px; flex: 1 1 320px; min-width: 0; }\n.ztw-mark { flex: none; width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, color-mix(in srgb, var(--ztw-accent) 86%, #fff), color-mix(in srgb, #7c3aed 75%, var(--ztw-accent))); box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--ztw-accent) 70%, transparent); }\n.ztw-eyebrow { font-size: 10.5px; font-weight: 700; letter-spacing: .17em; color: var(--ztw-accent); text-transform: uppercase; }\n.ztw-title { margin: 2px 0 3px; font-size: 27px; line-height: 1.2; font-weight: 680; letter-spacing: -.025em; }\n.ztw-sub { margin: 0; font-size: 12.5px; color: var(--ztw-text-2); overflow-wrap: anywhere; }\n.ztw-hero-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }\n.ztw-conn { display: inline-flex; align-items: center; gap: 8px; max-width: 310px; padding: 6px 11px; border: 1px solid var(--ztw-line); border-radius: 999px; background: color-mix(in srgb, var(--ztw-surface) 80%, transparent); font-size: 11.5px; color: var(--ztw-text-2); }\n.ztw-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--ztw-success); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ztw-success) 16%, transparent); }\n.ztw-conntext { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.ztw-conntail { flex: none; color: var(--ztw-text-3); }\n.ztw-btn { appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px; padding: 6px 13px; border: 1px solid var(--ztw-line); border-radius: 10px; background: var(--ztw-surface); color: var(--ztw-text); font-size: 12.5px; font-weight: 600; line-height: 1.35; white-space: nowrap; cursor: pointer; transition: background .15s ease, border-color .15s ease, box-shadow .15s ease, transform .15s ease; box-shadow: 0 1px 1px rgb(16 24 40 / 3%); }\n.ztw-btn:hover:not(:disabled) { background: var(--ztw-hover); border-color: var(--ztw-line-strong); }\n.ztw-btn:active:not(:disabled) { transform: translateY(1px); }\n.ztw-btn:disabled { opacity: .5; cursor: default; }\n.ztw-btn-primary { border-color: transparent; background: var(--ztw-accent-strong); color: var(--ztw-on-accent); box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--ztw-accent) 60%, transparent); }\n.ztw-btn-primary:hover:not(:disabled) { background: var(--dsw-alias-button-primary-hover, color-mix(in srgb, var(--ztw-accent) 88%, #000)); border-color: transparent; }\n.ztw-btn-ghost { background: transparent; border-color: transparent; box-shadow: none; }\n.ztw-btn-ghost:hover:not(:disabled) { background: var(--ztw-hover); border-color: transparent; }\n.ztw-btn-danger { color: var(--ztw-danger); }\n.ztw-btn-danger:hover:not(:disabled) { background: color-mix(in srgb, var(--ztw-danger) 8%, transparent); border-color: color-mix(in srgb, var(--ztw-danger) 25%, transparent); }\n.ztw-iconbtn { display: inline-flex; width: 34px; height: 34px; padding: 0; align-items: center; justify-content: center; border: 1px solid var(--ztw-line); border-radius: 10px; background: var(--ztw-surface); color: var(--ztw-text-2); cursor: pointer; transition: background .15s ease, color .15s ease, border-color .15s ease; }\n.ztw-iconbtn:hover:not(:disabled) { color: var(--ztw-text); background: var(--ztw-hover); border-color: var(--ztw-line-strong); }\n.ztw-iconbtn:disabled { opacity: .5; cursor: default; }\n.ztw-spin { animation: ztw-spin 1s linear infinite; }\n@keyframes ztw-spin { to { transform: rotate(360deg); } }\n.ztw-alert { display: flex; align-items: flex-start; gap: 8px; padding: 10px 13px; border-radius: 12px; font-size: 12px; line-height: 1.55; border: 1px solid transparent; }\n.ztw-alert > .ztw-icon { flex: none; margin-top: 2px; }\n.ztw-alert-success { color: var(--ztw-success); background: color-mix(in srgb, var(--ztw-success) 9%, transparent); border-color: color-mix(in srgb, var(--ztw-success) 22%, transparent); }\n.ztw-alert-error { color: var(--ztw-danger); background: color-mix(in srgb, var(--ztw-danger) 8%, transparent); border-color: color-mix(in srgb, var(--ztw-danger) 22%, transparent); }\n.ztw-alert-warn { color: var(--ztw-warn); background: color-mix(in srgb, var(--ztw-warn) 9%, transparent); border-color: color-mix(in srgb, var(--ztw-warn) 24%, transparent); }\n.ztw-alert-info { color: var(--ztw-text-2); background: color-mix(in srgb, var(--ztw-accent) 6%, var(--ztw-surface)); border-color: color-mix(in srgb, var(--ztw-accent) 18%, transparent); }\n.ztw-muted { color: var(--ztw-text-3); font-size: 12px; }\n.ztw-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }\n.ztw-tabs, .ztw-filters { display: inline-flex; gap: 3px; padding: 3px; border-radius: 11px; background: var(--ztw-surface-2); border: 1px solid var(--ztw-line-soft); }\n.ztw-tab { appearance: none; display: inline-flex; align-items: center; gap: 7px; height: 31px; padding: 0 13px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--ztw-text-2); font-size: 12.5px; font-weight: 600; line-height: 1; white-space: nowrap; cursor: pointer; }\n.ztw-tab:hover { color: var(--ztw-text); }\n.ztw-tab[aria-selected=\"true\"] { background: var(--ztw-surface); color: var(--ztw-text); border-color: var(--ztw-line); box-shadow: 0 1px 3px rgb(16 24 40 / 10%); }\n.ztw-tab .ztw-icon { opacity: .7; }\n.ztw-tab[aria-selected=\"true\"] .ztw-icon { opacity: 1; color: var(--ztw-accent); }\n.ztw-chipbtn { appearance: none; display: inline-flex; align-items: center; height: 29px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: var(--ztw-text-2); font-size: 11.5px; font-weight: 550; white-space: nowrap; cursor: pointer; }\n.ztw-chipbtn:hover { color: var(--ztw-text); background: color-mix(in srgb, var(--ztw-text) 5%, transparent); }\n.ztw-chipbtn[aria-pressed=\"true\"] { background: var(--ztw-surface); color: var(--ztw-accent); box-shadow: 0 1px 3px rgb(16 24 40 / 10%); font-weight: 650; }\n.ztw-toolspacer { flex: 1 1 auto; }\n.ztw-chip-contrib { margin-left: 2px; box-shadow: inset 1px 0 0 var(--ztw-line); border-radius: 0 8px 8px 0; }\n.ztw-chip-contrib[aria-pressed=\"true\"] { box-shadow: inset 1px 0 0 var(--ztw-line), 0 1px 3px rgb(16 24 40 / 10%); }\n.ztw-search { display: inline-flex; align-items: center; gap: 6px; flex: 0 1 242px; min-width: 190px; height: 35px; padding: 0 4px 0 10px; border: 1px solid var(--ztw-line); border-radius: 11px; background: var(--ztw-surface); box-shadow: var(--ztw-shadow-sm); transition: border-color .15s ease, box-shadow .15s ease; }\n.ztw-search:focus-within { border-color: color-mix(in srgb, var(--ztw-accent) 55%, var(--ztw-line)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ztw-accent) 13%, transparent); }\n.ztw-searchicon { flex: none; color: var(--ztw-text-3); }\n.ztw-searchinput { flex: 1 1 auto; min-width: 0; height: 100%; border: 0; outline: 0; padding: 0; background: transparent; color: var(--ztw-text); font: inherit; font-size: 12px; line-height: 1.4; }\n.ztw-searchinput::placeholder { color: var(--ztw-text-3); opacity: .85; }\n.ztw-searchinput::-webkit-search-cancel-button { display: none; }\n.ztw-searchclear { appearance: none; flex: none; display: inline-grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 7px; background: transparent; color: var(--ztw-text-3); cursor: pointer; }\n.ztw-searchclear:hover { color: var(--ztw-text); background: var(--ztw-hover); }\n.ztw-searchgo { appearance: none; flex: none; height: 25px; padding: 0 9px; border: 0; border-radius: 7px; background: color-mix(in srgb, var(--ztw-accent) 11%, transparent); color: var(--ztw-accent); font: inherit; font-size: 11.5px; font-weight: 650; cursor: pointer; }\n.ztw-searchgo:hover { background: color-mix(in srgb, var(--ztw-accent) 19%, transparent); }\n.ztw-searchmeta { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 6px 9px; padding: 10px 13px; border: 1px solid color-mix(in srgb, var(--ztw-accent) 18%, transparent); border-radius: 12px; background: color-mix(in srgb, var(--ztw-accent) 6%, var(--ztw-surface)); color: var(--ztw-text-2); font-size: 12px; line-height: 1.5; }\n.ztw-searchmeta > span:first-of-type { flex: 1 1 240px; min-width: 0; }\n.ztw-searchwarn { flex: 1 0 100%; color: var(--ztw-warn); }\n.ztw-pager { display: inline-flex; align-items: center; gap: 4px; }\n.ztw-pagerbtn { appearance: none; display: inline-grid; place-items: center; width: 28px; height: 28px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--ztw-text-2); cursor: pointer; }\n.ztw-pagerbtn:hover:not(:disabled) { background: var(--ztw-hover); color: var(--ztw-text); }\n.ztw-pagerbtn:disabled { opacity: .35; cursor: default; }\n.ztw-pagelabel { min-width: 42px; text-align: center; font-size: 11.5px; color: var(--ztw-text-2); font-variant-numeric: tabular-nums; }\n.ztw-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }\n.ztw-stat { --stat: var(--ztw-text-2); position: relative; overflow: hidden; padding: 14px 16px 13px; border: 1px solid var(--ztw-line); border-radius: 15px; background: var(--ztw-surface); box-shadow: var(--ztw-shadow-sm); }\n.ztw-stat::after { content: ''; position: absolute; right: -24px; top: -26px; width: 76px; height: 76px; border-radius: 50%; background: color-mix(in srgb, var(--stat) 9%, transparent); pointer-events: none; }\n.ztw-stat-accent { --stat: var(--ztw-accent); }\n.ztw-stat-info { --stat: #3563c9; }\n.ztw-stat-danger { --stat: var(--ztw-danger); }\n.ztw-stat-warn { --stat: var(--ztw-warn); }\n.ztw-stat-k { font-size: 11px; font-weight: 600; letter-spacing: .02em; color: var(--ztw-text-2); }\n.ztw-stat-v { margin-top: 3px; font-size: 25px; line-height: 1.15; font-weight: 680; letter-spacing: -.03em; color: var(--stat); font-variant-numeric: tabular-nums; }\n.ztw-stat-s { margin-top: 3px; font-size: 10.5px; color: var(--ztw-text-3); }\n.ztw-stat-zero .ztw-stat-v { color: var(--ztw-text-3); }\n.ztw-list { display: flex; flex-direction: column; gap: 9px; }\n.ztw-item { position: relative; display: flex; width: 100%; align-items: flex-start; gap: 12px; text-align: left; padding: 14px 14px 13px 15px; border: 1px solid var(--ztw-line-soft); border-radius: 15px; background: var(--ztw-surface); color: var(--ztw-text); font: inherit; cursor: pointer; box-shadow: var(--ztw-shadow-sm); transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease; }\n.ztw-item::before { content: ''; position: absolute; left: 0; top: 16px; bottom: 16px; width: 3px; border-radius: 0 3px 3px 0; background: var(--kind, var(--ztw-accent)); opacity: .82; }\n.ztw-item:hover { transform: translateY(-1px); border-color: color-mix(in srgb, var(--ztw-accent) 32%, var(--ztw-line)); box-shadow: 0 12px 26px -16px rgb(16 24 40 / 30%), 0 2px 4px rgb(16 24 40 / 5%); }\n.ztw-kind-bug { --kind: #cf3f3f; }\n.ztw-kind-story { --kind: #365fd6; }\n.ztw-kind-task { --kind: #0d865c; }\n.ztw-item-icon { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; color: var(--kind); background: color-mix(in srgb, var(--kind) 11%, var(--ztw-surface)); border: 1px solid color-mix(in srgb, var(--kind) 15%, transparent); }\n.ztw-item-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }\n.ztw-item-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }\n.ztw-item-id { font-size: 10.5px; font-weight: 700; letter-spacing: .06em; color: var(--ztw-text-3); }\n.ztw-item-title { font-size: 14px; font-weight: 620; line-height: 1.45; color: var(--ztw-text); overflow-wrap: anywhere; }\n.ztw-item-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; color: var(--ztw-text-3); font-size: 11.5px; margin-top: 2px; }\n.ztw-meta-item { display: inline-flex; align-items: center; gap: 4px; }\n.ztw-meta-danger { color: var(--ztw-danger); }\n.ztw-item-go { flex: none; align-self: center; color: var(--ztw-text-3); opacity: .55; transition: transform .15s ease, opacity .15s ease, color .15s ease; }\n.ztw-item:hover .ztw-item-go { opacity: 1; transform: translateX(2px); color: var(--ztw-accent); }\n.ztw-item:focus-visible { outline: 2px solid var(--ztw-accent); outline-offset: 2px; }\n.ztw-itembtns { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }\n.ztw-quickbtn { appearance: none; display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; border: 1px solid var(--ztw-line); border-radius: 7px; background: var(--ztw-surface); color: var(--ztw-text-2); font: inherit; font-size: 10.5px; font-weight: 600; line-height: 1; cursor: pointer; }\n.ztw-quickbtn:hover { border-color: color-mix(in srgb, var(--ztw-accent) 38%, var(--ztw-line)); color: var(--ztw-accent); background: color-mix(in srgb, var(--ztw-accent) 6%, transparent); }\n.ztw-quickbtn.ztw-quick-resolve { color: var(--ztw-success); border-color: color-mix(in srgb, var(--ztw-success) 30%, var(--ztw-line)); }\n.ztw-quickbtn.ztw-quick-resolve:hover { border-color: var(--ztw-success); background: color-mix(in srgb, var(--ztw-success) 8%, transparent); }\n.ztw-searchhint { flex: none; margin-right: 1px; padding: 1px 5px; border: 1px solid var(--ztw-line); border-radius: 5px; color: var(--ztw-text-3); font: 10px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--ztw-surface-2); }\n.ztw-pill { display: inline-flex; align-items: center; height: 21px; padding: 0 8px; border-radius: 999px; font-size: 10.5px; line-height: 1; font-weight: 650; letter-spacing: .01em; white-space: nowrap; border: 1px solid transparent; }\n.ztw-tone-neutral { background: color-mix(in srgb, var(--ztw-text) 6%, transparent); color: var(--ztw-text-2); }\n.ztw-tone-muted { background: color-mix(in srgb, var(--ztw-text) 5%, transparent); color: var(--ztw-text-3); }\n.ztw-tone-info { background: color-mix(in srgb, var(--ztw-accent) 10%, transparent); color: var(--ztw-accent); }\n.ztw-tone-success { background: color-mix(in srgb, var(--ztw-success) 10%, transparent); color: var(--ztw-success); }\n.ztw-tone-warn { background: color-mix(in srgb, var(--ztw-warn) 11%, transparent); color: var(--ztw-warn); }\n.ztw-tone-danger { background: color-mix(in srgb, var(--ztw-danger) 10%, transparent); color: var(--ztw-danger); }\n.ztw-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 46px 20px 48px; text-align: center; border: 1px dashed var(--ztw-line-strong); border-radius: 18px; background: color-mix(in srgb, var(--ztw-surface) 75%, transparent); }\n.ztw-empty-art { display: grid; place-items: center; width: 70px; height: 70px; border-radius: 22px; background: color-mix(in srgb, var(--ztw-accent) 9%, transparent); color: var(--ztw-accent); }\n.ztw-empty-title { margin: 8px 0 0; font-size: 15px; font-weight: 650; }\n.ztw-empty-hint { margin: 0 0 8px; max-width: 380px; color: var(--ztw-text-2); font-size: 12px; }\n.ztw-skel { background: linear-gradient(90deg, var(--ztw-surface-2) 25%, color-mix(in srgb, var(--ztw-surface) 70%, var(--ztw-surface-2)) 37%, var(--ztw-surface-2) 63%); background-size: 600px 100%; animation: ztw-shimmer 1.4s linear infinite; border-radius: 8px; }\n@keyframes ztw-shimmer { 0% { background-position: -300px 0; } 100% { background-position: 300px 0; } }\n.ztw-skelitem { display: flex; align-items: flex-start; gap: 12px; padding: 16px; border: 1px solid var(--ztw-line-soft); border-radius: 15px; background: var(--ztw-surface); }\n.ztw-skelsymbol { width: 36px; height: 36px; border-radius: 11px; flex: none; }\n.ztw-skelmain { flex: 1; display: flex; flex-direction: column; gap: 8px; }\n.ztw-skelline { height: 10px; }\n.ztw-detailbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }\n.ztw-link { display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px; border-radius: 9px; font-size: 12px; font-weight: 550; color: var(--ztw-accent); text-decoration: none; }\n.ztw-link:hover { background: color-mix(in srgb, var(--ztw-accent) 8%, transparent); text-decoration: underline; text-underline-offset: 2px; }\n.ztw-herocard { position: relative; overflow: hidden; padding: 24px 26px; border: 1px solid var(--ztw-line); border-radius: 20px; background: linear-gradient(180deg, color-mix(in srgb, var(--ztw-accent) 5%, var(--ztw-surface)) 0%, var(--ztw-surface) 42%); box-shadow: var(--ztw-shadow-sm); }\n.ztw-herocard::after { content: ''; position: absolute; right: -80px; top: -120px; width: 260px; height: 260px; border-radius: 50%; background: color-mix(in srgb, var(--ztw-accent) 9%, transparent); pointer-events: none; }\n.ztw-herocard > * { position: relative; z-index: 1; }\n.ztw-herocard-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }\n.ztw-kindmark { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: color-mix(in srgb, var(--kind) 13%, var(--ztw-surface)); color: var(--kind); }\n.ztw-herocard-id { font-size: 12px; font-weight: 650; color: var(--ztw-text-3); letter-spacing: .04em; margin-right: 2px; }\n\n.ztw-herocard-pills { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-left: auto; }\n.ztw-fact { min-width: 0; }\n.ztw-detailtitle { font-size: clamp(20px, 2.2vw, 26px); line-height: 1.35; letter-spacing: -.02em; margin: 14px 0 22px; font-weight: 650; overflow-wrap: anywhere; }\n.ztw-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 18px; padding-top: 18px; border-top: 1px solid var(--ztw-line-soft); }\n.ztw-fact-k { font-size: 11px; color: var(--ztw-text-3); letter-spacing: .03em; }\n.ztw-fact-v { font-size: 12.5px; color: var(--ztw-text); margin-top: 2px; font-weight: 550; overflow-wrap: anywhere; }\n.ztw-actionbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 2px; }\n.ztw-actionbar-label { font-size: 10.5px; letter-spacing: .1em; color: var(--ztw-text-3); font-weight: 700; text-transform: uppercase; margin-right: 4px; }\n.ztw-detailgrid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 16px; align-items: start; }\n.ztw-panel { background: var(--ztw-surface); border: 1px solid var(--ztw-line); border-radius: 18px; padding: 18px 22px 20px; box-shadow: var(--ztw-shadow-sm); }\n.ztw-panel-title { margin: 0 0 12px; font-size: 13px; font-weight: 650; letter-spacing: -.005em; display: flex; align-items: center; gap: 7px; }\n.ztw-desc { font: inherit; font-size: 12.5px; line-height: 1.75; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ztw-text); tab-size: 2; }\n.ztw-timeline { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }\n.ztw-tl-item { position: relative; display: flex; gap: 10px; padding: 0 0 16px; }\n.ztw-tl-item:not(:last-child)::before { content: ''; position: absolute; left: 13px; top: 28px; bottom: 0; width: 1px; background: var(--ztw-line-soft); }\n.ztw-tl-item:last-child { padding-bottom: 0; }\n.ztw-avatar { flex: none; width: 28px; height: 28px; border-radius: 999px; display: grid; place-items: center; font-size: 11px; font-weight: 700; color: var(--ztw-accent); background: color-mix(in srgb, var(--ztw-accent) 11%, transparent); border: 1px solid color-mix(in srgb, var(--ztw-accent) 16%, transparent); z-index: 1; }\n.ztw-tl-main { min-width: 0; flex: 1; }\n.ztw-tl-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }\n.ztw-tl-actor { font-weight: 650; font-size: 12.5px; }\n.ztw-tl-action { font-size: 12px; color: var(--ztw-text-2); }\n.ztw-tl-date { margin-left: auto; color: var(--ztw-text-3); font-size: 11px; white-space: nowrap; }\n.ztw-tl-comment { margin-top: 5px; padding: 8px 10px; border-radius: 10px; background: var(--ztw-surface-2); font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ztw-text); }\n.ztw-settings { padding: 22px 24px; border: 1px solid var(--ztw-line); border-radius: 18px; background: var(--ztw-surface); box-shadow: var(--ztw-shadow-sm); }\n.ztw-section-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px; }\n.ztw-section-icon { flex: none; width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; color: var(--ztw-accent); background: color-mix(in srgb, var(--ztw-accent) 10%, transparent); }\n.ztw-section-title { margin: 0; font-size: 15px; font-weight: 650; }\n.ztw-section-desc { margin: 3px 0 0; font-size: 12px; color: var(--ztw-text-2); }\n.ztw-formgrid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 13px 16px; }\n.ztw-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }\n.ztw-field-wide { grid-column: 1 / -1; }\n.ztw-label { font-size: 12px; font-weight: 600; color: var(--ztw-text-2); }\n.ztw-input, .ztw-select, .ztw-textarea { width: 100%; font: inherit; font-size: 12.5px; color: var(--ztw-text); background: var(--ztw-surface); border: 1px solid var(--ztw-line); border-radius: 10px; padding: 9px 11px; min-height: 36px; outline: none; transition: border-color .15s ease, box-shadow .15s ease; }\n.ztw-input:hover, .ztw-select:hover, .ztw-textarea:hover { border-color: var(--ztw-line-strong); }\n.ztw-input:focus, .ztw-select:focus, .ztw-textarea:focus { border-color: color-mix(in srgb, var(--ztw-accent) 50%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ztw-accent) 14%, transparent); }\n.ztw-input::placeholder, .ztw-textarea::placeholder { color: var(--ztw-text-3); }\n.ztw-input:disabled { opacity: .6; }\n.ztw-textarea { min-height: 96px; resize: vertical; line-height: 1.6; }\n.ztw-hint { font-size: 11.5px; line-height: 1.55; color: var(--ztw-text-3); margin: 0; }\n.ztw-formfoot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 18px; }\n.ztw-fineprint { margin: 12px 0 0; font-size: 11px; color: var(--ztw-text-3); }\n.ztw-overlay { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: flex-start; justify-content: center; padding: 6vh 16px 24px; overflow: auto; background: rgb(9 12 20 / 46%); backdrop-filter: blur(5px); }\n.ztw-modal { width: min(580px, 100%); background: var(--ztw-surface); color: var(--ztw-text); border: 1px solid var(--ztw-line); border-radius: 20px; padding: 22px; box-shadow: 0 30px 90px -20px rgb(0 0 0 / 55%), 0 2px 6px rgb(0 0 0 / 15%); }\n.ztw-modal-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px; }\n.ztw-modalsymbol { flex: none; width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; color: var(--ztw-accent); background: color-mix(in srgb, var(--ztw-accent) 10%, transparent); }\n.ztw-modalheadcopy { flex: 1; min-width: 0; }\n.ztw-modaltitle { margin: 0; font-size: 17px; font-weight: 650; line-height: 1.35; }\n.ztw-modalclose { flex: none; }\n.ztw-modalitem { padding: 10px 12px; border-radius: 10px; background: var(--ztw-surface-2); color: var(--ztw-text-2); font-size: 12.5px; line-height: 1.5; overflow-wrap: anywhere; }\n.ztw-modalfoot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 16px; }\n.ztw-modalbody { display: flex; flex-direction: column; gap: 12px; }\n.ztw-overview { display: flex; flex-direction: column; gap: 12px; }\n.ztw-ovhead { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: 4px 2px 0; }\n.ztw-ovtitle { margin: 5px 0 0; font-size: 22px; line-height: 1.25; font-weight: 680; letter-spacing: -.02em; color: var(--ztw-text); }\n.ztw-ovsub { margin: 7px 0 0; max-width: 760px; font-size: 12.5px; line-height: 1.65; color: var(--ztw-text-2); }\n.ztw-ovstamp { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; font-size: 11px; color: var(--ztw-text-3); }\n.ztw-ovstats { grid-template-columns: repeat(5, minmax(0, 1fr)); }\n.ztw-stat-review { --stat: #6d4bd8; }\n.ztw-ovsection-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; margin: 8px 2px 0; }\n.ztw-ovsection-title { margin: 0; display: flex; align-items: center; gap: 7px; font-size: 15px; line-height: 1.3; font-weight: 660; color: var(--ztw-text); }\n.ztw-ovsection-title .ztw-icon { color: var(--ztw-accent); }\n.ztw-ovsection-sub { margin: 5px 0 0; font-size: 11.5px; line-height: 1.5; color: var(--ztw-text-3); }\n.ztw-ovskel { height: 85px; border-radius: 15px; }\n@container ztw-panel (max-width: 980px) { .ztw-ovstats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }\n@media (max-width: 880px) { .ztw-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ztw-detailgrid { grid-template-columns: minmax(0, 1fr); } .ztw-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ztw-formgrid { grid-template-columns: 1fr; } }\n@container ztw-panel (max-width: 760px) { .ztw-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ztw-detailgrid { grid-template-columns: minmax(0, 1fr); } .ztw-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ztw-formgrid { grid-template-columns: 1fr; } .ztw-toolspacer { display: none; } .ztw-search { flex: 1 1 100%; order: 5; min-width: 0; } .ztw-searchmeta > span:first-of-type { flex-basis: 100%; } }\n@media (prefers-reduced-motion: reduce) { .ztw-spin, .ztw-skel { animation: none !important; } .ztw-item, .ztw-btn { transition: none !important; } }\n"
+    const CSS = ".ztw-root, .ztw-root * { box-sizing: border-box; }\n.ztw-root {\n  --ztw-accent: var(--dsw-alias-state-business-primary, #0a66d6);\n  --ztw-accent-strong: var(--dsw-alias-button-primary-fill, #0a66d6);\n  --ztw-on-accent: var(--dsw-alias-label-primary-foreground, #fff);\n  --ztw-bg: var(--dsw-alias-bg-base, #f4f5f8);\n  --ztw-surface: var(--dsw-alias-bg-layer-1, #fff);\n  --ztw-surface-2: var(--dsw-alias-bg-layer-2, #f1f3f6);\n  --ztw-text: var(--dsw-alias-label-primary, #17181c);\n  --ztw-text-2: var(--dsw-alias-label-secondary, #5f6570);\n  --ztw-text-3: var(--dsw-alias-label-tertiary, #8b919c);\n  --ztw-line: var(--dsw-alias-border-l3, rgba(20, 28, 45, .13));\n  --ztw-line-soft: var(--dsw-alias-border-l2, rgba(20, 28, 45, .075));\n  --ztw-line-strong: color-mix(in srgb, var(--ztw-text) 22%, transparent);\n  --ztw-hover: var(--dsw-alias-interactive-bg-hover, rgba(20, 28, 45, .05));\n  --ztw-success: var(--dsw-alias-state-success-primary, #0b7d50);\n  --ztw-warn: var(--dsw-alias-state-warn-primary, #a15c07);\n  --ztw-danger: var(--dsw-alias-state-error-primary, #b42318);\n  --ztw-shadow-sm: 0 1px 2px rgb(16 24 40 / 4%), 0 8px 22px -16px rgb(16 24 40 / 20%);\n  --ztw-shadow: 0 2px 4px rgb(16 24 40 / 4%), 0 16px 36px -20px rgb(16 24 40 / 28%);\n  position: relative;\n  height: 100%;\n  overflow: auto;\n  background-color: var(--ztw-bg);\n  background-image: radial-gradient(980px 460px at 4% -8%, color-mix(in srgb, var(--ztw-accent) 15%, transparent), transparent 62%), radial-gradient(820px 420px at 98% -12%, color-mix(in srgb, #7c3aed 12%, transparent), transparent 62%);\n  color: var(--ztw-text);\n  font: 14px/1.55 -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif;\n  -webkit-font-smoothing: antialiased;\n  container-type: inline-size;\n  container-name: ztw-panel;\n}\n.ztw-root button, .ztw-root input, .ztw-root select, .ztw-root textarea { font-family: inherit; }\n.ztw-root :is(button, a, input, select, textarea):focus-visible { outline: 2px solid color-mix(in srgb, var(--ztw-accent) 68%, transparent); outline-offset: 2px; }\n.ztw-shell { width: 100%; max-width: 1160px; margin: 0 auto; padding: 26px clamp(16px, 2.4vw, 30px) 54px; display: flex; flex-direction: column; gap: 18px; }\n.ztw-hero { display: flex; align-items: center; gap: 14px 22px; flex-wrap: wrap; }\n.ztw-brand { display: flex; align-items: center; gap: 14px; flex: 1 1 320px; min-width: 0; }\n.ztw-mark { flex: none; width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, color-mix(in srgb, var(--ztw-accent) 86%, #fff), color-mix(in srgb, #7c3aed 75%, var(--ztw-accent))); box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--ztw-accent) 70%, transparent); }\n.ztw-eyebrow { font-size: 10.5px; font-weight: 700; letter-spacing: .17em; color: var(--ztw-accent); text-transform: uppercase; }\n.ztw-title { margin: 2px 0 3px; font-size: 27px; line-height: 1.2; font-weight: 680; letter-spacing: -.025em; }\n.ztw-sub { margin: 0; font-size: 12.5px; color: var(--ztw-text-2); overflow-wrap: anywhere; }\n.ztw-hero-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }\n.ztw-conn { display: inline-flex; align-items: center; gap: 8px; max-width: 310px; padding: 6px 11px; border: 1px solid var(--ztw-line); border-radius: 999px; background: color-mix(in srgb, var(--ztw-surface) 80%, transparent); font-size: 11.5px; color: var(--ztw-text-2); }\n.ztw-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--ztw-success); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ztw-success) 16%, transparent); }\n.ztw-conntext { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.ztw-conntail { flex: none; color: var(--ztw-text-3); }\n.ztw-btn { appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px; padding: 6px 13px; border: 1px solid var(--ztw-line); border-radius: 10px; background: var(--ztw-surface); color: var(--ztw-text); font-size: 12.5px; font-weight: 600; line-height: 1.35; white-space: nowrap; cursor: pointer; transition: background .15s ease, border-color .15s ease, box-shadow .15s ease, transform .15s ease; box-shadow: 0 1px 1px rgb(16 24 40 / 3%); }\n.ztw-btn:hover:not(:disabled) { background: var(--ztw-hover); border-color: var(--ztw-line-strong); }\n.ztw-btn:active:not(:disabled) { transform: translateY(1px); }\n.ztw-btn:disabled { opacity: .5; cursor: default; }\n.ztw-btn-primary { border-color: transparent; background: var(--ztw-accent-strong); color: var(--ztw-on-accent); box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--ztw-accent) 60%, transparent); }\n.ztw-btn-primary:hover:not(:disabled) { background: var(--dsw-alias-button-primary-hover, color-mix(in srgb, var(--ztw-accent) 88%, #000)); border-color: transparent; }\n.ztw-btn-ghost { background: transparent; border-color: transparent; box-shadow: none; }\n.ztw-btn-ghost:hover:not(:disabled) { background: var(--ztw-hover); border-color: transparent; }\n.ztw-btn-danger { color: var(--ztw-danger); }\n.ztw-btn-danger:hover:not(:disabled) { background: color-mix(in srgb, var(--ztw-danger) 8%, transparent); border-color: color-mix(in srgb, var(--ztw-danger) 25%, transparent); }\n.ztw-iconbtn { display: inline-flex; width: 34px; height: 34px; padding: 0; align-items: center; justify-content: center; border: 1px solid var(--ztw-line); border-radius: 10px; background: var(--ztw-surface); color: var(--ztw-text-2); cursor: pointer; transition: background .15s ease, color .15s ease, border-color .15s ease; }\n.ztw-iconbtn:hover:not(:disabled) { color: var(--ztw-text); background: var(--ztw-hover); border-color: var(--ztw-line-strong); }\n.ztw-iconbtn:disabled { opacity: .5; cursor: default; }\n.ztw-spin { animation: ztw-spin 1s linear infinite; }\n@keyframes ztw-spin { to { transform: rotate(360deg); } }\n.ztw-alert { display: flex; align-items: flex-start; gap: 8px; padding: 10px 13px; border-radius: 12px; font-size: 12px; line-height: 1.55; border: 1px solid transparent; }\n.ztw-alert > .ztw-icon { flex: none; margin-top: 2px; }\n.ztw-alert-success { color: var(--ztw-success); background: color-mix(in srgb, var(--ztw-success) 9%, transparent); border-color: color-mix(in srgb, var(--ztw-success) 22%, transparent); }\n.ztw-alert-error { color: var(--ztw-danger); background: color-mix(in srgb, var(--ztw-danger) 8%, transparent); border-color: color-mix(in srgb, var(--ztw-danger) 22%, transparent); }\n.ztw-alert-warn { color: var(--ztw-warn); background: color-mix(in srgb, var(--ztw-warn) 9%, transparent); border-color: color-mix(in srgb, var(--ztw-warn) 24%, transparent); }\n.ztw-alert-info { color: var(--ztw-text-2); background: color-mix(in srgb, var(--ztw-accent) 6%, var(--ztw-surface)); border-color: color-mix(in srgb, var(--ztw-accent) 18%, transparent); }\n.ztw-muted { color: var(--ztw-text-3); font-size: 12px; }\n.ztw-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }\n.ztw-tabs, .ztw-filters { display: inline-flex; gap: 3px; padding: 3px; border-radius: 11px; background: var(--ztw-surface-2); border: 1px solid var(--ztw-line-soft); }\n.ztw-tab { appearance: none; display: inline-flex; align-items: center; gap: 7px; height: 31px; padding: 0 13px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--ztw-text-2); font-size: 12.5px; font-weight: 600; line-height: 1; white-space: nowrap; cursor: pointer; }\n.ztw-tab:hover { color: var(--ztw-text); }\n.ztw-tab[aria-selected=\"true\"] { background: var(--ztw-surface); color: var(--ztw-text); border-color: var(--ztw-line); box-shadow: 0 1px 3px rgb(16 24 40 / 10%); }\n.ztw-tab .ztw-icon { opacity: .7; }\n.ztw-tab[aria-selected=\"true\"] .ztw-icon { opacity: 1; color: var(--ztw-accent); }\n.ztw-chipbtn { appearance: none; display: inline-flex; align-items: center; height: 29px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: var(--ztw-text-2); font-size: 11.5px; font-weight: 550; white-space: nowrap; cursor: pointer; }\n.ztw-chipbtn:hover { color: var(--ztw-text); background: color-mix(in srgb, var(--ztw-text) 5%, transparent); }\n.ztw-chipbtn[aria-pressed=\"true\"] { background: var(--ztw-surface); color: var(--ztw-accent); box-shadow: 0 1px 3px rgb(16 24 40 / 10%); font-weight: 650; }\n.ztw-toolspacer { flex: 1 1 auto; }\n.ztw-chip-contrib { margin-left: 2px; box-shadow: inset 1px 0 0 var(--ztw-line); border-radius: 0 8px 8px 0; }\n.ztw-chip-contrib[aria-pressed=\"true\"] { box-shadow: inset 1px 0 0 var(--ztw-line), 0 1px 3px rgb(16 24 40 / 10%); }\n.ztw-search { display: inline-flex; align-items: center; gap: 6px; flex: 0 1 242px; min-width: 190px; height: 35px; padding: 0 4px 0 10px; border: 1px solid var(--ztw-line); border-radius: 11px; background: var(--ztw-surface); box-shadow: var(--ztw-shadow-sm); transition: border-color .15s ease, box-shadow .15s ease; }\n.ztw-search:focus-within { border-color: color-mix(in srgb, var(--ztw-accent) 55%, var(--ztw-line)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ztw-accent) 13%, transparent); }\n.ztw-searchicon { flex: none; color: var(--ztw-text-3); }\n.ztw-searchinput { flex: 1 1 auto; min-width: 0; height: 100%; border: 0; outline: 0; padding: 0; background: transparent; color: var(--ztw-text); font: inherit; font-size: 12px; line-height: 1.4; }\n.ztw-searchinput::placeholder { color: var(--ztw-text-3); opacity: .85; }\n.ztw-searchinput::-webkit-search-cancel-button { display: none; }\n.ztw-searchclear { appearance: none; flex: none; display: inline-grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 7px; background: transparent; color: var(--ztw-text-3); cursor: pointer; }\n.ztw-searchclear:hover { color: var(--ztw-text); background: var(--ztw-hover); }\n.ztw-searchgo { appearance: none; flex: none; height: 25px; padding: 0 9px; border: 0; border-radius: 7px; background: color-mix(in srgb, var(--ztw-accent) 11%, transparent); color: var(--ztw-accent); font: inherit; font-size: 11.5px; font-weight: 650; cursor: pointer; }\n.ztw-searchgo:hover { background: color-mix(in srgb, var(--ztw-accent) 19%, transparent); }\n.ztw-searchmeta { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 6px 9px; padding: 10px 13px; border: 1px solid color-mix(in srgb, var(--ztw-accent) 18%, transparent); border-radius: 12px; background: color-mix(in srgb, var(--ztw-accent) 6%, var(--ztw-surface)); color: var(--ztw-text-2); font-size: 12px; line-height: 1.5; }\n.ztw-searchmeta > span:first-of-type { flex: 1 1 240px; min-width: 0; }\n.ztw-searchwarn { flex: 1 0 100%; color: var(--ztw-warn); }\n.ztw-pager { display: inline-flex; align-items: center; gap: 4px; }\n.ztw-pagerbtn { appearance: none; display: inline-grid; place-items: center; width: 28px; height: 28px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--ztw-text-2); cursor: pointer; }\n.ztw-pagerbtn:hover:not(:disabled) { background: var(--ztw-hover); color: var(--ztw-text); }\n.ztw-pagerbtn:disabled { opacity: .35; cursor: default; }\n.ztw-pagelabel { min-width: 42px; text-align: center; font-size: 11.5px; color: var(--ztw-text-2); font-variant-numeric: tabular-nums; }\n.ztw-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }\n.ztw-stat { --stat: var(--ztw-text-2); position: relative; overflow: hidden; padding: 14px 16px 13px; border: 1px solid var(--ztw-line); border-radius: 15px; background: var(--ztw-surface); box-shadow: var(--ztw-shadow-sm); }\n.ztw-stat::after { content: ''; position: absolute; right: -24px; top: -26px; width: 76px; height: 76px; border-radius: 50%; background: color-mix(in srgb, var(--stat) 9%, transparent); pointer-events: none; }\n.ztw-stat-accent { --stat: var(--ztw-accent); }\n.ztw-stat-info { --stat: #3563c9; }\n.ztw-stat-danger { --stat: var(--ztw-danger); }\n.ztw-stat-warn { --stat: var(--ztw-warn); }\n.ztw-stat-k { font-size: 11px; font-weight: 600; letter-spacing: .02em; color: var(--ztw-text-2); }\n.ztw-stat-v { margin-top: 3px; font-size: 25px; line-height: 1.15; font-weight: 680; letter-spacing: -.03em; color: var(--stat); font-variant-numeric: tabular-nums; }\n.ztw-stat-s { margin-top: 3px; font-size: 10.5px; color: var(--ztw-text-3); }\n.ztw-stat-zero .ztw-stat-v { color: var(--ztw-text-3); }\n.ztw-list { display: flex; flex-direction: column; gap: 9px; }\n.ztw-item { position: relative; display: flex; width: 100%; align-items: flex-start; gap: 12px; text-align: left; padding: 14px 14px 13px 15px; border: 1px solid var(--ztw-line-soft); border-radius: 15px; background: var(--ztw-surface); color: var(--ztw-text); font: inherit; cursor: pointer; box-shadow: var(--ztw-shadow-sm); transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease; }\n.ztw-item::before { content: ''; position: absolute; left: 0; top: 16px; bottom: 16px; width: 3px; border-radius: 0 3px 3px 0; background: var(--kind, var(--ztw-accent)); opacity: .82; }\n.ztw-item:hover { transform: translateY(-1px); border-color: color-mix(in srgb, var(--ztw-accent) 32%, var(--ztw-line)); box-shadow: 0 12px 26px -16px rgb(16 24 40 / 30%), 0 2px 4px rgb(16 24 40 / 5%); }\n.ztw-kind-bug { --kind: #cf3f3f; }\n.ztw-kind-story { --kind: #365fd6; }\n.ztw-kind-task { --kind: #0d865c; }\n.ztw-item-icon { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; color: var(--kind); background: color-mix(in srgb, var(--kind) 11%, var(--ztw-surface)); border: 1px solid color-mix(in srgb, var(--kind) 15%, transparent); }\n.ztw-item-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }\n.ztw-item-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }\n.ztw-item-id { font-size: 10.5px; font-weight: 700; letter-spacing: .06em; color: var(--ztw-text-3); }\n.ztw-item-title { font-size: 14px; font-weight: 620; line-height: 1.45; color: var(--ztw-text); overflow-wrap: anywhere; }\n.ztw-item-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; color: var(--ztw-text-3); font-size: 11.5px; margin-top: 2px; }\n.ztw-meta-item { display: inline-flex; align-items: center; gap: 4px; }\n.ztw-meta-danger { color: var(--ztw-danger); }\n.ztw-item-go { flex: none; align-self: center; color: var(--ztw-text-3); opacity: .55; transition: transform .15s ease, opacity .15s ease, color .15s ease; }\n.ztw-item:hover .ztw-item-go { opacity: 1; transform: translateX(2px); color: var(--ztw-accent); }\n.ztw-item:focus-visible { outline: 2px solid var(--ztw-accent); outline-offset: 2px; }\n.ztw-itembtns { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }\n.ztw-quickbtn { appearance: none; display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; border: 1px solid var(--ztw-line); border-radius: 7px; background: var(--ztw-surface); color: var(--ztw-text-2); font: inherit; font-size: 10.5px; font-weight: 600; line-height: 1; cursor: pointer; }\n.ztw-quickbtn:hover { border-color: color-mix(in srgb, var(--ztw-accent) 38%, var(--ztw-line)); color: var(--ztw-accent); background: color-mix(in srgb, var(--ztw-accent) 6%, transparent); }\n.ztw-quickbtn.ztw-quick-resolve { color: var(--ztw-success); border-color: color-mix(in srgb, var(--ztw-success) 30%, var(--ztw-line)); }\n.ztw-quickbtn.ztw-quick-resolve:hover { border-color: var(--ztw-success); background: color-mix(in srgb, var(--ztw-success) 8%, transparent); }\n.ztw-searchhint { flex: none; margin-right: 1px; padding: 1px 5px; border: 1px solid var(--ztw-line); border-radius: 5px; color: var(--ztw-text-3); font: 10px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--ztw-surface-2); }\n.ztw-pill { display: inline-flex; align-items: center; height: 21px; padding: 0 8px; border-radius: 999px; font-size: 10.5px; line-height: 1; font-weight: 650; letter-spacing: .01em; white-space: nowrap; border: 1px solid transparent; }\n.ztw-tone-neutral { background: color-mix(in srgb, var(--ztw-text) 6%, transparent); color: var(--ztw-text-2); }\n.ztw-tone-muted { background: color-mix(in srgb, var(--ztw-text) 5%, transparent); color: var(--ztw-text-3); }\n.ztw-tone-info { background: color-mix(in srgb, var(--ztw-accent) 10%, transparent); color: var(--ztw-accent); }\n.ztw-tone-success { background: color-mix(in srgb, var(--ztw-success) 10%, transparent); color: var(--ztw-success); }\n.ztw-tone-warn { background: color-mix(in srgb, var(--ztw-warn) 11%, transparent); color: var(--ztw-warn); }\n.ztw-tone-danger { background: color-mix(in srgb, var(--ztw-danger) 10%, transparent); color: var(--ztw-danger); }\n.ztw-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 46px 20px 48px; text-align: center; border: 1px dashed var(--ztw-line-strong); border-radius: 18px; background: color-mix(in srgb, var(--ztw-surface) 75%, transparent); }\n.ztw-empty-art { display: grid; place-items: center; width: 70px; height: 70px; border-radius: 22px; background: color-mix(in srgb, var(--ztw-accent) 9%, transparent); color: var(--ztw-accent); }\n.ztw-empty-title { margin: 8px 0 0; font-size: 15px; font-weight: 650; }\n.ztw-empty-hint { margin: 0 0 8px; max-width: 380px; color: var(--ztw-text-2); font-size: 12px; }\n.ztw-skel { background: linear-gradient(90deg, var(--ztw-surface-2) 25%, color-mix(in srgb, var(--ztw-surface) 70%, var(--ztw-surface-2)) 37%, var(--ztw-surface-2) 63%); background-size: 600px 100%; animation: ztw-shimmer 1.4s linear infinite; border-radius: 8px; }\n@keyframes ztw-shimmer { 0% { background-position: -300px 0; } 100% { background-position: 300px 0; } }\n.ztw-skelitem { display: flex; align-items: flex-start; gap: 12px; padding: 16px; border: 1px solid var(--ztw-line-soft); border-radius: 15px; background: var(--ztw-surface); }\n.ztw-skelsymbol { width: 36px; height: 36px; border-radius: 11px; flex: none; }\n.ztw-skelmain { flex: 1; display: flex; flex-direction: column; gap: 8px; }\n.ztw-skelline { height: 10px; }\n.ztw-detailbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }\n.ztw-link { display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px; border-radius: 9px; font-size: 12px; font-weight: 550; color: var(--ztw-accent); text-decoration: none; }\n.ztw-link:hover { background: color-mix(in srgb, var(--ztw-accent) 8%, transparent); text-decoration: underline; text-underline-offset: 2px; }\n.ztw-herocard { position: relative; overflow: hidden; padding: 24px 26px; border: 1px solid var(--ztw-line); border-radius: 20px; background: linear-gradient(180deg, color-mix(in srgb, var(--ztw-accent) 5%, var(--ztw-surface)) 0%, var(--ztw-surface) 42%); box-shadow: var(--ztw-shadow-sm); }\n.ztw-herocard::after { content: ''; position: absolute; right: -80px; top: -120px; width: 260px; height: 260px; border-radius: 50%; background: color-mix(in srgb, var(--ztw-accent) 9%, transparent); pointer-events: none; }\n.ztw-herocard > * { position: relative; z-index: 1; }\n.ztw-herocard-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }\n.ztw-kindmark { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: color-mix(in srgb, var(--kind) 13%, var(--ztw-surface)); color: var(--kind); }\n.ztw-herocard-id { font-size: 12px; font-weight: 650; color: var(--ztw-text-3); letter-spacing: .04em; margin-right: 2px; }\n\n.ztw-herocard-pills { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-left: auto; }\n.ztw-fact { min-width: 0; }\n.ztw-detailtitle { font-size: clamp(20px, 2.2vw, 26px); line-height: 1.35; letter-spacing: -.02em; margin: 14px 0 22px; font-weight: 650; overflow-wrap: anywhere; }\n.ztw-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 18px; padding-top: 18px; border-top: 1px solid var(--ztw-line-soft); }\n.ztw-fact-k { font-size: 11px; color: var(--ztw-text-3); letter-spacing: .03em; }\n.ztw-fact-v { font-size: 12.5px; color: var(--ztw-text); margin-top: 2px; font-weight: 550; overflow-wrap: anywhere; }\n.ztw-actionbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 2px; }\n.ztw-actionbar-label { font-size: 10.5px; letter-spacing: .1em; color: var(--ztw-text-3); font-weight: 700; text-transform: uppercase; margin-right: 4px; }\n.ztw-detailgrid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 16px; align-items: start; }\n.ztw-panel { background: var(--ztw-surface); border: 1px solid var(--ztw-line); border-radius: 18px; padding: 18px 22px 20px; box-shadow: var(--ztw-shadow-sm); }\n.ztw-panel-title { margin: 0 0 12px; font-size: 13px; font-weight: 650; letter-spacing: -.005em; display: flex; align-items: center; gap: 7px; }\n.ztw-desc { font: inherit; font-size: 12.5px; line-height: 1.75; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ztw-text); tab-size: 2; }\n.ztw-timeline { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }\n.ztw-tl-item { position: relative; display: flex; gap: 10px; padding: 0 0 16px; }\n.ztw-tl-item:not(:last-child)::before { content: ''; position: absolute; left: 13px; top: 28px; bottom: 0; width: 1px; background: var(--ztw-line-soft); }\n.ztw-tl-item:last-child { padding-bottom: 0; }\n.ztw-avatar { flex: none; width: 28px; height: 28px; border-radius: 999px; display: grid; place-items: center; font-size: 11px; font-weight: 700; color: var(--ztw-accent); background: color-mix(in srgb, var(--ztw-accent) 11%, transparent); border: 1px solid color-mix(in srgb, var(--ztw-accent) 16%, transparent); z-index: 1; }\n.ztw-tl-main { min-width: 0; flex: 1; }\n.ztw-tl-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }\n.ztw-tl-actor { font-weight: 650; font-size: 12.5px; }\n.ztw-tl-action { font-size: 12px; color: var(--ztw-text-2); }\n.ztw-tl-date { margin-left: auto; color: var(--ztw-text-3); font-size: 11px; white-space: nowrap; }\n.ztw-tl-comment { margin-top: 5px; padding: 8px 10px; border-radius: 10px; background: var(--ztw-surface-2); font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ztw-text); }\n.ztw-settings { padding: 22px 24px; border: 1px solid var(--ztw-line); border-radius: 18px; background: var(--ztw-surface); box-shadow: var(--ztw-shadow-sm); }\n.ztw-section-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px; }\n.ztw-section-icon { flex: none; width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; color: var(--ztw-accent); background: color-mix(in srgb, var(--ztw-accent) 10%, transparent); }\n.ztw-section-title { margin: 0; font-size: 15px; font-weight: 650; }\n.ztw-section-desc { margin: 3px 0 0; font-size: 12px; color: var(--ztw-text-2); }\n.ztw-formgrid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 13px 16px; }\n.ztw-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }\n.ztw-field-wide { grid-column: 1 / -1; }\n.ztw-label { font-size: 12px; font-weight: 600; color: var(--ztw-text-2); }\n.ztw-input, .ztw-select, .ztw-textarea { width: 100%; font: inherit; font-size: 12.5px; color: var(--ztw-text); background: var(--ztw-surface); border: 1px solid var(--ztw-line); border-radius: 10px; padding: 9px 11px; min-height: 36px; outline: none; transition: border-color .15s ease, box-shadow .15s ease; }\n.ztw-input:hover, .ztw-select:hover, .ztw-textarea:hover { border-color: var(--ztw-line-strong); }\n.ztw-input:focus, .ztw-select:focus, .ztw-textarea:focus { border-color: color-mix(in srgb, var(--ztw-accent) 50%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ztw-accent) 14%, transparent); }\n.ztw-input::placeholder, .ztw-textarea::placeholder { color: var(--ztw-text-3); }\n.ztw-input:disabled { opacity: .6; }\n.ztw-textarea { min-height: 96px; resize: vertical; line-height: 1.6; }\n.ztw-hint { font-size: 11.5px; line-height: 1.55; color: var(--ztw-text-3); margin: 0; }\n.ztw-formfoot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 18px; }\n.ztw-fineprint { margin: 12px 0 0; font-size: 11px; color: var(--ztw-text-3); }\n.ztw-overlay { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: flex-start; justify-content: center; padding: 6vh 16px 24px; overflow: auto; background: rgb(9 12 20 / 46%); backdrop-filter: blur(5px); }\n.ztw-modal { width: min(580px, 100%); background: var(--ztw-surface); color: var(--ztw-text); border: 1px solid var(--ztw-line); border-radius: 20px; padding: 22px; box-shadow: 0 30px 90px -20px rgb(0 0 0 / 55%), 0 2px 6px rgb(0 0 0 / 15%); }\n.ztw-modal-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px; }\n.ztw-modalsymbol { flex: none; width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; color: var(--ztw-accent); background: color-mix(in srgb, var(--ztw-accent) 10%, transparent); }\n.ztw-modalheadcopy { flex: 1; min-width: 0; }\n.ztw-modaltitle { margin: 0; font-size: 17px; font-weight: 650; line-height: 1.35; }\n.ztw-modalclose { flex: none; }\n.ztw-modalitem { padding: 10px 12px; border-radius: 10px; background: var(--ztw-surface-2); color: var(--ztw-text-2); font-size: 12.5px; line-height: 1.5; overflow-wrap: anywhere; }\n.ztw-modalfoot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 16px; }\n.ztw-modalbody { display: flex; flex-direction: column; gap: 12px; }\n.ztw-overview { display: flex; flex-direction: column; gap: 12px; }\n.ztw-ovhead { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: 4px 2px 0; }\n.ztw-ovtitle { margin: 5px 0 0; font-size: 22px; line-height: 1.25; font-weight: 680; letter-spacing: -.02em; color: var(--ztw-text); }\n.ztw-ovsub { margin: 7px 0 0; max-width: 760px; font-size: 12.5px; line-height: 1.65; color: var(--ztw-text-2); }\n.ztw-ovstamp { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; font-size: 11px; color: var(--ztw-text-3); }\n.ztw-ovstats { grid-template-columns: repeat(5, minmax(0, 1fr)); }\n.ztw-stat-review { --stat: #6d4bd8; }\n.ztw-ovsection-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; margin: 8px 2px 0; }\n.ztw-ovsection-title { margin: 0; display: flex; align-items: center; gap: 7px; font-size: 15px; line-height: 1.3; font-weight: 660; color: var(--ztw-text); }\n.ztw-ovsection-title .ztw-icon { color: var(--ztw-accent); }\n.ztw-ovsection-sub { margin: 5px 0 0; font-size: 11.5px; line-height: 1.5; color: var(--ztw-text-3); }\n.ztw-ovskel { height: 85px; border-radius: 15px; }\n@container ztw-panel (max-width: 980px) { .ztw-ovstats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }\n@media (max-width: 880px) { .ztw-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ztw-detailgrid { grid-template-columns: minmax(0, 1fr); } .ztw-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ztw-formgrid { grid-template-columns: 1fr; } }\n@container ztw-panel (max-width: 760px) { .ztw-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ztw-detailgrid { grid-template-columns: minmax(0, 1fr); } .ztw-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ztw-formgrid { grid-template-columns: 1fr; } .ztw-toolspacer { display: none; } .ztw-search { flex: 1 1 100%; order: 5; min-width: 0; } .ztw-searchmeta > span:first-of-type { flex-basis: 100%; } }\n@media (prefers-reduced-motion: reduce) { .ztw-spin, .ztw-skel { animation: none !important; } .ztw-item, .ztw-btn { transition: none !important; } }\n\n.ztw-modal.ztw-modallg { width: min(720px, 100%); }\n.ztw-modal.ztw-modalxl { width: min(900px, 100%); }\n.ztw-required { color: var(--ztw-danger); font-weight: 700; }\n.ztw-checkrow { display: flex; align-items: center; gap: 8px; padding: 8px 0; font-size: 12.5px; color: var(--ztw-text-2); cursor: pointer; grid-column: 1 / -1; }\n.ztw-checkrow input { width: 15px; height: 15px; accent-color: var(--ztw-accent); }\n.ztw-dformgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; }\n.ztw-dformgrid .ztw-field-wide { grid-column: 1 / -1; }\n.ztw-more { border: 1px solid var(--ztw-line); border-radius: 12px; padding: 10px 12px; background: color-mix(in srgb, var(--ztw-surface-2) 55%, var(--ztw-surface)); }\n.ztw-moresummary { cursor: pointer; font-size: 12px; font-weight: 650; color: var(--ztw-text-2); }\n.ztw-more[open] > .ztw-moresummary { color: var(--ztw-text); }\n.ztw-moregrid { margin-top: 12px; }\n.ztw-attach { display: flex; flex-direction: column; gap: 7px; border-top: 1px solid var(--ztw-line-soft); padding-top: 12px; margin-top: 2px; }\n.ztw-attachtitle { margin: 0; font-size: 13px; font-weight: 650; display: flex; align-items: center; gap: 6px; }\n.ztw-filedrop { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 16px 12px; border: 1.5px dashed var(--ztw-line-strong); border-radius: 12px; font-size: 12px; color: var(--ztw-text-2); cursor: pointer; background: color-mix(in srgb, var(--ztw-accent) 3%, var(--ztw-surface)); transition: border-color .15s ease, color .15s ease, background .15s ease; }\n.ztw-filedrop:hover, .ztw-filedrop.ztw-dragging { border-color: var(--ztw-accent); color: var(--ztw-accent); background: color-mix(in srgb, var(--ztw-accent) 7%, var(--ztw-surface)); }\n.ztw-filelist { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 5px; }\n.ztw-fileitem { display: flex; align-items: center; gap: 7px; padding: 5px 8px; border: 1px solid var(--ztw-line-soft); border-radius: 9px; background: var(--ztw-surface); font-size: 12px; }\n.ztw-filename { flex: 1; min-width: 0; overflow-wrap: anywhere; }\n.ztw-filemeta { flex: none; color: var(--ztw-text-3); font-size: 11px; }\n.ztw-fileremove { width: 28px; height: 28px; flex: none; border-radius: 8px; }\n.ztw-linkbtn { border: 0; background: none; color: var(--ztw-accent); cursor: pointer; padding: 0 2px; font: inherit; font-size: inherit; text-decoration: underline; text-underline-offset: 2px; }\n.ztw-creategrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 4px; }\n.ztw-createcard { display: flex; align-items: flex-start; gap: 10px; text-align: left; padding: 13px; border: 1px solid var(--ztw-line); border-radius: 14px; background: var(--ztw-surface); color: var(--ztw-text); cursor: pointer; transition: border-color .15s ease, transform .15s ease, background .15s ease; }\n.ztw-createcard:hover { border-color: color-mix(in srgb, var(--ztw-accent) 45%, var(--ztw-line)); background: color-mix(in srgb, var(--ztw-accent) 4%, var(--ztw-surface)); transform: translateY(-1px); }\n.ztw-createicon { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; color: var(--ztw-accent); background: color-mix(in srgb, var(--ztw-accent) 10%, transparent); }\n.ztw-createcopy { display: flex; flex-direction: column; gap: 3px; min-width: 0; }\n.ztw-createtitle { font-size: 13px; font-weight: 650; }\n.ztw-createdesc { font-size: 11px; color: var(--ztw-text-3); line-height: 1.45; }\n.ztw-wsbar { display: flex; align-items: center; gap: 10px; margin: 4px 0 2px; flex-wrap: wrap; }\n.ztw-wsgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 4px; }\n.ztw-wscard { display: flex; flex-direction: column; gap: 8px; padding: 14px; border: 1px solid var(--ztw-line); border-radius: 14px; background: var(--ztw-surface); }\n.ztw-wscardhead { display: flex; align-items: flex-start; gap: 8px; flex-wrap: wrap; }\n.ztw-wsicon { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 8px; color: var(--ztw-accent); background: color-mix(in srgb, var(--ztw-accent) 9%, transparent); }\n.ztw-wsname { margin: 0; font-size: 13.5px; line-height: 1.4; font-weight: 650; flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; }\n.ztw-wsdesc { margin: 0; font-size: 11.5px; line-height: 1.55; color: var(--ztw-text-2); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }\n.ztw-wsstats { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 11.5px; color: var(--ztw-text-2); }\n.ztw-wsstat b { color: var(--ztw-text); font-weight: 650; }\n.ztw-wsact { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: auto; }\n.ztw-wsact .ztw-btn { min-height: 30px; padding: 5px 10px; font-size: 11.5px; }\n.ztw-wsfoot { margin: 6px 2px 0; }\n.ztw-roles { margin-top: 4px; padding: 16px; border: 1px solid var(--ztw-line); border-radius: 16px; background: color-mix(in srgb, var(--ztw-surface) 72%, transparent); display: flex; flex-direction: column; gap: 10px; }\n.ztw-rolehead { display: flex; flex-direction: column; gap: 1px; }\n.ztw-rolegrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }\n.ztw-rolecard { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; border: 1px solid var(--ztw-line-soft); border-radius: 12px; padding: 12px; background: var(--ztw-surface); }\n.ztw-roleicon { flex: none; width: 31px; height: 31px; display: grid; place-items: center; border-radius: 9px; color: var(--ztw-accent); background: color-mix(in srgb, var(--ztw-accent) 9%, transparent); }\n.ztw-rolecopy { flex: 1 1 150px; min-width: 0; }\n.ztw-roletitle { margin: 0; font-size: 13px; line-height: 1.35; font-weight: 650; }\n.ztw-roledesc { margin: 4px 0 0; font-size: 11.5px; line-height: 1.5; color: var(--ztw-text-2); }\n.ztw-roleactions { display: flex; gap: 6px; flex-wrap: wrap; width: 100%; }\n.ztw-roleactions .ztw-btn { min-height: 30px; padding: 5px 10px; font-size: 11.5px; }\n.ztw-scenenotice { align-items: center; }\n.ztw-alertclose { flex: none; display: inline-flex; width: 24px; height: 24px; align-items: center; justify-content: center; border: 0; border-radius: 6px; background: transparent; color: currentColor; cursor: pointer; opacity: .8; }\n.ztw-alertclose:hover { background: color-mix(in srgb, currentColor 12%, transparent); opacity: 1; }\n@container ztw-panel (max-width: 760px) {\n  .ztw-creategrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }\n  .ztw-rolegrid { grid-template-columns: 1fr; }\n  .ztw-wsgrid { grid-template-columns: 1fr; }\n  .ztw-dformgrid { grid-template-columns: 1fr; }\n}\n@media (max-width: 760px) {\n  .ztw-creategrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }\n  .ztw-rolegrid { grid-template-columns: 1fr; }\n  .ztw-wsgrid { grid-template-columns: 1fr; }\n  .ztw-dformgrid { grid-template-columns: 1fr; }\n  .ztw-overlay { padding-top: 24px; }\n}\n"
 
     const zh = {
       nav: '观止', eyebrow: 'ZENTAO · VANTAGE', title: '观止',
@@ -102,6 +102,65 @@ window.__ModuleLoader__.load({
       typeCodeBug: 'BUG', typeCodeStory: 'STORY', typeCodeTask: 'TASK', retry: 'Retry', filterAria: 'Filter scope', kindAria: 'Item type',
     }
 
+    Object.assign(zh, {
+      create: '新建', workspace: '产品与项目', workspaceTitle: '产品与项目',
+      workspaceSub: '浏览禅道里的产品和项目，从卡片直接进入新建或查看。',
+      tabProducts: '产品', tabProjects: '项目', loadWorkspace: '正在读取产品与项目…',
+      wsEmpty: '暂时没有可查看的条目。', wsStories: '活跃需求', wsBugs: '未解决缺陷', wsProgress: '进度', wsTeam: '团队',
+      wsPartial: '这里显示已加载的条目；完整列表请在禅道中查看。', wsCreateStory: '提需求', wsCreateBug: '提 Bug',
+      wsCreateTask: '提任务', createTitle: '新建一条记录',
+      createHint: '选择要新建的禅道记录类型。将读取禅道自身的真实表单与字段权限。',
+      createBugDesc: '测试 / 研发 · 带截图、视频与说明', createStoryDesc: '产品 · 选中产品后直接提需求',
+      createTaskDesc: '研发 · 需指定执行 ID', createFeedbackDesc: '研发 · 反馈问题并上传附件',
+      createProductDesc: '产品经理 · 新建产品并维护负责人', createProjectDesc: '项目负责人 · 新建项目并设置周期',
+      kindFeedback: '反馈', kindProduct: '产品', kindProject: '项目',
+      formCreateTitle: '新建', formEditTitle: '编辑', formLoading: '正在读取禅道表单…',
+      formFieldsHint: '字段、必填与上传方式来自禅道当前表单；提交结果以禅道返回为准。',
+      formSubmit: '提交到禅道', formSubmitting: '正在提交…', formMore: '更多字段',
+      formNoChoices: '禅道没有预载选项；可填写 ID 或值（不确定就留空）。',
+      formMultiHint: '按住 Ctrl / ⌘ 可多选。', formAttach: '附件',
+      formAttachHint: '支持图片、视频和常见文档：单个 ≤ 20MB，总计 ≤ 40MB，最多 8 个。',
+      formDrop: '点击选择文件，或把文件拖到这里', formRemove: '移除', formReq: '必填',
+      formReqMissing: '还有必填项没填：', formSaved: '已保存到禅道', formNoFields: '这个表单没有可编辑字段。',
+      formNeedExec: '新建任务需要一个执行 ID。请填写后加载表单。', execContext: '执行 ID', loadForm: '加载表单',
+      formInvalidExec: '请填写数字形式的执行 ID。', roleTitle: '按角色开始',
+      roleSub: '从你的角色出发，走禅道真实表单与权限，不绕开禅道的规则。',
+      rolePM: '产品经理', rolePMDesc: '查看产品与项目，进入新建产品 / 项目或从产品直接提需求。',
+      roleQA: '测试', roleQADesc: '提 Bug 或提需求，可以附加截图、视频与说明文字。',
+      roleDev: '研发', roleDevDesc: '提交反馈并附上复现材料，也能查看全部指派给你的事项。',
+      roleOpen: '打开产品与项目', roleNewBug: '提 Bug', roleNewStory: '提需求', roleFeedback: '提交反馈',
+      fileTooBig: '单个文件不能超过 20MB：', tooManyFiles: '最多添加 8 个附件。', totalTooBig: '附件总计不能超过 40MB。',
+    })
+    Object.assign(en, {
+      create: 'New', workspace: 'Products & projects', workspaceTitle: 'Products & projects',
+      workspaceSub: 'Browse ZenTao products and projects, then create or open from a card.',
+      tabProducts: 'Products', tabProjects: 'Projects', loadWorkspace: 'Loading products and projects…',
+      wsEmpty: 'Nothing to show yet.', wsStories: 'Active stories', wsBugs: 'Open bugs', wsProgress: 'Progress', wsTeam: 'Team',
+      wsPartial: 'Showing the loaded rows; open ZenTao for the full list.', wsCreateStory: 'New story', wsCreateBug: 'New bug',
+      wsCreateTask: 'New task', createTitle: 'Create a record',
+      createHint: 'Pick a ZenTao record type. We load ZenTao\'s own form and field permissions.',
+      createBugDesc: 'QA / Engineering · with screenshots, video and steps', createStoryDesc: 'Product · new story for a selected product',
+      createTaskDesc: 'Engineering · needs an execution ID', createFeedbackDesc: 'Engineering · feedback with attachments',
+      createProductDesc: 'Product manager · create a product and owners', createProjectDesc: 'Project lead · create a project and its dates',
+      kindFeedback: 'Feedback', kindProduct: 'Product', kindProject: 'Project',
+      formCreateTitle: 'New', formEditTitle: 'Edit', formLoading: 'Loading the ZenTao form…',
+      formFieldsHint: 'Fields, requirements and upload rules come from the live ZenTao form; ZenTao validates the save.',
+      formSubmit: 'Submit to ZenTao', formSubmitting: 'Submitting…', formMore: 'More fields',
+      formNoChoices: 'ZenTao preloaded no choices; enter an ID or value (leave blank if unsure).',
+      formMultiHint: 'Hold Ctrl / ⌘ to select more than one.', formAttach: 'Attachments',
+      formAttachHint: 'Images, video and common documents: ≤ 20MB each, ≤ 40MB total, up to 8 files.',
+      formDrop: 'Choose files, or drop them here', formRemove: 'Remove', formReq: 'Required',
+      formReqMissing: 'Still required:', formSaved: 'Saved to ZenTao', formNoFields: 'This form has no editable fields.',
+      formNeedExec: 'Creating a task needs an execution ID. Enter one to load the form.', execContext: 'Execution ID', loadForm: 'Load form',
+      formInvalidExec: 'Enter a numeric execution ID.', roleTitle: 'Start by role',
+      roleSub: 'Start from your role using ZenTao\'s real forms and permissions — the same rules apply.',
+      rolePM: 'Product manager', rolePMDesc: 'Browse products and projects, create them, or file a story from a product.',
+      roleQA: 'QA', roleQADesc: 'File a bug or story with screenshots, video and written steps.',
+      roleDev: 'Engineering', roleDevDesc: 'Send feedback with evidence, or review everything assigned to you.',
+      roleOpen: 'Open products & projects', roleNewBug: 'New bug', roleNewStory: 'New story', roleFeedback: 'Send feedback',
+      fileTooBig: 'Each file must be 20MB or smaller: ', tooManyFiles: 'You can add at most 8 attachments.', totalTooBig: 'Attachments must total 40MB or less.',
+    })
+
     const ICONS = {
       logo: ['M8.5 9.5h7a4 4 0 0 1 4 4v4.5a5.5 5.5 0 0 1-11 0v-4.5a4 4 0 0 1 4-4Z', 'M9.6 9.5 7.9 7.8M14.4 9.5l1.7-1.7', 'M4 14.5h4.5M15.5 14.5H20', 'M5 19.5l3.2-1.8M19 19.5l-3.2-1.8', 'M12 13.5v6.5'],
       bug: ['M8 9.5h8a3 3 0 0 1 3 3v.5a7 7 0 0 1-14 0v-.5a3 3 0 0 1 3-3Z', 'M9 9.5 7.6 8.1M15 9.5l1.4-1.4', 'M4 13.5h3M17 13.5h3', 'M5 19l2.8-1.7M19 19l-2.8-1.7', 'M12 12.5v8'],
@@ -126,6 +185,12 @@ window.__ModuleLoader__.load({
       inbox: ['M4 5h16l1.5 9H15a3 3 0 0 1-6 0H2.5L4 5Z', 'M4 14v5h16v-5'],
       spark: ['M12 2.5 14 9l6.5 2-6.5 2-2 6.5-2-6.5-6.5-2L10 9z'],
       overview: ['M4 4h7v7H4z', 'M13 4h7v7h-7z', 'M4 13h7v7H4z', 'M13 13h7v7h-7z'],
+      plus: ['M12 5v14', 'M5 12h14'],
+      folder: ['M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'],
+      box: ['M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z', 'M4 7.5 12 12l8-4.5', 'M12 12v9'],
+      paperclip: ['M21 11.5 12.3 20.2a5.5 5.5 0 0 1-7.8-7.8l9-9a3.7 3.7 0 0 1 5.2 5.2l-9 9a1.9 1.9 0 0 1-2.7-2.7l8.2-8.2'],
+      edit: ['M4 20h4L20 8l-4-4L4 16v4Z', 'M13.5 6.5 17.5 10.5'],
+      upload: ['M12 16V4', 'M6 10l6-6 6 6', 'M4 20h16'],
     }
     const KIND_META = {
       bug: { label: 'kindBug', code: 'typeCodeBug', icon: 'bug' },
@@ -145,8 +210,8 @@ window.__ModuleLoader__.load({
       ['notrepro', '无法重现'], ['tostory', '转需求'], ['willnotfix', '不予解决'], ['postponed', '延期处理'],
     ]
     const FINISHED = new Set(['closed', 'done', 'cancel', 'cancelled', 'rejected', 'resolved', 'duplicate'])
-    const STATUS_ZH = { active: '激活', resolved: '已解决', closed: '已关闭', draft: '草稿', reviewing: '评审中', changed: '已变更', wait: '未开始', doing: '进行中', done: '已完成', pause: '已暂停', cancel: '已取消', rejected: '已拒绝', duplicate: '重复', postponed: '延期' }
-    const STATUS_EN = { active: 'Active', resolved: 'Resolved', closed: 'Closed', draft: 'Draft', reviewing: 'Reviewing', changed: 'Changed', wait: 'Waiting', doing: 'In progress', done: 'Done', pause: 'Paused', cancel: 'Cancelled', rejected: 'Rejected', duplicate: 'Duplicate', postponed: 'Postponed' }
+    const STATUS_ZH = { normal: '正常', active: '激活', resolved: '已解决', closed: '已关闭', draft: '草稿', reviewing: '评审中', changed: '已变更', wait: '未开始', doing: '进行中', done: '已完成', pause: '已暂停', cancel: '已取消', rejected: '已拒绝', duplicate: '重复', postponed: '延期' }
+    const STATUS_EN = { normal: 'Normal', active: 'Active', resolved: 'Resolved', closed: 'Closed', draft: 'Draft', reviewing: 'Reviewing', changed: 'Changed', wait: 'Waiting', doing: 'In progress', done: 'Done', pause: 'Paused', cancel: 'Cancelled', rejected: 'Rejected', duplicate: 'Duplicate', postponed: 'Postponed' }
     const ACTION_ZH = { opened: '创建', created: '创建', edited: '编辑', assigned: '指派', resolved: '解决', closed: '关闭', activated: '激活', commented: '评论', reviewed: '评审', changed: '变更', confirmed: '确认', started: '开始', finished: '完成', paused: '暂停', canceled: '取消', cancelled: '取消', reopened: '重新激活', deleted: '删除', linked: '关联' }
     const ACTION_EN = { opened: 'opened', created: 'created', edited: 'edited', assigned: 'assigned', resolved: 'resolved', closed: 'closed', activated: 'activated', commented: 'commented', reviewed: 'reviewed', changed: 'changed', confirmed: 'confirmed', started: 'started', finished: 'finished', paused: 'paused', canceled: 'canceled', cancelled: 'cancelled', reopened: 'reopened', deleted: 'deleted', linked: 'linked' }
 
@@ -298,7 +363,7 @@ window.__ModuleLoader__.load({
     }
 
     function OverviewView(props) {
-      const { t, overview, onOpen } = props
+      const { t, overview, onOpen, onCreate, onWorkspace } = props
       const totals = overview.totals || {}
       const attention = overview.attention || {}
       const items = overview.items || []
@@ -323,6 +388,7 @@ window.__ModuleLoader__.load({
             h('div', { className: 'ztw-stat-s' }, sub)))),
         overview.sampled ? h('div', { className: 'ztw-alert ztw-alert-info', role: 'status' },
           h(Icon, { name: 'alert', size: 16 }), h('span', null, t('ovSampled'))) : null,
+        h(RoleStrip, { t, onCreate, onWorkspace }),
         h('div', { className: 'ztw-ovsection-head' },
           h('div', null,
             h('h3', { className: 'ztw-ovsection-title' }, h(Icon, { name: 'spark', size: 15 }), t('ovFocus')),
@@ -559,7 +625,7 @@ window.__ModuleLoader__.load({
     }
 
     function DetailView(props) {
-      const { t, detail, notice, onBack, onAction, actionDialog, actionBusy, actionError, onCloseAction, onSubmitAction } = props
+      const { t, detail, notice, onBack, onAction, actionDialog, actionBusy, actionError, onCloseAction, onSubmitAction, onEdit } = props
       const item = detail.item
       const users = detail.users || []
       const meta = KIND_META[item.kind] || KIND_META.bug
@@ -582,6 +648,7 @@ window.__ModuleLoader__.load({
         h(Btn, { key: 'comment', kind: 'primary', icon: 'message', onClick: () => onAction('comment') }, t('actComment')),
         h(Btn, { key: 'assign', kind: 'ghost', icon: 'user', onClick: () => onAction('assign') }, t('actAssign')),
       ]
+      if (onEdit) actionButtons.push(h(Btn, { key: 'edit', kind: 'ghost', icon: 'edit', onClick: () => onEdit(item) }, t('formEditTitle')))
       if (item.kind === 'bug') {
         actionButtons.push(h(Btn, { key: 'resolve', kind: 'ghost', icon: 'check-circle', onClick: () => onAction('resolve') }, t('actResolve')));
         actionButtons.push(h(Btn, { key: 'close', kind: 'ghost', icon: 'lock', onClick: () => onAction('close') }, t('actClose')));
@@ -614,6 +681,342 @@ window.__ModuleLoader__.load({
         actionDialog ? h(ActionDialog, { key: actionDialog, t, kind: item.kind, item, action: actionDialog, users, busy: actionBusy, error: actionError, onCancel: onCloseAction, onSubmit: onSubmitAction }) : null)
     }
 
+    const FORM_KIND_LABEL = { bug: 'kindBug', story: 'kindStory', task: 'kindTask', feedback: 'kindFeedback', product: 'kindProduct', project: 'kindProject' }
+    const FORM_KIND_ICON = { bug: 'bug', story: 'story', task: 'task', feedback: 'message', product: 'box', project: 'folder' }
+    const CREATE_CHOICES = [
+      ['bug', 'createBugDesc'], ['story', 'createStoryDesc'], ['task', 'createTaskDesc'],
+      ['feedback', 'createFeedbackDesc'], ['product', 'createProductDesc'], ['project', 'createProjectDesc'],
+    ]
+    const CORE_FORM_FIELDS = new Set([
+      'title', 'product', 'project', 'execution', 'module', 'type', 'severity', 'pri', 'steps', 'desc',
+      'assignedTo', 'openedBuild', 'deadline', 'executionID', 'name', 'code', 'start', 'end',
+      'story', 'task', 'plan', 'branch', 'spec', 'verify', 'feedbackBy', 'source', 'content', 'begin', 'endDate', 'model',
+    ])
+    const baseFieldName = (name) => String(name || '').replace(/\[\]$/, '')
+    const fieldValueEmpty = (value) => {
+      if (value === undefined || value === null) return true
+      if (Array.isArray(value)) return value.filter((v) => String(v).trim() !== '').length === 0
+      if (typeof value === 'boolean') return false
+      return String(value).trim() === ''
+    }
+    function fieldErrorText(t, error) {
+      return (error && error.code ? '[' + error.code + '] ' : '') + (error && error.message ? error.message : String(error || t('unknownError')))
+    }
+    function plainText(value) {
+      return String(value || '').replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim()
+    }
+    function formatBytes(value) {
+      const n = Number(value) || 0
+      if (n >= 1048576) return (n / 1048576).toFixed(n >= 10485760 ? 0 : 1) + ' MB'
+      if (n >= 1024) return Math.round(n / 1024) + ' KB'
+      return n + ' B'
+    }
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader()
+        reader.onload = () => { const value = String(reader.result || ''); const comma = value.indexOf(','); resolve(comma >= 0 ? value.slice(comma + 1) : value) }
+        reader.onerror = () => reject(new Error('FileReader: ' + (reader.error && reader.error.message ? reader.error.message : 'read failed')))
+        reader.readAsDataURL(file)
+      })
+    }
+
+    function CreateMenu(props) {
+      const { t, onClose, onPick } = props
+      useEffect(() => {
+        const onKey = (event) => { if (event.key === 'Escape') onClose() }
+        window.addEventListener('keydown', onKey)
+        return () => window.removeEventListener('keydown', onKey)
+      }, [onClose])
+      return h('div', { className: 'ztw-overlay', role: 'presentation', onClick: (event) => { if (event.target === event.currentTarget) onClose() } },
+        h('div', { className: 'ztw-modal ztw-modallg', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('createTitle') },
+          h('div', { className: 'ztw-modal-head' },
+            h('div', { className: 'ztw-modalsymbol' }, h(Icon, { name: 'plus', size: 20 })),
+            h('div', { className: 'ztw-modalheadcopy' }, h('h2', { className: 'ztw-modaltitle' }, t('createTitle')), h('p', { className: 'ztw-hint' }, t('createHint'))),
+            h('button', { type: 'button', className: 'ztw-iconbtn ztw-modalclose', 'aria-label': t('close'), onClick: onClose }, h(Icon, { name: 'close', size: 16 }))),
+          h('div', { className: 'ztw-creategrid' }, CREATE_CHOICES.map(([kind, desc]) =>
+            h('button', { key: kind, type: 'button', className: 'ztw-createcard ztw-kind-' + kind, onClick: () => onPick(kind) },
+              h('span', { className: 'ztw-createicon' }, h(Icon, { name: FORM_KIND_ICON[kind], size: 20 })),
+              h('span', { className: 'ztw-createcopy' },
+                h('span', { className: 'ztw-createtitle' }, t(FORM_KIND_LABEL[kind])),
+                h('span', { className: 'ztw-createdesc' }, t(desc))))))))
+    }
+
+    function FormField(props) {
+      const { t, field: f, value, onChange, index, kind } = props
+      const id = 'ztw-form-' + kind + '-' + index
+      const label = f.label || f.name
+      const choices = Array.isArray(f.choices) ? f.choices : []
+      const wide = f.type === 'textarea' || f.type === 'multi' || f.type === 'boxgroup' || ['title', 'steps', 'desc', 'content'].includes(f.name)
+      const set = (next) => onChange(f.name, next)
+      const req = f.required ? h('span', { className: 'ztw-required', title: t('formReq') }, ' *') : null
+      if (f.type === 'boolean') {
+        return h('label', { className: 'ztw-checkrow', htmlFor: id },
+          h('input', { id, type: 'checkbox', checked: Boolean(value), onChange: (event) => set(event.target.checked) }),
+          h('span', null, label), req)
+      }
+      let control = null
+      if (f.type === 'textarea') {
+        control = h('textarea', { id, className: 'ztw-textarea', rows: f.name === 'steps' ? 5 : 4, value: value == null ? '' : String(value), onChange: (event) => set(event.target.value) })
+      } else if ((f.type === 'multi' || f.type === 'boxgroup') && choices.length > 0 && choices.length <= 40) {
+        const current = Array.isArray(value) ? value.map(String) : (fieldValueEmpty(value) ? [] : String(value).split(/[,，]/).map((v) => v.trim()).filter(Boolean))
+        control = h('select', { id, className: 'ztw-select', multiple: true, size: Math.min(6, Math.max(2, choices.length)), value: current,
+          onChange: (event) => set(Array.from(event.target.selectedOptions).map((option) => option.value)) },
+          choices.map((choice) => h('option', { key: String(choice.value), value: String(choice.value) }, choice.text || String(choice.value))))
+      } else if ((f.type === 'multi' || f.type === 'boxgroup') && choices.length > 40) {
+        const current = Array.isArray(value) ? value.join(', ') : String(value || '')
+        control = h('input', { id, className: 'ztw-input', value: current, placeholder: t('formMultiHint'), onChange: (event) => set(event.target.value) })
+      } else if (f.type === 'select' && choices.length > 0) {
+        const current = value == null ? '' : String(value)
+        const options = choices.map((choice) => h('option', { key: String(choice.value), value: String(choice.value) }, choice.text || String(choice.value)))
+        if (current && !choices.some((choice) => String(choice.value) === current)) options.unshift(h('option', { key: '__current', value: current }, current))
+        options.unshift(h('option', { key: '__empty', value: '' }, '—'))
+        control = h('select', { id, className: 'ztw-select', value: current, onChange: (event) => set(event.target.value) }, options)
+      } else if (f.type === 'select' || f.type === 'multi' || f.type === 'boxgroup') {
+        control = h('input', { id, className: 'ztw-input', value: Array.isArray(value) ? value.join(', ') : (value == null ? '' : String(value)), placeholder: t('formNoChoices'), onChange: (event) => set(f.type === 'select' ? event.target.value : event.target.value) })
+      } else {
+        control = h('input', { id, className: 'ztw-input', type: 'text', value: value == null ? '' : String(value), autoFocus: f.name === 'title' && kind !== 'task', onChange: (event) => set(event.target.value) })
+      }
+      return h('div', { className: 'ztw-field' + (wide ? ' ztw-field-wide' : '') },
+        h('label', { className: 'ztw-label', htmlFor: id }, label, req),
+        control,
+        (choices.length === 0 && (f.type === 'select' || f.type === 'multi')) ? h('p', { className: 'ztw-hint' }, t('formNoChoices')) : null,
+        f.type === 'multi' && choices.length > 0 && choices.length <= 40 ? h('p', { className: 'ztw-hint' }, t('formMultiHint')) : null)
+    }
+
+    function FormDialog(props) {
+      const { t, kind, id, onClose, onSaved } = props
+      const [schema, setSchema] = useState(null)
+      const [values, setValues] = useState({})
+      const [files, setFiles] = useState([])
+      const [loading, setLoading] = useState(true)
+      const [error, setError] = useState('')
+      const [busy, setBusy] = useState(false)
+      const [moreOpen, setMoreOpen] = useState(false)
+      const [dragOver, setDragOver] = useState(false)
+      const [execInput, setExecInput] = useState(props.executionId ? String(props.executionId) : '')
+      const [execCtx, setExecCtx] = useState(props.executionId ? String(props.executionId) : '')
+      const fileRef = useRef(null)
+      const needsExec = kind === 'task' && !id && !execCtx
+
+      useEffect(() => {
+        const onKey = (event) => { if (event.key === 'Escape' && !busy) onClose() }
+        window.addEventListener('keydown', onKey)
+        return () => window.removeEventListener('keydown', onKey)
+      }, [busy, onClose])
+
+      useEffect(() => {
+        if (needsExec) { setLoading(false); setSchema(null); setError(''); return undefined }
+        let alive = true
+        setLoading(true); setError(''); setSchema(null); setValues({})
+        api('form', { kind, id: id || undefined, productId: props.productId || undefined, executionId: execCtx || undefined })
+          .then((data) => {
+            if (!alive) return
+            const loaded = data.schema || null
+            setSchema(loaded)
+            const next = {}
+            for (const f of (loaded && loaded.fields) || []) {
+              next[f.name] = f.type === 'boolean' ? Boolean(f.value) : (f.value === undefined || f.value === null ? (f.type === 'multi' ? [] : '') : f.value)
+            }
+            setValues(next)
+          })
+          .catch((err) => { if (alive) setError(fieldErrorText(t, err)) })
+          .finally(() => { if (alive) setLoading(false) })
+        return () => { alive = false }
+      }, [kind, id, props.productId, execCtx, needsExec])
+
+      const applyExec = () => {
+        const next = String(execInput || '').trim()
+        if (!/^\d+$/.test(next) || Number(next) <= 0) { setError(t('formInvalidExec')); return }
+        setError(''); setExecCtx(next)
+      }
+
+      const setField = (name, next) => setValues((previous) => ({ ...previous, [name]: next }))
+
+      const addFiles = (list) => {
+        const incoming = Array.from(list || [])
+        if (incoming.length === 0) return
+        const next = files.slice()
+        let failure = ''
+        for (const file of incoming) {
+          if (next.length >= 8) { failure = t('tooManyFiles'); break }
+          if (file.size > 20 * 1024 * 1024) { failure = t('fileTooBig') + file.name; continue }
+          const total = next.reduce((sum, item) => sum + item.size, 0) + file.size
+          if (total > 40 * 1024 * 1024) { failure = t('totalTooBig'); continue }
+          next.push(file)
+        }
+        setFiles(next)
+        if (failure) setError(failure)
+      }
+
+      const submit = async () => {
+        if (busy || !schema) return
+        if (needsExec) return
+        const missing = schema.fields.filter((f) => f.required && f.type !== 'boolean' && !(Array.isArray(f.choices) && f.choices.length === 0) && fieldValueEmpty(values[f.name]))
+        if (missing.length) { setError(t('formReqMissing') + ' ' + missing.map((f) => f.label || f.name).join('、')); setMoreOpen(true); return }
+        setBusy(true); setError('')
+        try {
+          const payload = { kind, id: id || undefined, values, files: [] }
+          if (files.length) payload.files = await Promise.all(files.map(async (file) => ({ name: file.name, type: file.type || 'application/octet-stream', size: file.size, data: await fileToBase64(file) })))
+          const result = await api('save', payload)
+          onSaved(result)
+        } catch (err) { setError(fieldErrorText(t, err)); setMoreOpen(true) }
+        finally { setBusy(false) }
+      }
+
+      const heading = (id ? t('formEditTitle') : t('formCreateTitle')) + ' ' + t(FORM_KIND_LABEL[kind] || 'kindBug')
+      const header = h('div', { className: 'ztw-modal-head' },
+        h('div', { className: 'ztw-modalsymbol' }, h(Icon, { name: FORM_KIND_ICON[kind] || 'bug', size: 20 })),
+        h('div', { className: 'ztw-modalheadcopy' }, h('h2', { className: 'ztw-modaltitle' }, heading), h('p', { className: 'ztw-hint' }, t('formFieldsHint'))),
+        h('button', { type: 'button', className: 'ztw-iconbtn ztw-modalclose', 'aria-label': t('close'), disabled: busy, onClick: () => { if (!busy) onClose() } }, h(Icon, { name: 'close', size: 16 })))
+
+      const fields = schema ? schema.fields : []
+      const primary = fields.filter((f) => (f.required && !(Array.isArray(f.choices) && f.choices.length === 0)) || f.type === 'textarea' || CORE_FORM_FIELDS.has(baseFieldName(f.name)))
+      const rest = fields.filter((f) => !primary.includes(f))
+      const body = []
+      if (error) body.push(h('div', { key: 'formError', className: 'ztw-alert ztw-alert-error', role: 'alert' }, h(Icon, { name: 'alert', size: 16 }), h('span', null, error)))
+      if (needsExec) {
+        body.push(h('div', { key: 'needExec', className: 'ztw-alert ztw-alert-info' }, h(Icon, { name: 'alert', size: 16 }), h('span', null, t('formNeedExec'))))
+        body.push(h('div', { key: 'execBox', className: 'ztw-field' },
+          h('label', { className: 'ztw-label', htmlFor: 'ztw-exec-input' }, t('execContext')),
+          h('input', { id: 'ztw-exec-input', className: 'ztw-input', inputMode: 'numeric', value: execInput, onChange: (event) => setExecInput(event.target.value),
+            onKeyDown: (event) => { if (event.key === 'Enter') { event.preventDefault(); applyExec() } } }),
+          h('div', { className: 'ztw-formfoot' }, h(Btn, { kind: 'primary', icon: 'refresh', disabled: !execInput.trim(), onClick: applyExec }, t('loadForm')))))
+      } else if (loading) {
+        body.push(h('div', { key: 'formLoading', className: 'ztw-muted', style: { padding: '30px 0', textAlign: 'center' } }, t('formLoading')))
+      } else if (schema) {
+        if (kind === 'task' && !id && execCtx) {
+          body.push(h('div', { key: 'execCtx', className: 'ztw-muted' }, t('execContext') + ' #' + execCtx + ' · ',
+            h('button', { type: 'button', className: 'ztw-linkbtn', onClick: () => { setExecCtx(''); setError('') } }, t('formEditTitle'))))
+        }
+        if (fields.length === 0) body.push(h('div', { key: 'noFields', className: 'ztw-alert ztw-alert-info' }, h(Icon, { name: 'alert', size: 16 }), h('span', null, t('formNoFields'))))
+        if (primary.length) body.push(h('div', { key: 'formPrimary', className: 'ztw-dformgrid' }, primary.map((f, index) => h(FormField, { key: f.name, t, kind, field: f, index, value: values[f.name], onChange: setField }))))
+        if (rest.length) body.push(h('details', { key: 'formMore', className: 'ztw-more', open: moreOpen, onToggle: (event) => setMoreOpen(event.currentTarget.open) },
+          h('summary', { className: 'ztw-moresummary' }, t('formMore') + ' (' + rest.length + ')'),
+          h('div', { className: 'ztw-dformgrid ztw-moregrid' }, rest.map((f, index) => h(FormField, { key: f.name, t, kind, field: f, index: primary.length + index, value: values[f.name], onChange: setField })))))
+        body.push(h('section', { key: 'formAttach', className: 'ztw-attach' },
+          h('h3', { className: 'ztw-attachtitle' }, h(Icon, { name: 'paperclip', size: 14 }), ' ' + t('formAttach')),
+          h('p', { className: 'ztw-hint' }, t('formAttachHint')),
+          h('div', { role: 'button', tabIndex: 0, className: 'ztw-filedrop' + (dragOver ? ' ztw-dragging' : ''),
+            onClick: () => { if (fileRef.current) fileRef.current.click() },
+            onKeyDown: (event) => { if ((event.key === 'Enter' || event.key === ' ') && fileRef.current) { event.preventDefault(); fileRef.current.click() } },
+            onDragOver: (event) => { event.preventDefault(); setDragOver(true) }, onDragLeave: () => setDragOver(false),
+            onDrop: (event) => { event.preventDefault(); setDragOver(false); addFiles(event.dataTransfer.files) } },
+            h(Icon, { name: 'upload', size: 20 }), h('span', null, t('formDrop'))),
+          h('input', { ref: fileRef, type: 'file', multiple: true, className: 'ztw-fileinput', style: { display: 'none' }, accept: 'image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.zip,.txt',
+            onChange: (event) => { const input = event.target; addFiles(input.files); input.value = '' } }),
+          files.length ? h('ul', { className: 'ztw-filelist' }, files.map((file, index) =>
+            h('li', { key: index, className: 'ztw-fileitem' }, h(Icon, { name: 'paperclip', size: 14 }), h('span', { className: 'ztw-filename' }, file.name),
+              h('span', { className: 'ztw-filemeta' }, formatBytes(file.size)),
+              h('button', { type: 'button', className: 'ztw-iconbtn ztw-fileremove', title: t('formRemove'), 'aria-label': t('formRemove') + ' ' + file.name,
+                onClick: () => setFiles(files.filter((_, i) => i !== index)) }, h(Icon, { name: 'close', size: 12 }))))) : null))
+      }
+      const footer = needsExec ? null : h('div', { className: 'ztw-modalfoot' },
+        h(Btn, { disabled: busy, onClick: () => { if (!busy) onClose() } }, t('cancel')),
+        h(Btn, { kind: 'primary', disabled: busy || loading || !schema || fields.length === 0, onClick: () => { void submit() } }, busy ? t('formSubmitting') : t('formSubmit')))
+
+      return h('div', { className: 'ztw-overlay', role: 'presentation', onClick: (event) => { if (event.target === event.currentTarget && !busy) onClose() } },
+        h('div', { className: 'ztw-modal ztw-modalxl', role: 'dialog', 'aria-modal': 'true', 'aria-label': heading },
+          header, h('div', { className: 'ztw-modalbody' }, ...body), footer))
+    }
+
+    function WorkspaceDialog(props) {
+      const { t, onClose, onCreate } = props
+      const [data, setData] = useState(null)
+      const [loading, setLoading] = useState(true)
+      const [error, setError] = useState('')
+      const [tab, setTab] = useState('products')
+      const [reload, setReload] = useState(0)
+      useEffect(() => {
+        const onKey = (event) => { if (event.key === 'Escape') onClose() }
+        window.addEventListener('keydown', onKey)
+        return () => window.removeEventListener('keydown', onKey)
+      }, [onClose])
+      useEffect(() => {
+        let alive = true
+        setLoading(true); setError('')
+        api('workspace').then((value) => { if (alive) setData(value) }).catch((err) => { if (alive) setError(fieldErrorText(t, err)) }).finally(() => { if (alive) setLoading(false) })
+        return () => { alive = false }
+      }, [reload])
+      const items = data ? (tab === 'products' ? data.products.items : data.projects.items) : []
+      const total = data ? (tab === 'products' ? data.products.total : data.projects.total) : 0
+      const warnings = data && Array.isArray(data.warnings) ? data.warnings : []
+
+      const productCard = (item) => h('article', { key: 'product-' + item.id, className: 'ztw-wscard' },
+        h('div', { className: 'ztw-wscardhead' },
+          h('span', { className: 'ztw-wsicon' }, h(Icon, { name: 'box', size: 17 })),
+          h('h3', { className: 'ztw-wsname' }, item.name),
+          h(Pill, { tone: statusTone(item.status) }, statusText(t, item.status))),
+        item.desc ? h('p', { className: 'ztw-wsdesc' }, plainText(item.desc)) : null,
+        h('div', { className: 'ztw-wsstats' },
+          h('span', { className: 'ztw-wsstat' }, h('b', null, String(item.activeStories == null ? 0 : item.activeStories)), ' ' + t('wsStories')),
+          h('span', { className: 'ztw-wsstat' }, h('b', null, String(item.unresolvedBugs == null ? 0 : item.unresolvedBugs)), ' ' + t('wsBugs'))),
+        h('div', { className: 'ztw-wsact' },
+          h(Btn, { icon: 'story', onClick: () => onCreate('story', { productId: item.id }) }, t('wsCreateStory')),
+          h(Btn, { icon: 'bug', onClick: () => onCreate('bug', { productId: item.id }) }, t('wsCreateBug')),
+          item.url ? h('a', { className: 'ztw-link', href: item.url, target: '_blank', rel: 'noreferrer' }, h(Icon, { name: 'external', size: 14 }), t('viewInZenTao')) : null))
+
+      const projectCard = (item) => h('article', { key: 'project-' + item.id, className: 'ztw-wscard' },
+        h('div', { className: 'ztw-wscardhead' },
+          h('span', { className: 'ztw-wsicon' }, h(Icon, { name: 'folder', size: 17 })),
+          h('h3', { className: 'ztw-wsname' }, item.name),
+          h(Pill, { tone: statusTone(item.status) }, statusText(t, item.status))),
+        item.desc ? h('p', { className: 'ztw-wsdesc' }, plainText(item.desc)) : null,
+        h('div', { className: 'ztw-wsstats' },
+          item.percent ? h('span', { className: 'ztw-wsstat' }, t('wsProgress') + ' ' + item.percent) : null,
+          item.teamCount != null ? h('span', { className: 'ztw-wsstat' }, t('wsTeam') + ' ' + item.teamCount) : null,
+          item.begin || item.end ? h('span', { className: 'ztw-wsstat' }, dateOnly(item.begin) + ' → ' + dateOnly(item.end)) : null),
+        h('div', { className: 'ztw-wsact' },
+          item.url ? h('a', { className: 'ztw-link', href: item.url, target: '_blank', rel: 'noreferrer' }, h(Icon, { name: 'external', size: 14 }), t('viewInZenTao')) : null))
+
+      return h('div', { className: 'ztw-overlay', role: 'presentation', onClick: (event) => { if (event.target === event.currentTarget) onClose() } },
+        h('div', { className: 'ztw-modal ztw-modalxl', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('workspaceTitle') },
+          h('div', { className: 'ztw-modal-head' },
+            h('div', { className: 'ztw-modalsymbol' }, h(Icon, { name: 'folder', size: 20 })),
+            h('div', { className: 'ztw-modalheadcopy' }, h('h2', { className: 'ztw-modaltitle' }, t('workspaceTitle')), h('p', { className: 'ztw-hint' }, t('workspaceSub'))),
+            h('button', { type: 'button', className: 'ztw-iconbtn ztw-modalclose', 'aria-label': t('close'), onClick: onClose }, h(Icon, { name: 'close', size: 16 }))),
+          h('div', { className: 'ztw-wsbar' },
+            h('div', { className: 'ztw-tabs', role: 'tablist' },
+              h('button', { type: 'button', role: 'tab', 'aria-selected': tab === 'products', className: 'ztw-tab', onClick: () => setTab('products') }, h(Icon, { name: 'box', size: 15 }), t('tabProducts')),
+              h('button', { type: 'button', role: 'tab', 'aria-selected': tab === 'projects', className: 'ztw-tab', onClick: () => setTab('projects') }, h(Icon, { name: 'folder', size: 15 }), t('tabProjects'))),
+            h('span', { className: 'ztw-toolspacer' }),
+            h(Btn, { icon: 'plus', kind: 'primary', onClick: () => onCreate(tab === 'products' ? 'product' : 'project') }, t('createTitle') + ' ' + t(tab === 'products' ? 'kindProduct' : 'kindProject'))),
+          ...warnings.map((warning, index) => h('div', { key: 'ws-warning-' + index, className: 'ztw-alert ztw-alert-warn', role: 'status' }, h(Icon, { name: 'alert', size: 16 }), h('span', null, warning))),
+          error ? h('div', { className: 'ztw-alert ztw-alert-error', role: 'alert' }, h(Icon, { name: 'alert', size: 16 }), h('span', null, error)) : null,
+          loading ? h('div', { className: 'ztw-muted', style: { padding: '30px 0', textAlign: 'center' } }, t('loadWorkspace')) : null,
+          !loading && !error && data ? h('div', null,
+            h('div', { className: 'ztw-wsgrid' }, items.length ? items.map(tab === 'products' ? productCard : projectCard) : h('p', { className: 'ztw-muted' }, t('wsEmpty'))),
+            h('p', { className: 'ztw-hint ztw-wsfoot' }, t('total') + ' ' + total + (total > items.length ? ' · ' + t('wsPartial') : ''))) : null,
+          h('div', { className: 'ztw-modalfoot' },
+            h(Btn, { icon: 'refresh', disabled: loading, onClick: () => setReload((n) => n + 1) }, t('refresh')),
+            h(Btn, { onClick: onClose }, t('close')))))
+    }
+
+    function RoleStrip(props) {
+      const { t, onCreate, onWorkspace } = props
+      const roles = [
+        ['box', 'rolePM', 'rolePMDesc', [
+          ['roleOpen', 'folder', 'ghost', onWorkspace],
+        ]],
+        ['bug', 'roleQA', 'roleQADesc', [
+          ['roleNewBug', 'bug', 'ghost', () => onCreate('bug')],
+          ['roleNewStory', 'story', 'ghost', () => onCreate('story')],
+        ]],
+        ['message', 'roleDev', 'roleDevDesc', [
+          ['roleFeedback', 'message', 'ghost', () => onCreate('feedback')],
+        ]],
+      ]
+      return h('section', { className: 'ztw-roles', 'aria-label': t('roleTitle') },
+        h('div', { className: 'ztw-rolehead' },
+          h('h3', { className: 'ztw-ovsection-title' }, h(Icon, { name: 'spark', size: 15 }), t('roleTitle')),
+          h('p', { className: 'ztw-ovsection-sub' }, t('roleSub'))),
+        h('div', { className: 'ztw-rolegrid' }, roles.map(([icon, title, desc, actions]) =>
+          h('article', { key: title, className: 'ztw-rolecard' },
+            h('span', { className: 'ztw-roleicon' }, h(Icon, { name: icon, size: 19 })),
+            h('div', { className: 'ztw-rolecopy' }, h('h4', { className: 'ztw-roletitle' }, t(title)), h('p', { className: 'ztw-roledesc' }, t(desc))),
+            h('div', { className: 'ztw-roleactions' }, actions.map(([label, actIcon, kind, onClick]) =>
+              h(Btn, { key: label, icon: actIcon, kind, onClick }, t(label))))))))
+    }
+
     function Panel(props) {
       const t = props.t
       const [boot, setBoot] = useState(null)
@@ -637,6 +1040,10 @@ window.__ModuleLoader__.load({
       const [actionBusy, setActionBusy] = useState(false)
       const [actionError, setActionError] = useState('')
       const [notice, setNotice] = useState('')
+      const [createMenu, setCreateMenu] = useState(false)
+      const [workspaceOpen, setWorkspaceOpen] = useState(false)
+      const [formCtx, setFormCtx] = useState(null)
+      const [sceneNotice, setSceneNotice] = useState('')
       const [tick, setTick] = useState(0)
       const searchRef = useRef(null)
 
@@ -699,11 +1106,44 @@ window.__ModuleLoader__.load({
         finally { setActionBusy(false) }
       }
 
+      const pickCreate = (kind, context) => {
+        setCreateMenu(false)
+        setWorkspaceOpen(false)
+        setFormCtx({ kind, ...(context || {}) })
+      }
+
+      const handleFormSaved = async (result) => {
+        const savedMsg = t('formSaved') + (result && result.id ? ' · #' + result.id : '')
+        setFormCtx(null)
+        setSceneNotice(savedMsg)
+        setNotice(savedMsg)
+        if (result && result.mode === 'edit' && detail) {
+          await reloadDetail()
+          setTick((n) => n + 1)
+          return
+        }
+        if (result && result.kind === 'feedback') {
+          setTick((n) => n + 1)
+          return
+        }
+        if (result && (result.kind === 'product' || result.kind === 'project')) {
+          setWorkspaceOpen(true)
+          return
+        }
+        if (result && FORM_KIND_LABEL[result.kind]) {
+          setDetail(null); setDetailError(''); setActionDialog(null); setActionError('')
+          setKind(result.kind); setPage(1); setFilter('assignedTo'); setSearchInput(''); setSearchQuery('')
+          setList(null); setOverview(null); setListError(''); setOverviewError(''); setLoading(true)
+        }
+        setTick((n) => n + 1)
+      }
+
       const handleSettingsState = (next) => {
         setBoot(next); setBootError(''); setSettingsOpen(true)
         setDetail(null); setDetailError(''); setDetailLoading(false); setActionDialog(null); setActionError(''); setNotice('')
         setSearchInput(''); setSearchQuery('')
         setList(null); setOverview(null); setOverviewError(''); setOverviewLoading(false); setPage(1); setTick((n) => n + 1)
+        setCreateMenu(false); setWorkspaceOpen(false); setFormCtx(null); setSceneNotice('')
       }
 
       const configured = Boolean(boot?.settings?.baseUrl)
@@ -736,12 +1176,26 @@ window.__ModuleLoader__.load({
             h('span', { className: 'ztw-dot' }),
             h('span', { className: 'ztw-conntext' }, hostOf(boot.settings.baseUrl)),
             h('span', { className: 'ztw-conntail' }, '· ' + (boot.settings.account || ''))) : null,
+          boot ? h(Btn, { icon: 'plus', kind: 'primary', disabled: !ready, onClick: () => setCreateMenu(true) }, t('create')) : null,
+          boot ? h(Btn, { icon: 'folder', disabled: !ready, onClick: () => setWorkspaceOpen(true) }, t('workspace')) : null,
           configured ? h('button', { type: 'button', className: 'ztw-iconbtn', title: t('refresh'), 'aria-label': t('refresh'), disabled: refreshing,
             onClick: () => { setNotice(''); if (detail) { void reloadDetail() } else { setTick((n) => n + 1) } } },
             h(Icon, { name: 'refresh', size: 17, className: refreshing ? 'ztw-spin' : '' })) : null,
           boot ? h(Btn, { kind: 'ghost', icon: 'settings', onClick: () => setSettingsOpen(true) }, t('settings')) : null))
 
       const frame = (...children) => h('div', { className: 'ztw-root' }, h('div', { className: 'ztw-shell' }, hero, ...children))
+
+      const sceneBanner = sceneNotice ? h('div', { className: 'ztw-alert ztw-alert-success ztw-scenenotice', role: 'status' },
+        h(Icon, { name: 'check-circle', size: 16 }), h('span', { style: { flex: 1 } }, sceneNotice),
+        h('button', { type: 'button', className: 'ztw-alertclose', 'aria-label': t('close'), onClick: () => setSceneNotice('') }, h(Icon, { name: 'close', size: 14 }))) : null
+
+      const dialogLayers = [
+        createMenu ? h(CreateMenu, { key: 'create-menu', t, onClose: () => setCreateMenu(false), onPick: (kind) => pickCreate(kind) }) : null,
+        workspaceOpen ? h(WorkspaceDialog, { key: 'workspace', t, onClose: () => setWorkspaceOpen(false), onCreate: (kind, ctx) => pickCreate(kind, ctx) }) : null,
+        formCtx ? h(FormDialog, { key: 'form:' + formCtx.kind + ':' + (formCtx.id || 'new') + ':' + (formCtx.productId || ''), t,
+          kind: formCtx.kind, id: formCtx.id, productId: formCtx.productId, executionId: formCtx.executionId,
+          onClose: () => setFormCtx(null), onSaved: (result) => { void handleFormSaved(result) } }) : null,
+      ].filter(Boolean)
 
       if (bootError) return frame(
         h('div', { className: 'ztw-alert ztw-alert-error', role: 'alert' }, h(Icon, { name: 'alert', size: 16 }), h('span', null, t('loadFailed') + ': ' + bootError)),
@@ -763,11 +1217,12 @@ window.__ModuleLoader__.load({
         actionDialog, actionBusy, actionError,
         onCloseAction: () => { if (!actionBusy) setActionDialog(null) },
         onSubmitAction: (payload) => { void runAction(payload) },
-      }))
+        onEdit: (it) => setFormCtx({ kind: it.kind, id: it.id }),
+      }), ...dialogLayers)
 
       const selectTab = (value) => {
         if (value === kind) return
-        setKind(value); setPage(1); setNotice(''); setDetailError(''); setListError(''); setOverviewError('')
+        setKind(value); setPage(1); setNotice(''); setSceneNotice(''); setDetailError(''); setListError(''); setOverviewError('')
         if (value === 'overview' || !filtersForKind(value).includes(filter)) setFilter('assignedTo')
         setList(null); setOverview(null)
       }
@@ -822,9 +1277,9 @@ window.__ModuleLoader__.load({
         const view = []
         if (overviewError) view.push(h('div', { key: 'overviewError', className: 'ztw-alert ztw-alert-error', role: 'alert' }, h(Icon, { name: 'alert', size: 16 }), h('span', null, t('loadFailed') + ': ' + overviewError)))
         if (detailError) view.push(h('div', { key: 'detailError', className: 'ztw-alert ztw-alert-error', role: 'alert' }, h(Icon, { name: 'alert', size: 16 }), h('span', null, t('loadFailed') + ': ' + detailError)))
-        if (overview) view.push(h(OverviewView, { key: 'overview', t, overview, onOpen: (it) => { void openDetail(it) } }))
+        if (overview) view.push(h(OverviewView, { key: 'overview', t, overview, onOpen: (it) => { void openDetail(it) }, onCreate: (kind) => pickCreate(kind), onWorkspace: () => setWorkspaceOpen(true) }))
         else if (overviewLoading || !overviewError) view.push(h(OverviewSkeleton, { key: 'overviewSkeleton' }))
-        return frame(toolbar, ...view)
+        return frame(toolbar, sceneBanner, ...view, ...dialogLayers)
       }
 
       const content = []
@@ -841,7 +1296,7 @@ window.__ModuleLoader__.load({
         h('span', null, t('searchMeta') + ' “' + list.search.query + '” · ' + t('searchAcross') + ' · ' + t('searchScanned') + ' ' + list.search.scanned + ' / ' + list.search.totalInScope),
         list.search.truncated ? h('span', { className: 'ztw-searchwarn' }, t('searchTruncated')) : null) : null
 
-      return frame(toolbar, searchInfo, list ? h(StatCards, { t, list }) : null, ...content)
+      return frame(toolbar, sceneBanner, searchInfo, list ? h(StatCards, { t, list }) : null, ...content, ...dialogLayers)
     }
 
     function SidebarIcon(props) {
