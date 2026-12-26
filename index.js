@@ -154,6 +154,7 @@ function registerRoutes(ctx, engine) {
         kind, filter, scope, query,
         page: Math.max(1, Number(body.page) || 1),
         pageSize: Math.min(100, Math.max(1, Number(body.pageSize) || 20)),
+        withCapabilities: body.withCapabilities === true,
       })
     })
 
@@ -174,6 +175,8 @@ function registerRoutes(ctx, engine) {
     route('save', (body) => engine.save(body))
 
     route('workspace', () => engine.workspace())
+
+    route('permissions', () => engine.permissions())
   })
 }
 

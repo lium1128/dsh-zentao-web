@@ -35,10 +35,11 @@
 - `lib/overview.mjs` — 概览：聚合四个原生桶、去重、逾期/到期/高优、优先队列与采样标记
 - `lib/actions.mjs` — 参数校验 + 五个原生动作 POST，统一响应判定
 - `lib/forms.mjs` — 动态表单读取（create/edit）、字段白名单、保存与 multipart 上传
-- `lib/workspace.mjs` — 产品/项目 dtable 列表摘要与新建权限探测（5 分钟缓存）
+- `lib/workspace.mjs` — 产品/项目 dtable 列表、六类创建权限探测（5 分钟缓存）与单侧读取失败降级
+- `lib/capabilities.mjs` — 详情工具栏与备注表单解析出的逐条能力（2 分钟缓存、失效、失败降级）
 - `lib/engine.mjs` — 会话缓存 key=baseUrl|account|password；session-expired 自动重登一次
 - `lib/store.mjs` — 共享配置（0600 原子写）
-- `index.js` — DSH Host 路由 `/api/zentao-web/{state,settings,test,overview,list,detail,act,form,save,workspace}` + 三个工具
+- `index.js` — DSH Host 路由 `/api/zentao-web/{state,settings,test,overview,list,detail,act,form,save,workspace,permissions}` + 三个工具
 - `client/client.js` — 主面板 `main` slot + 侧栏 `sidebar.panellist`
 
 ## 面板界面（v0.4.0 基线，v0.5.0 见下）
@@ -46,9 +47,9 @@
 - 颜色、圆角、阴影都使用宿主的 `--dsw-alias-*` 变量并带 fallback，`--ztw-*` 别名负责映射到设计令牌，因此能跟随 DSH 的浅色/深色主题。
 - 导航：Hero（连接状态 / 账号 / 刷新 / 设置）→ 概览 / 缺陷 / 需求 / 任务 tabs。
 - 概览（默认）：5 张统计卡（指派给我、待我评审、已逾期、3 天内到期、高优 P1–P2）→ 优先队列（已逾期 → 优先级 → 截止时间，最多 12 条，来源含「待我评审」徽标）。数据来自 `/api/zentao-web/overview`；按 kind+id 去重，已完成状态不进队列。
-- 列表：类型 tabs → 范围胶囊（我的工作 + 我的贡献完成类）→ 搜索框（`/` 聚焦）→ 分页 → 四张统计卡（当前结果、本页待处理、逾期、P1–P2 高优）→ 条目卡（类型、状态、优先级、严重度、负责人、截止日期）。卡片底部有行内快捷 备注 / 指派 / 解决；已完成条目只保留 备注。
+- 列表：类型 tabs → 范围胶囊（我的工作 + 我的贡献完成类）→ 搜索框（`/` 聚焦）→ 分页 → 四张统计卡（当前结果、本页待处理、逾期、P1–P2 高优）→ 条目卡（类型、状态、优先级、严重度、负责人、截止日期）。卡片底部的快捷操作由该条目的 capabilities 决定（v0.6.0；常见为 备注 / 指派 / 解决，已完成条目不再有静态特例）。
 - 搜索：标题或编号搜索，结果顶部显示「我的工作 + 我的贡献 · 已扫描 x / y」，`search.truncated` 时显示提示；搜索结果可继续进入详情。
-- 详情：渐变 hero 卡 + 事实网格 → 操作条（备注 / 指派 / 解决 / 关闭 / 重新激活；需求与任务只有前两个）→ 描述与最近动态双栏。
+- 详情：渐变 hero 卡 + 事实网格 → 操作条只渲染 capabilities 允许的按钮（如 备注 / 指派 / 编辑 / 解决 / 关闭 / 重新激活；没有可用操作时显示说明）→ 描述与最近动态双栏。
 - 写操作弹窗：遮罩 + 590px 卡片，危险提示、字段校验、提交中禁用；Escape 或点遮罩取消；成功后清掉弹窗并重读详情。
 - 响应式：`.ztw-root` 设 `container-type: inline-size`，760px 容器断点把统计卡/详情/表单折成 2 列或 1 列；另有 880px 视口断点兜底；`prefers-reduced-motion` 时关闭动画。
 
@@ -78,7 +79,7 @@
 
 ### 目标与入口
 
-面板不新增顶层 tab，而是在既有「概览 / 缺陷 / 需求 / 任务」上补入口：右上「新建」打开六类菜单（缺陷、需求、任务、反馈、产品、项目），「产品与项目」打开工作区弹窗；概览底部「按角色开始」给产品经理、测试、研发三个角色的直达入口；从产品卡能带 productId 直接提需求/提 Bug；缺陷、需求、任务详情操作条有「编辑」。角色入口只是快捷方式，不代替禅道权限。
+面板不新增顶层 tab，而是在既有「概览 / 缺陷 / 需求 / 任务」上补入口：右上「新建」菜单覆盖缺陷、需求、任务、反馈、产品、项目六类（按权限过滤，见 v0.6.0），「产品与项目」打开工作区弹窗；从产品卡能带 productId 直接提需求/提 Bug；缺陷、需求、任务详情操作条有「编辑」。v0.5.0 的「按角色开始」入口已在 v0.6.0 删除，改为按当前禅道账号的权限渲染。
 
 ### Host 路由与请求
 
@@ -86,7 +87,9 @@
 | --- | --- | --- |
 | **POST /api/zentao-web/form** | { kind, id?, productId?, executionId? } | 读取真实创建/编辑表单并返回 schema；id 存在即编辑 |
 | **POST /api/zentao-web/save** | { kind, id?, values, files? } | 先重新读取当前表单以取得字段白名单/hidden/action，再 POST 保存 |
-| **POST /api/zentao-web/workspace** | — | 产品/项目摘要、总数与权限探测 |
+| **POST /api/zentao-web/workspace** | — | 产品/项目摘要、总数与六类创建权限探测 |
+| **POST /api/zentao-web/permissions** | — | 六类创建权限探测（5 分钟缓存） |
+| **POST /api/zentao-web/list** | { ..., withCapabilities? } | `withCapabilities:true` 时为当前页每条附加 `capabilities`（面板使用；CLI/Agent 默认不带） |
 
 表单页路径：bug/story 为 **/{kind}-create-{productId|0}.html**，task 为 **/task-create-{executionId|0}.html**，feedback 为 **/feedback-create-moduleID=0,productID={productId|all}.html**，product 为 **/product-create.html**，project 为 **/project-create.html**，编辑为 **/{kind}-edit-{id}.html**。productId/executionId 只接受纯数字，否则按 0 处理；kind 限定六种；id 必须纯数字。读取用 **redirect: 'manual'**：302 到 user-login → zentao/session-expired，到 user-deny → zentao/forbidden（消息里带类型名）；403/404、HTML user-deny、找不到 form 都有明确错误码。
 
@@ -102,15 +105,15 @@ saveRecord 重新 loadForm 后只接受 schema 中存在的字段名（值必须
 
 ### 工作区与权限
 
-loadWorkspace 并发请求 /product-all.html 与 /project-browse.html，取 zui-create-dtable 属性里的配置 JSON（HTML entity 解码后在 node:vm 中求值，1.2 秒超时、禁止字符串/wasm 代码生成；$、jQuery、zui、moment 为 no-op stub）。只取 data 数组和 footPager.recTotal，归一出产品（名称、状态、活跃需求、未解决/总 Bug、描述等）与项目（进度、团队数、起止、模型、PM/PO）的摘要和禅道外链。权限探测 GET 产品/项目/需求/任务创建页，302 user-deny 记 false、200 且有表单记 true、其他异常记 null，5 分钟 WeakMap 缓存；返回 permissions 与 warnings，界面显示警告。这里只读取默认第一页，暂不做翻页。
+loadWorkspace 并发请求 /product-all.html 与 /project-browse.html，取 zui-create-dtable 属性里的配置 JSON（HTML entity 解码后在 node:vm 中求值，1.2 秒超时、禁止字符串/wasm 代码生成；$、jQuery、zui、moment 为 no-op stub）。只取 data 数组和 footPager.recTotal，归一出产品（名称、状态、活跃需求、未解决/总 Bug、描述等）与项目（进度、团队数、起止、模型、PM/PO）的摘要和禅道外链。产品/项目列表单侧 403 不再让整次 workspace 失败：该侧为空并在 warnings 中说明；401 或跳 user-login 才抛 session-expired。创建权限探测 GET 六类创建页（见 v0.6.0），302 user-deny / user-login 记 false、200 且有 form 记 true、其他异常记 null，5 分钟 WeakMap 缓存；返回 permissions 与 warnings，界面显示警告。这里只读取默认第一页，暂不做翻页。
 
 ### 客户端体验
 
-- 六类新建菜单与角色入口都打开同一个 FormDialog；任务在无 executionId 上下文时先要求输入执行 ID 再加载表单。
+- 「新建」菜单按 permissions 隐藏明确无权的类型（权限未读到时只显示加载/错误，不闪现菜单）；任务在无 executionId 上下文时先要求输入执行 ID 再加载表单。
 - 表单主区展示必填项 + 核心字段 + 文本域，其余进「更多字段 (N)」的 details；有 choices 的用 select/多选，条目多时退为 input 提示；boolean 为复选框；文件区域支持点击与拖拽，列出文件名/大小/移除按钮。提交前提示缺失必填项，提交后关闭弹窗、显示「已保存到禅道 · #编号」提示并按类型刷新列表/详情/工作区。
-- 产品/项目工作区弹窗以卡片展示摘要与操作（提需求、提 Bug、外链）；权限警告常显。
+- 产品/项目工作区弹窗以卡片展示摘要与操作（提需求、提 Bug、外链）；产品/项目的新建按钮与产品卡的提需求/提 Bug 都按 permissions 过滤；权限警告与权限说明常显。
 - 附件内容和输入只在本机与配置的禅道站点之间传输；表单 schema 与保存响应不写进 localStorage。
-- 响应式：新建菜单 3→2 列，角色区/工作区/动态表单在 760px 容器或视口断点折为 1 列。
+- 响应式：新建菜单 3→2 列，工作区/动态表单在 760px 容器或视口断点折为 1 列。
 
 ### 尚未实现与验证边界
 
@@ -118,11 +121,41 @@ loadWorkspace 并发请求 /product-all.html 与 /project-browse.html，取 zui-
 - 当前真实账号对 story/task/project/product 的创建被禅道 user-deny 拒绝；bug、feedback 的新建表单能读取，但真实提交/编辑/附件上传未执行。已用保存的真实 HTML 离线验证解析和保存行为，并用 JSDOM 预览走通 UI。
 - 不执行禅道前端 JS：依赖脚本联动的选项不会动态刷新，初始无 choices 的字段退化为文本输入，最终以服务端错误为准；工作区只含第一页。
 
+## 权限与可执行操作（v0.6.0）
+
+### 去掉角色入口，改读禅道的权限结果
+
+同一账号在不同产品、项目和条目上的权限可以不同，按角色的固定入口不能代表 `common::hasPriv`。v0.6.0 删除了 `RoleStrip` 及相关文案/CSS；保留常用入口，但由当前账号在禅道的真实权限决定是否渲染。没有权限的入口与操作不显示；没有可执行操作时显示说明。本地不推断权限、不做绕过，最终仍以禅道服务端为准。
+
+服务端权限来源只有两类，都是禅道自己按 `hasPriv` 渲染或响应的页面：
+
+1. **创建权限（六个布尔值）**：`probePermissions` 对 bug/story/task/feedback/product/project 的创建页发 `GET`（`redirect:'manual'`）。302 到 `user-deny` 或 `user-login` → `false`，200 且含 `<form>` → `true`（HTML 含 user-deny 或没有 form 也记 `false`），其余异常 → `null`。结果为 `{bugCreate, storyCreate, taskCreate, feedbackCreate, productCreate, projectCreate}`，`POST /api/zentao-web/permissions` 可直接读取，5 分钟 WeakMap 缓存（按会话对象）。当前账号实测为 bug/feedback `true`，其余四项 `false`。
+2. **逐条能力**：`lib/capabilities.mjs` 并发请求 `/{kind}-view-{id}.html` 与 `/action-comment-{kind}-{id}.html`。前者解析 `class` 含 `toolbar-item` 且有 `name` 的 `<a>`/`<button>` 取 `name`（这就是禅道 `buildOperateMenu` 经过 `hasPriv`、`isClickable`/对象状态、workflow 过滤后的工具栏）；后者只判断是否含 `<form>`，有则 `comment:true`。返回 `{actions, comment}`。**不能用 `commentEditable` 判断能否备注**——那是编辑已有评论（`action/editComment`）的字段。
+
+### 接口与缓存
+
+- `POST /api/zentao-web/list` 新参数 `withCapabilities:true`（面板的 list 请求会带）× `attachListCapabilities` 以最多 5 个并发为当前页每条附加 `capabilities`。单条失败降级 `{actions:[], comment:false, unavailable:true}`；`user-login`/401 向上抛出让 engine 重登。不传该参数（CLI、MCP/Agent 列表）不产生额外请求。
+- `POST /api/zentao-web/detail` / `fetchDetail` 也返回同结构的 `capabilities`，用 `fresh` 重新读取，普通失败降级 unavailable，`session-expired` 继续抛。
+- 逐条能力按 session 的 WeakMap + `kind:id` 缓存 2 分钟。`act` 成功和 `save` 成功（知道 id 时）调用 `invalidateItemCapabilities` 失效该条。缓存用于避免翻页/刷新时的重复 HTML 请求，不是权限判决本身。
+- 权限信号来自 HTML 页面结构，不是稳定公开 API。禅道升级或页面结构漂移时解析为空，列表就退化为无按钮（严格不显示），不会误显示操作。
+
+### 客户端门控
+
+- `CREATE_PERMISSION_KEY` 把 kind 映射到权限键；`canCreateKind(permissions, kind)` 只在对应值明确为 `false` 时隐藏，`true` 和 `null`（探测异常、未能确认）都显示，点击后仍由禅道服务端拒绝并报错。`permissions` 尚未加载时没有可选项（`CreateMenu` 显示加载）；加载失败显示错误。`CreateMenu` 与 `WorkspaceDialog` 的「新建 / 提需求 / 提 Bug」共用这一规则。
+- `ItemCard` 的快捷按钮 = 该 kind 的常见动作（bug: comment/assign/resolve；story/task: comment/assign）∩ 条目的 `capabilities`；`DetailView` 的「备注 / 指派 / 编辑 / 解决 / 关闭 / 重新激活」逐个用 `canUseCapability` 判定（`assign` ↔ `assignTo`，`comment` ↔ `capabilities.comment`，其余同名）。`openDetail` 拿回 fresh 的能力后，只有 `initialAction` 仍被允许才打开对应弹窗。没有可用操作时渲染 `noActions` 说明；v0.4 的「已完成只留备注」静态规则已移除（工具栏已按状态处理）。
+- 创建卡片的描述去掉了「测试 / 研发」「产品」等角色化前缀；保留「新建菜单」「产品与项目」等通用入口和搜索/范围胶囊，不因权限化删减常用功能。
+
+### 验证边界
+
+- 4 项 `test/capabilities.test.mjs` 单测覆盖 toolbar 解析、缓存/失效、comment 页 user-deny 降级、user-login 会话过期、列表并发附加与单条失败隔离。`test/lifecycle.test.mjs` 更新为六类创建权限键与 10 次探测请求。
+- 当前真实账号只验证了六类创建探测（bug/feedback true）、bug 详情 toolbar（实际为 testing 状态的 92482：assignTo/activate/edit/copy 等）与备注表单可读；没有对权限边界的写操作发真实 POST。
+- 这次改造不动数据范围：列表/搜索/概览仍走 v0.4/v0.5 的禅道原生范围。生命周期的写动作仍只有 comment/assign/resolve/close/activate；评审/变更/转发/删除/批量仍未实现。
+
 ## 设计参考
 
 - 用户提供的 ZenPilot「禅道领航」工作台设计图（1910×985）可作为设计来源，但原图包含内网地址和用户名，不能入库。脱敏版保存在 `docs/design/reference-zenpilot.png`（敏感区域以不透明色块覆盖），保留要点见 `docs/design/README.md`。
 - 采纳：顶部 KPI 卡、类型 tab + 范围胶囊、`/` 搜索、列表行内快捷操作、主从式详情、逾期/高优/截断状态提示。图标全部是内联 SVG，未引入第三方图标或字体资源；所有颜色均映射 DSH 设计令牌并带 fallback。
-- 全部 22 张演示截图见 `docs/screenshots/README.md`。
+- 全部 20 张演示截图见 `docs/screenshots/README.md`。
 
 ## 安全
 

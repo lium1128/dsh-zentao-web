@@ -203,12 +203,12 @@ test('loadWorkspace reads dtable configs, row summaries, and permission probes',
   assert.equal(data.projects.items[0].name, '安全数据中枢')
   assert.equal(data.projects.items[0].teamCount, 5)
   assert.equal(data.projects.items[0].url, 'https://zentao.test/biz/project-index-1168.html')
-  assert.deepEqual(data.permissions, { productCreate: true, projectCreate: false, storyCreate: false, taskCreate: null })
+  assert.deepEqual(data.permissions, { productCreate: true, projectCreate: false, storyCreate: false, taskCreate: null, bugCreate: null, feedbackCreate: null })
   assert.equal(data.warnings.length, 1)
   assert.match(data.warnings[0], /无权新建项目/)
   const again = await loadWorkspace(session)
   assert.deepEqual(again.permissions, data.permissions)
-  assert.equal(calls.length, 8)
+  assert.equal(calls.length, 10)
 })
 
 test('loadWorkspace reports a useful error when the dtable markup is missing', async () => {
