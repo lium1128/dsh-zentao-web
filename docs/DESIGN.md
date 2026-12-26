@@ -1,6 +1,6 @@
 # 设计与实现说明
 
-产品显示名：**禅道领航**（ZenTao Navigator）。安装 ID 仍为 `dsh-zentao-web`，已安装链接、MCP 工具名和配置路径保持不变。
+产品显示名：**观止**（Vantage）。安装 ID 仍为 `dsh-zentao-web`，已安装链接、MCP 工具名和配置路径保持不变。
 
 ## 为什么走网页会话
 

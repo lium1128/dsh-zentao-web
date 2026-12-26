@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "ZenTao Navigator",
-    "description": "Read and write back your ZenTao bugs, stories and tasks through ZenTao's own web session. Open ZenTao Navigator from the sidebar, pick a bucket, then inspect items and comment, assign, resolve, close or reactivate them. Configure the URL and account in Settings. Writes only happen after you confirm; three Agent tools are included: zentao_web_list, zentao_web_get and zentao_web_act."
+    "title": "Vantage",
+    "description": "Read and write back your ZenTao bugs, stories and tasks through ZenTao's own web session. Open Vantage from the sidebar, pick a bucket, then inspect items and comment, assign, resolve, close or reactivate them. Configure the URL and account in Settings. Writes only happen after you confirm; three Agent tools are included: zentao_web_list, zentao_web_get and zentao_web_act."
   }
 }
