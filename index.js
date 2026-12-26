@@ -1,0 +1,199 @@
+/**
+ * dsh-zentao-web — DSH Host plugin.
+ *
+ * It wraps the host-neutral ZenTao web-session engine:
+ *  - POST routes under /api/zentao-web/* for the Web UI panel;
+ *  - three agent tools sharing the same input schemas as the MCP server.
+ *
+ * The DSH host keeps the password in ctx.credentials (ZENTAO_WEB_PASSWORD).
+ * A copy is also written to ~/.zentao-web/config.json (0600) so the CLI and
+ * the MCP server can share the same login across agents.
+ */
+import { readFileSync } from 'node:fs'
+import { createEngine } from './lib/engine.mjs'
+import { loadConfig, saveConfig, passwordFromConfig } from './lib/store.mjs'
+import { TOOL_DEFS, validateActArgs, summarizeList, summarizeDetail, summarizeAction } from './lib/tool-defs.mjs'
+import { renderJson } from './lib/render.mjs'
+import { normalizeBaseInput } from './lib/web.mjs'
+
+export const name = 'dsh-zentao-web'
+export const inject = ['tools']
+
+const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'))
+const PASSWORD_REF = 'ZENTAO_WEB_PASSWORD'
+const LEGACY_PASSWORD_REF = 'ZENTAO_PASSWORD'
+const NO_STORE = { 'cache-control': 'no-store' }
+
+function credentialsOf(ctx) {
+  try { return ctx.get('credentials') ?? null } catch { return null }
+}
+
+async function readHostPassword(ctx) {
+  const credentials = credentialsOf(ctx)
+  if (!credentials?.resolve) return ''
+  for (const ref of [PASSWORD_REF, LEGACY_PASSWORD_REF]) {
+    try {
+      const record = await credentials.resolve(ref)
+      if (record?.value) return String(record.value)
+    } catch { /* try the next ref */ }
+  }
+  return ''
+}
+
+async function writeHostPassword(ctx, value) {
+  const credentials = credentialsOf(ctx)
+  if (!credentials?.set) return false
+  try {
+    await credentials.set(PASSWORD_REF, value)
+    return true
+  } catch {
+    return false
+  }
+}
+
+async function resolveEngineConfig(ctx) {
+  const config = await loadConfig()
+  const hostPassword = await readHostPassword(ctx)
+  return {
+    baseUrl: config.baseUrl,
+    account: config.account,
+    password: hostPassword || passwordFromConfig(config),
+  }
+}
+
+function stateOf(ctx) {
+  const configPromise = loadConfig()
+  const hostPasswordPromise = readHostPassword(ctx)
+  return Promise.all([configPromise, hostPasswordPromise]).then(([config, hostPassword]) => ({
+    version: pkg.version,
+    settings: { baseUrl: config.baseUrl, account: config.account },
+    passwordConfigured: Boolean(hostPassword || config.password || process.env.ZENTAO_WEB_PASSWORD || process.env.ZENTAO_PASSWORD),
+    configFile: '~/.zentao-web/config.json',
+  }))
+}
+
+function errorStatus(code) {
+  if (code === 'zentao/auth-failed' || code === 'zentao/session-expired') return 401
+  if (code === 'zentao/forbidden') return 403
+  if (code === 'zentao/not-found') return 404
+  if (typeof code === 'string' && (code.includes('missing') || code.includes('bad-request') || code.includes('invalid') || code === 'zentao/needs-confirmation')) return 400
+  return 500
+}
+
+function fail(error) {
+  const code = typeof error?.code === 'string' ? error.code : 'zentao/unknown'
+  return Response.json(
+    { ok: false, error: { code, message: error?.message || String(error) } },
+    { status: errorStatus(code), headers: NO_STORE },
+  )
+}
+
+function ok(value) {
+  return Response.json({ ok: true, value }, { headers: NO_STORE })
+}
+
+function bodyOf(arg) {
+  return arg && typeof arg === 'object' && !Array.isArray(arg) ? arg : {}
+}
+
+function registerRoutes(ctx, engine) {
+  ctx.inject(['connection'], (scoped) => {
+    const connection = scoped.get('connection')
+    if (!connection?.fetch?.register) return
+
+    const route = (path, handler) =>
+      scoped.effect(
+        () => connection.fetch.register({
+          path: '/api/zentao-web/' + path,
+          methods: ['POST'],
+          requestBody: 'buffered',
+          fetch: async (request) => {
+            try {
+              const body = bodyOf(await request.json().catch(() => null))
+              return ok(await handler(body))
+            } catch (error) {
+              return fail(error)
+            }
+          },
+        }),
+        'dsh-zentao-web: ' + path,
+      )
+
+    route('state', () => stateOf(ctx))
+
+    route('settings', async (body) => {
+      const current = await loadConfig()
+      const baseUrl = typeof body.baseUrl === 'string' ? body.baseUrl.trim() : current.baseUrl
+      const account = typeof body.account === 'string' ? body.account.trim() : current.account
+      if (!baseUrl) throw Object.assign(new Error('请填写禅道地址'), { code: 'zentao/missing-url' })
+      if (!account) throw Object.assign(new Error('请填写禅道账号'), { code: 'zentao/missing-credentials' })
+      normalizeBaseInput(baseUrl)
+      const patch = { baseUrl, account }
+      if (typeof body.password === 'string' && body.password.length > 0) {
+        patch.password = body.password
+        await writeHostPassword(ctx, body.password)
+      }
+      await saveConfig(patch)
+      engine.reset()
+      return stateOf(ctx)
+    })
+
+    route('test', async () => engine.test())
+
+    route('list', (body) => engine.list({
+      kind: ['bug', 'story', 'task'].includes(body.kind) ? body.kind : 'bug',
+      filter: ['assignedTo', 'openedBy', 'assignedBy', 'resolvedBy'].includes(body.filter) ? body.filter : 'assignedTo',
+      page: Math.max(1, Number(body.page) || 1),
+      pageSize: Math.min(100, Math.max(1, Number(body.pageSize) || 20)),
+    }))
+
+    route('detail', (body) => engine.detail(body.kind, body.id))
+
+    route('act', async (body) => {
+      // The UI dialog already confirms; the call itself is the confirmation.
+      return engine.act(body)
+    })
+  })
+}
+
+function registerTools(ctx, engine) {
+  const definitions = new Map(TOOL_DEFS.map((def) => [def.name, def]))
+  const make = (name, execute, format) => ({
+    name,
+    description: definitions.get(name).description,
+    parameters: definitions.get(name).inputSchema,
+    output: { schema: { type: 'object' }, render: (_args, value) => [{ type: 'text', text: format(value) }] },
+    async execute(args) {
+      return execute(args ?? {})
+    },
+  })
+
+  const listTool = make('zentao_web_list', (args) => engine.list({
+    kind: args.kind ?? 'bug',
+    filter: args.filter ?? 'assignedTo',
+    page: Number(args.page) || 1,
+    pageSize: Number(args.pageSize) || 20,
+  }), (value) => summarizeList(value) + '\n\n' + renderJson(value))
+
+  const getTool = make('zentao_web_get', (args) => engine.detail(args.kind, args.id),
+    (value) => summarizeDetail(value))
+
+  const actTool = make('zentao_web_act', (args) => {
+    validateActArgs(args)
+    return engine.act(args)
+  }, (value) => summarizeAction(value) + '\n\n' + renderJson(value))
+
+  for (const tool of [listTool, getTool, actTool]) {
+    try {
+      ctx.tools.register(tool)
+    } catch (error) {
+      console.error('[dsh-zentao-web] failed to register ' + tool.name + ': ' + (error?.message ?? error))
+    }
+  }
+}
+
+export function apply(ctx) {
+  const engine = createEngine({ resolveConfig: () => resolveEngineConfig(ctx) })
+  registerRoutes(ctx, engine)
+  registerTools(ctx, engine)
+}

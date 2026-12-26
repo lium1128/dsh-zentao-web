@@ -1,0 +1,74 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { md5Hex, webRootFromHtml, normalizeBaseInput, CookieJar, isLoginRedirect } from '../lib/web.mjs'
+import { decodeData, normalizeItem, stripHtml, normalizeUsers } from '../lib/work.mjs'
+import { validateActArgs, TOOL_DEFS } from '../lib/tool-defs.mjs'
+
+test('md5Hex matches the ZenTao login formula inputs', () => {
+  assert.equal(md5Hex('hello'), '5d41402abc4b2a76b9719d911017c592')
+  assert.equal(md5Hex(md5Hex('secret') + '1234567890'), md5Hex(md5Hex('secret') + '1234567890'))
+})
+
+test('webRootFromHtml decodes escaped slashes and trailing slash', () => {
+  assert.equal(webRootFromHtml('var x = {"webRoot":"\\/biz\\/"}'), '/biz')
+  assert.equal(webRootFromHtml('"webRoot":"/"'), '')
+  assert.equal(webRootFromHtml('nothing here'), '')
+})
+
+test('normalizeBaseInput accepts origin, sub path and deep links', () => {
+  assert.equal(normalizeBaseInput('192.0.2.10'), 'http://192.0.2.10')
+  assert.equal(normalizeBaseInput('http://192.0.2.10/biz'), 'http://192.0.2.10/biz')
+  assert.equal(normalizeBaseInput('http://192.0.2.10/biz/my.html?x=1#a'), 'http://192.0.2.10/biz')
+  assert.equal(normalizeBaseInput('https://example.com/index.php'), 'https://example.com')
+})
+
+test('CookieJar absorbs and serializes set-cookie headers', () => {
+  const jar = new CookieJar()
+  const response = new Response('ok', { headers: { 'set-cookie': 'zentaosid=abc; Path=/; HttpOnly' } })
+  jar.absorb(response)
+  assert.equal(jar.header(), 'zentaosid=abc')
+  jar.absorb(new Response('ok', { headers: { 'set-cookie': 'zentaosid=; Max-Age=0' } }))
+  assert.equal(jar.has('zentaosid'), false)
+})
+
+test('isLoginRedirect only treats user-login redirects as session expiry', () => {
+  const mk = (location) => new Response(null, { status: 302, headers: location ? { location } : {} })
+  assert.equal(isLoginRedirect(mk('/biz/user-login-L2Jpei8=.html')), true)
+  assert.equal(isLoginRedirect(mk('/biz/bug-view-1.html')), false)
+})
+
+test('decodeData unwraps the JSON string ZenTao sends', () => {
+  const data = decodeData({ status: 'success', data: JSON.stringify({ bugs: { 1: { id: 1, title: 'x' } } }) })
+  assert.equal(data.bugs['1'].title, 'x')
+  assert.throws(() => decodeData({ status: 'fail', message: 'no' }), /禅道返回失败|no/)
+})
+
+test('normalizeItem keeps the fields the UI reads', () => {
+  const item = normalizeItem('bug', { id: 5, title: 'T', status: 'active', severity: 3, pri: 2, assignedTo: 'zhangsan', productName: 'P' }, { baseUrl: 'http://x/biz' })
+  assert.equal(item.id, '5')
+  assert.equal(item.kind, 'bug')
+  assert.equal(item.severity, 3)
+  assert.equal(item.url, 'http://x/biz/bug-view-5.html')
+})
+
+test('stripHtml turns block tags and breaks into newlines', () => {
+  assert.equal(stripHtml('<p>a</p><p>b<br>c</p>'), 'a\nb\nc')
+  assert.equal(stripHtml('a &amp; b &lt;c&gt;'), 'a & b <c>')
+})
+
+test('normalizeUsers accepts both array and account-keyed maps', () => {
+  assert.deepEqual(normalizeUsers({ zhangsan: '张三' })[0], { account: 'zhangsan', name: '张三' })
+  assert.deepEqual(normalizeUsers([{ account: 'a', name: 'A' }])[0], { account: 'a', name: 'A' })
+})
+
+test('validateActArgs requires user_confirmed and a known action', () => {
+  assert.throws(() => validateActArgs({ action: 'comment', id: 1, kind: 'bug' }), /user_confirmed|确认/)
+  assert.doesNotThrow(() => validateActArgs({ action: 'comment', id: 1, kind: 'bug', user_confirmed: true }))
+  assert.throws(() => validateActArgs({ action: 'nope', id: 1, user_confirmed: true }), /未知操作/)
+  assert.throws(() => validateActArgs({ action: 'comment', id: 1, user_confirmed: true }), /kind/)
+})
+
+test('tool definitions expose the three shared tools', () => {
+  assert.deepEqual(TOOL_DEFS.map((d) => d.name), ['zentao_web_list', 'zentao_web_get', 'zentao_web_act'])
+  assert.deepEqual(TOOL_DEFS[2].inputSchema.required, ['action', 'user_confirmed'])
+})
