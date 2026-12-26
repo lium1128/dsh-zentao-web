@@ -1,5 +1,7 @@
 # 设计与实现说明
 
+产品显示名：**禅道领航**（ZenTao Navigator）。安装 ID 仍为 `dsh-zentao-web`，已安装链接、MCP 工具名和配置路径保持不变。
+
 ## 为什么走网页会话
 
 禅道不同版本（本机 `biz13.0`）的 REST v2 能力不一致：`POST /api.php/v2/users/login` 能登录，但 `/my/bugs`、`/my/tasks`、`/users/me` 都是 403。禅道自己的 Web UI 用的是 cookie 会话 + `*-browse` / `my-work-*` 等 JSON 端点，这些端点在旧版本一样存在。
