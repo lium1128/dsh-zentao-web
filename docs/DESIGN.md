@@ -204,7 +204,7 @@ loadWorkspace 并发请求 /product-all.html 与 /project-browse.html，取 zui-
 
 ### 验证与边界
 
-- `test/legacy.test.mjs` 12 项覆盖 verifyRand 回退、两种登录成功判定、user-deny 归一、旧列表路径与字段、旧工具栏、旧工作区表与权限、dataform 选择；全量 `node --test` 71 项（70 通过、1 项 live 默认 skip）。
+- `test/legacy.test.mjs` 12 项覆盖 verifyRand 回退、两种登录成功判定、user-deny 归一、旧列表路径与字段、旧工具栏、旧工作区表与权限、dataform 选择；全量 `node --test` 73 项（72 通过、1 项 live 默认 skip）。
 - 真实 11.2 只读联调（另用 `protocol=legacy` 的登录会话）：story reviewBy 5 条、story #6 详情及空能力、产品/项目旧表（total 17 / 10、当前页各 10 行）、六类权限仅 bugCreate=true、bug 创建页 18 字段并选到 dataform，均已核对。
 - DSH 宿主重载 v0.8.0 后，用 `zentao_web_list` / `zentao_web_get` 对 11.2 当前账号复验成功（reviewBy 5 条、bug assignedTo 0、story #6 可读且能力为空）；未执行写操作。
 - 尚未在该 11.2 实例执行新建、编辑、评论、指派等真实写操作；只有 biz13.0 与 11.2 两个真实实例的验证证据，未逐一覆盖全部历史版本。未知页面结构会明确报错或退化为无能力，不会猜权限。
@@ -219,7 +219,7 @@ loadWorkspace 并发请求 /product-all.html 与 /project-browse.html，取 zui-
 - 新建 Bug/需求切换 `product` 后，FormDialog 用新 productId 重读 `form`，用序号防较早回包覆盖；按字段名保留已填值，select/multi 只保留仍在新 choices 里的旧值（新产品的默认值落在缺失项）。只对 Bug/需求新建生效；编辑表单和流程动作表单不受影响。
 - 11.x 新建任务 `loadForm` 调用 `hydrateLegacyTaskForm`：优先取 `executionId`，没有时取表单 `project` 字段值；并行请求 `tree-ajaxGetOptionMenu-{id}-task.html` 和 `story-ajaxGetProjectStories-{id}-0-0-0.html`，把返回的选择项包成 `<form>` 交给 `extract()`。替换原 module choices，有多个选项的 story 字段插到 module 后；AJAX 失败或不是 legacy 不影响原表单。
 - 实测：11.2 项目 33/32/28/27/22 的模块 AJAX 分别有 5/6/17/24/6 个选项，项目 37 仅 `/`；所测项目 story 响应均只有空选项（不添加字段）。界面不执行 JS，仅执行这些已知联动。
-- 验证：`test/legacy.test.mjs` 新增该 AJAX hydration 用例（现在 11 项）；全量 71 项（70 通过、1 项 live 默认 skip）；JSDOM 预览从产品 11 切到 12 后再切回，断言「安全基线模块」出现、标题已填值保留、控制台错误 0。
+- 验证：`test/legacy.test.mjs` 新增该 AJAX hydration 用例（现在 11 项）；全量 73 项（72 通过、1 项 live 默认 skip）；JSDOM 预览从产品 11 切到 12 后再切回，断言「安全基线模块」出现、标题已填值保留、控制台错误 0。
 
 ## 通用流程动作表单（v0.9.0 / v0.9.1）
 
@@ -228,12 +228,12 @@ loadWorkspace 并发请求 /product-all.html 与 /project-browse.html，取 zui-
 - `loadActionForm` 以 `redirect: manual` GET 这个 href，检查 user-login / user-deny / HTTP，再把页面交给 `extract()`：字段名、默认值、选项、hidden、uploadName 全部沿用现有表单解析，返回 `schema.mode="action"`、`schema.action`、`path=href`。11.2 动作表单的字段标签在 `<th>` 中，`tableFieldLabels` 会为控件补上中文名（如“我的工时”）。
 - `saveActionForm` 重新读表单取最新 hidden/default；`validateValues` 只保留 schema 字段，hidden 原样带回（不提交 id），`appendField` 处理多选/复选框，附件仍用 base64 → File / files[] multipart；提交到 form.action（或读到的 href）后走统一 `interpret()`，返回 `{ ok, kind, id, mode:"action", action }`。engine 成功后清除该条 capability 缓存。
 - UI 在 `DetailView` 中按 `capabilities.actions` 增加 confirm / confirmBug / review / change / start / finish / pause / restart / cancel 及需求/任务的 close / activate 按钮（白名单与后端一致），点击后同一 `FormDialog` 走 `actionForm` / `actionSave` Host 路由，保存后重读详情并刷新列表；原五个专用动作仍走 `ActionDialog`。`zentao_web_act` 未扩充，仍只有五个 Agent 动作。
-- 验证：`test/action-forms.test.mjs` 5 项覆盖 task start 真实结构表单读取（值、表头 label、hidden）、保存 URLSearchParams、13.x toolbar-item 的 Bug confirm 链接、界面未提供或白名单外动作被拒，以及 recordEstimate 的多行 dates[n]/consumed[n]/left[n]/work[n] 字段和隐藏 id[n]；全量 `node --test` 71 项（70 通过、1 项 live 默认 skip）。当前 11.2 账号没有这些动作权限，未做真实写入；动态 JS 联动仍未执行；删除、批量、转发等不在白名单。 JSDOM 预览新增确认动作：从带 `confirm` 能力的缺陷详情按钮打开动作表单，断言「指派给 / 类型 / 备注」字段，再取消；控制台错误 0，5 张含确认按钮的截图同步更新。
+- 验证：`test/action-forms.test.mjs` 5 项覆盖 task start 真实结构表单读取（值、表头 label、hidden）、保存 URLSearchParams、13.x toolbar-item 的 Bug confirm 链接、界面未提供或白名单外动作被拒，以及 recordEstimate 的多行 dates[n]/consumed[n]/left[n]/work[n] 字段和隐藏 id[n]；全量 `node --test` 73 项（72 通过、1 项 live 默认 skip）。当前 11.2 账号没有这些动作权限，未做真实写入；动态 JS 联动仍未执行；删除、批量、转发等不在白名单。 JSDOM 预览新增确认动作：从带 `confirm` 能力的缺陷详情按钮打开动作表单，断言「指派给 / 类型 / 备注」字段，再取消；控制台错误 0，5 张含确认按钮的截图同步更新。
 
 ## 常用场景回归（v0.10.1）
 
 - `test/common-scenarios.test.mjs` 6 项，用一条可重复的内存 `fetchImpl` 串联：首次登录、会话复用、`resolveConfig` 账号变化后重新登录、`reset()` 清站点与 session、`engine.test()` 强制新鲜登录、列表 302 user-login 后自动重登重试一次、`withCapabilities` + 详情归一化 + `engine.act(assign)` 写回。另覆盖缺 URL/凭据、未知 action、resolveSite 认证/HTTP 错误、登录被拒，以及 `render.mjs` 与 `tool-defs` 的列表/详情/动作/搜索截断文本。
-- 结果：全量 `node --test` 71 项（70 通过、1 项 live 默认 skip）；带 coverage 为 lines 93.60%（前 87.57%）、funcs 84.59%（前 78.00%）、branch 69.46%（前 69.92%，分母随新增分支变化）。
+- 结果：全量 `node --test` 73 项（72 通过、1 项 live 默认 skip）；带 coverage 为 lines 93.60%（前 87.57%）、funcs 84.59%（前 78.00%）、branch 69.46%（前 69.92%，分母随新增分支变化）。
 
 ## 列表页内筛选与工作区搜索（v0.11.0）
 
@@ -251,7 +251,13 @@ loadWorkspace 并发请求 /product-all.html 与 /project-browse.html，取 zui-
 
 - 11.x 页面底部有 `<ul class="pager" data-rec-total data-rec-per-page data-page data-link-creator>`；`legacyPager` 解析这些属性，`legacyPagedHref` 将 `{recPerPage}` / `{page}` 替换后转为同站点 URL。`loadWorkspace(session,{productPage,projectPage})` 先取第一页读模板，再请求目标页；返回各项 `page` / `pageTotal`。
 - engine.workspace(options) 与 Host 的 workspace 路由接收 productPage/projectPage；`WorkspaceDialog` 维护按 tab 的页码并复用 Pager，翻页时清空搜索词。13.x dtable 不返回此 pager 元数据，保持 page 1 / pageTotal 1。
-- 验证：`test/legacy.test.mjs` 新增翻页用例（现在 12 项），断言 page=2/pageTotal=2/call URL；全量 71 项（70 通过、1 项 live 默认 skip）；JSDOM 预览无错误，workspace 截图更新。
+- 验证：`test/legacy.test.mjs` 新增翻页用例（现在 12 项），断言 page=2/pageTotal=2/call URL；全量 73 项（72 通过、1 项 live 默认 skip）；JSDOM 预览无错误，workspace 截图更新。
+
+## 删除操作（v0.14.0）
+
+- `deleteItem`（actions.mjs）沿用统一 `interpret`：legacy 的 URL 加 `?confirm=yes`；task legacy 为 `/task-delete-{projectId}-{id}.html`；13.x bug/task 为 `/{kind}-delete-{id}.html`，story 仍带 confirm。成功由真实响应判定，失败抛 typed error。
+- detail `capabilities.actions` 含 delete 才显示按钮；ActionDialog 隐藏备注框、显示不可恢复警告，任务 payload 带 normalized `projectId`（normalizeItem 新增字段）和 executionId。engine.performAction 增加 delete case 并清缓存；UI 成功后回列表刷新。Agent tool 的 ACT_VALUES 未改。
+- 验证：`test/delete-action.test.mjs` 2 项，全量 73 项（72 通过、1 项 live 默认 skip）。未在真实禅道执行删除。
 
 ## 设计参考
 

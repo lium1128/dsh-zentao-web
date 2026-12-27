@@ -88,6 +88,11 @@ v0.9.1 增加任务的 `recordEstimate`（记录工时）：支持 `dates[n]`、
 - 11.x 产品/项目列表读取禅道自身的 pager 元数据（data-rec-total / data-rec-per-page / data-page / data-link-creator），由 `data-link-creator` 的 `{recPerPage}`、`{page}` 生成同站点翻页 URL；`loadWorkspace(session, { productPage, projectPage })` 返回 page / pageTotal。
 - 工作区对话框按产品/项目 tab 维护页码，复用现有分页器；翻页时清空工作区搜索词。13.x 的 dtable 暂无可用的翻页链接，仍只显示第一页。
 
+### 删除操作（v0.14.0）
+
+- 详情页在 `capabilities.actions` 含 `delete` 时显示「删除」按钮；点击后弹窗会显示「删除后不可恢复，请再次确认。」。删除成功后返回列表并刷新，不保留已删除详情。
+- 11.x 使用禅道 `?confirm=yes` 路径，任务带 `projectID-taskID`；13.x Bug/任务不带 confirm、需求仍要 `confirm=yes`。API 路径为 `zentao_web_act` 之外的面板 Host `/api/zentao-web/act`，Agent 工具仍未开放 delete。
+
 ## 安装
 
 ### DSH 插件
@@ -160,7 +165,7 @@ node bin/zentao-web.mjs activate 12345 --builds trunk --comment "问题复现"
 
 ## 已知限制
 
-- 还没有：关联/解除关联、转发、删除、「派发 Agent」工作流。v0.12.0 已支持当前页的批量备注/指派（Bug 另含解决、关闭、重新激活），批量是逐条调用现有写接口，不是服务端批量接口；`zentao_web_act` 仍只有 comment/assign/resolve/close/activate 五个动作。
+- 还没有：关联/解除关联、转发、「派发 Agent」工作流（删除已在 v0.14.0 通过面板开放）；`zentao_web_act` 仍只有 comment/assign/resolve/close/activate 五个动作。
 - 动态字段联动只覆盖已实测部分：新建 Bug/需求切换产品时按 productId 重读表单（保留仍有效字段），11.x 新建任务补加载模块/需求 AJAX 选项。仍不执行任意页面 JS，其他条件字段的显隐/联动、13.x 的 JS 数据加载未做；初始无 choices 的字段仍退化为文本输入。
 - 工作区在 11.x 支持按禅道 pager 链接翻页（v0.13.0），13.x 的 dtable 仍只显示第一页；v0.11.0 增加已加载页内搜索，完整列表仍需回禅道。
 - 逐条能力会在列表请求带 `withCapabilities` 时，对当前页每条记录并发请求详情 HTML 与备注表单（最多 5 并发，2 分钟缓存）；单个失败只隐藏该条操作。能力解析同时识别 13.x 的 `toolbar-item` 与 11.x 的 `.main-actions` 链接；遇到未识别的页面结构会退化为「无可用操作」。
@@ -205,7 +210,7 @@ ZENTAO_WEB_CONNECTION_TEST=1 node --test test/live.test.mjs   # 可选：对真�
 
 已通过：
 
-- `node --test`：71 项（70 通过、0 失败、1 项 live 默认 skip）。
+- `node --test`：73 项（72 通过、0 失败、1 项 live 默认 skip）。
 - 真实禅道只读联调：网页登录、`story reviewBy`、`bug assignedTo`、详情调通；概览四桶聚合可运行（当前账号四桶均为 0 条）；旧 `my-work` 桶由引擎明确拒绝为 `zentao/bad-request`。
 - 已完成与搜索（真实禅道只读）：缺陷「由我解决」343 条、按编号 92482 搜索命中 1 条（扫描 343 条）；当时账号下需求「由我关闭」与任务「由我完成」为 0 条。
 - 真实禅道写：在已关闭 Bug #75084 上添加一条测试备注，回读详情确认历史里出现该备注；该次返回的 `parent.location.reload` 片段已纳入成功判定并有单元测试。
@@ -222,11 +227,12 @@ ZENTAO_WEB_CONNECTION_TEST=1 node --test test/live.test.mjs   # 可选：对真�
 - 列表排序与选项名称（v0.8.2）：`test/overview.test.mjs` 新增乱序回包按 `lastEditedDate` 排序与缺省日期回退用例；`test/lifecycle.test.mjs` 断言 select/picker 的 choices 带业务 label；`test/unit.test.mjs` 锁定客户端读取 `choice.label`。真实 11.2 的 `story reviewBy` 现按 `lastEditedDate` 返回 `#3 → #6 → #4 → #2 → #5`；JSDOM 预览显示「代码错误」「资产安全管理系统」等选项名，断言通过且控制台错误 0。
 - 流程动作表单（v0.9.0—v0.9.1）：`test/action-forms.test.mjs` 5 项覆盖 task start 动作表单读取（字段值、表头 label、hidden）、保存 URLSearchParams、13.x toolbar-item 的 Bug confirm 链接、未在详情工具栏出现的动作与白名单外动作被拒，以及 task recordEstimate 的索引字段（dates[n] 等）与隐藏 id[n] 提交。 JSDOM 预览新增确认动作：从带 `confirm` 能力的缺陷详情按钮打开动作表单，断言「指派给 / 类型 / 备注」字段，再取消；控制台错误 0，5 张含确认按钮的截图同步更新。
 - 动态字段联动（v0.10.0）：`test/legacy.test.mjs` 新增 11.x 任务模块/需求 AJAX 选项合并用例（含请求路径、choice 文本和字段插入位置）；JSDOM 预览把产品从 11 切到 12 后再切回，断言「安全基线模块」出现且已填标题保留，控制台错误 0。
-- 常用场景回归（v0.10.1）：新增 `test/common-scenarios.test.mjs` 6 项，覆盖 engine 会话复用/账号变更/重置/强制重登、列表重定向后的登录重试、列表 capabilities + 详情归一化 + 指派写回、缺地址/缺凭据/未知动作错误、resolveSite HTTP 失败与登录失败，以及 render/summarize 输出。`node --test --experimental-test-coverage` 行覆盖 87.57% → 93.60%，函数覆盖 78.00% → 84.59%；全量 71 项（70 通过、1 项 live skip）。
+- 常用场景回归（v0.10.1）：新增 `test/common-scenarios.test.mjs` 6 项，覆盖 engine 会话复用/账号变更/重置/强制重登、列表重定向后的登录重试、列表 capabilities + 详情归一化 + 指派写回、缺地址/缺凭据/未知动作错误、resolveSite HTTP 失败与登录失败，以及 render/summarize 输出。`node --test --experimental-test-coverage` 行覆盖 87.57% → 93.60%，函数覆盖 78.00% → 84.59%；全量 73 项（72 通过、1 项 live skip）。
 - 本页筛选 / 工作区搜索（v0.11.0）：JSDOM 预览在 5 条缺陷页切「未完成」剩 3 条、切回「全部」恢复 5 条；工作区搜索「基线」剩 1 张产品卡、清空恢复 3 张，控制台错误 0；9 张相关截图同步更新。
-- 工作区翻页（v0.13.0）：`test/legacy.test.mjs` 新增 11.x pager data-link-creator 用例，验证 page/pageTotal 和 page-2 URL；全量 71 项（70 通过、1 项 live skip），JSDOM 预览控制台错误 0。
+- 工作区翻页（v0.13.0）：`test/legacy.test.mjs` 新增 11.x pager data-link-creator 用例，验证 page/pageTotal 和 page-2 URL；全量 73 项（72 通过、1 项 live skip），JSDOM 预览控制台错误 0。
+- 删除操作（v0.14.0）：`test/delete-action.test.mjs` 2 项覆盖 11.x confirm URL、任务 projectID-taskID 路由、13.x 确认差异与缺 projectId 拒绝；全量 73 项（72 通过、1 项 live skip）。
 - 批量操作（v0.12.0）：JSDOM 预览勾选两条缺陷并批量备注，断言两条 `act:comment` 请求的 id 与注释一致，成功后弹窗关闭并显示「批量操作完成」；未选择条目时无批量操作条。
-- 全量 `node --test`：71 项（70 通过、1 项 live 默认 skip）。
+- 全量 `node --test`：73 项（72 通过、1 项 live 默认 skip）。
 - 真实禅道 11.2 只读联调：登录得到 `protocol=legacy`；`story reviewBy` 当前页 5 条且 `productTitle` 映射为产品名；story #6 详情与能力探测；`/product-all.html` 与 `/project-all.html` 得到产品 total 17 / 项目 total 10（当前页各 10 行）；六类创建权限中只有 `bugCreate=true`；bug 创建页正确选到 `dataform` 并解析 18 个字段。该实例未执行真实写操作。
 - DSH 宿主重载（v0.8.0）：`plugin_manager` 禁用/启用 `dsh-zentao-web` 均返回 `applied`；随后 `zentao_web_list` 对 11.2 当前账号的 `story reviewBy` 返回 total 5、5 条数据且 `productName` 正常，`bug assignedTo` 返回 total 0；`zentao_web_get` story #6 成功并返回空能力（`actions: []`、`comment: false`）。
 

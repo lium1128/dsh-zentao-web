@@ -35,7 +35,7 @@ window.__ModuleLoader__.load({
       dUpdated: '最后更新', dDeadline: '截止', dProduct: '产品', dType: '类型', dSeverity: '严重度', dPriority: '优先级',
       description: '描述', history: '最近动态', actions: '操作', noDescription: '（没有描述）', noHistory: '还没有动态',
       actComment: '备注', actAssign: '指派', actAssignee: '接收人', actResolve: '解决', actClose: '关闭', actActivate: '重新激活',
-      actConfirm: '确认', actReview: '评审', actChange: '变更', actStart: '开始', actFinish: '完成', actPause: '暂停', actRestart: '继续', actCancel: '取消', actRecordEstimate: '记录工时',
+      actConfirm: '确认', actReview: '评审', actChange: '变更', actStart: '开始', actFinish: '完成', actPause: '暂停', actRestart: '继续', actCancel: '取消', actRecordEstimate: '记录工时', actDelete: '删除', deleteHint: '删除后不可恢复，请再次确认。',
       workflowActionTitle: '流程动作', workflowActionHint: '字段来自禅道当前动作表单，提交前请确认。',
       commentPh: '写一条备注…', assignToPh: '接收人账号（如 zhangsan）', senderComment: '备注（可选）', commentContent: '备注内容',
       resolution: '解决方案', resolvedBuild: '解决版本', duplicateBug: '重复 Bug 号', date: '解决日期',
@@ -85,7 +85,7 @@ window.__ModuleLoader__.load({
       dUpdated: 'Last updated', dDeadline: 'Deadline', dProduct: 'Product', dType: 'Type', dSeverity: 'Severity', dPriority: 'Priority',
       description: 'Description', history: 'Recent activity', actions: 'Actions', noDescription: '(no description)', noHistory: 'No activity yet',
       actComment: 'Comment', actAssign: 'Assign', actAssignee: 'Assignee', actResolve: 'Resolve', actClose: 'Close', actActivate: 'Reactivate',
-      actConfirm: 'Confirm', actReview: 'Review', actChange: 'Change', actStart: 'Start', actFinish: 'Finish', actPause: 'Pause', actRestart: 'Restart', actCancel: 'Cancel', actRecordEstimate: 'Log effort',
+      actConfirm: 'Confirm', actReview: 'Review', actChange: 'Change', actStart: 'Start', actFinish: 'Finish', actPause: 'Pause', actRestart: 'Restart', actCancel: 'Cancel', actRecordEstimate: 'Log effort', actDelete: 'Delete', deleteHint: 'This cannot be undone. Confirm again to delete.',
       workflowActionTitle: 'Workflow action', workflowActionHint: 'Fields come from the live ZenTao action form. Check before submitting.',
       commentPh: 'Write a comment…', assignToPh: 'Assignee account (e.g. zhangsan)', senderComment: 'Comment (optional)', commentContent: 'Comment',
       resolution: 'Resolution', resolvedBuild: 'Resolved build', duplicateBug: 'Duplicate bug ID', date: 'Resolved date',
@@ -688,7 +688,7 @@ window.__ModuleLoader__.load({
         return () => window.removeEventListener('keydown', onKey)
       }, [busy, props.onCancel])
 
-      const label = action === 'comment' ? t('actComment') : action === 'assign' ? t('actAssign') : action === 'resolve' ? t('actResolve') : action === 'close' ? t('actClose') : t('actActivate')
+      const label = action === 'comment' ? t('actComment') : action === 'assign' ? t('actAssign') : action === 'resolve' ? t('actResolve') : action === 'close' ? t('actClose') : action === 'delete' ? t('actDelete') : t('actActivate')
       const kindLabel = t(KIND_META[kind] ? KIND_META[kind].label : 'kindBug')
       const actionIcon = action === 'comment' ? 'message' : action === 'assign' || action === 'activate' ? 'user' : action === 'resolve' ? 'check' : 'lock'
       const field = (text, input) => h('label', { className: 'ztw-field' }, h('span', { className: 'ztw-label' }, text), input)
@@ -715,6 +715,10 @@ window.__ModuleLoader__.load({
           payload.openedBuild = openedBuild.split(/[,，]/).map((s) => s.trim()).filter(Boolean)
           payload.assignedTo = assignedTo.trim(); payload.comment = comment
         }
+        if (action === 'delete' && kind === 'task') {
+          payload.projectId = item.projectId
+          payload.executionId = item.executionId
+        }
         props.onSubmit(payload)
       }
 
@@ -735,7 +739,7 @@ window.__ModuleLoader__.load({
         if (resolution === 'duplicate') fields.push(field(t('duplicateBug'), h('input', { className: 'ztw-input', inputMode: 'numeric', value: duplicateBug, onChange: (e) => setDuplicateBug(e.target.value) })));
       }
       if (action === 'activate') fields.push(field(t('openedBuild'), h('input', { className: 'ztw-input', value: openedBuild, onChange: (e) => setOpenedBuild(e.target.value) })));
-      fields.push(field(action === 'comment' ? t('commentContent') : t('senderComment'), h('textarea', { className: 'ztw-textarea', value: comment, placeholder: t('commentPh'), autoFocus: action === 'comment', onChange: (e) => setComment(e.target.value) })));
+      if (action !== 'delete') fields.push(field(action === 'comment' ? t('commentContent') : t('senderComment'), h('textarea', { className: 'ztw-textarea', value: comment, placeholder: t('commentPh'), autoFocus: action === 'comment', onChange: (e) => setComment(e.target.value) })));
 
       return h('div', { className: 'ztw-overlay', role: 'presentation', onClick: (event) => { if (event.target === event.currentTarget && !busy) props.onCancel() } },
         h('div', { className: 'ztw-modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': label },
@@ -745,7 +749,7 @@ window.__ModuleLoader__.load({
             h('button', { type: 'button', className: 'ztw-iconbtn ztw-modalclose', 'aria-label': t('close'), disabled: busy, onClick: props.onCancel }, h(Icon, { name: 'close', size: 16 }))),
           h('div', { className: 'ztw-modalbody' },
             h('div', { className: 'ztw-modalitem' }, props.batchCount ? t('batchSelected') + ' ' + props.batchCount + ' · ' + item.title : item.title),
-            h('div', { className: 'ztw-alert ztw-alert-warn' }, h(Icon, { name: 'alert', size: 16 }), h('span', null, t('confirmHint'))),
+            h('div', { className: 'ztw-alert ztw-alert-warn' }, h(Icon, { name: 'alert', size: 16 }), h('span', null, action === 'delete' ? t('deleteHint') : t('confirmHint'))),
             ...fields),
           error ? h('div', { className: 'ztw-alert ztw-alert-error', role: 'alert', style: { marginTop: 12 } }, h(Icon, { name: 'alert', size: 16 }), h('span', null, error)) : null,
           h('div', { className: 'ztw-modalfoot' },
@@ -793,6 +797,7 @@ window.__ModuleLoader__.load({
         if (canUseCapability(capabilities, 'activate')) actionButtons.push(h(Btn, { key: 'activate', kind: 'ghost', icon: 'refresh', onClick: () => onAction('activate') }, t('actActivate')))
       }
 
+      if (canUseCapability(capabilities, 'delete')) actionButtons.push(h(Btn, { key: 'delete', kind: 'ghost', icon: 'close', onClick: () => onAction('delete') }, t('actDelete')))
       return h('div', { className: 'ztw-detail' },
         h('div', { className: 'ztw-detailbar' },
           h(Btn, { kind: 'ghost', icon: 'arrow-left', onClick: onBack }, t('back')),
@@ -1286,6 +1291,10 @@ window.__ModuleLoader__.load({
           const result = await api('act', payload)
           setActionDialog(null)
           const message = result && typeof result.message === 'string' ? result.message.trim() : ''
+          if (payload.action === 'delete') {
+            setSceneNotice(t('actDone') + ' · #' + payload.id)
+            setNotice(''); setDetail(null); setTick((n) => n + 1); return
+          }
           setNotice(t('actDone') + (message && message !== '成功' ? ': ' + message : ''))
           await reloadDetail()
           setTick((n) => n + 1)
