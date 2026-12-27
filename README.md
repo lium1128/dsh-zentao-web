@@ -73,6 +73,11 @@ v0.9.1 增加任务的 `recordEstimate`（记录工时）：支持 `dates[n]`、
 
 动作链接只接受当前站点 webRoot 内的地址，并且必须来自详情页 hasPriv/状态过滤后的工具栏；删除、批量、转发、关联等动作没有进入白名单。`zentao_web_act` 仍只有原来的五个 Agent 动作。字段仍由禅道当前表单决定，不执行页面 JS 联动。
 
+### 列表页内筛选与工作区搜索（v0.11.0）
+
+- 列表在统计卡上方增加「全部 / 未完成 / 已结束 / 已逾期 / 高优」快速筛选；只筛选当前页，切换类型、范围、搜索词或页码会回到「全部」。
+- 产品与项目工作区增加搜索框，按名称、描述、代号、PM、PO 过滤已经加载的条目；切换 tab 会清空搜索。仍未做服务端翻页，完整列表请回禅道。
+
 ## 安装
 
 ### DSH 插件
@@ -147,11 +152,12 @@ node bin/zentao-web.mjs activate 12345 --builds trunk --comment "问题复现"
 
 - 还没有：关联/解除关联、转发、删除、批量操作、「派发 Agent」工作流；`zentao_web_act` 仍只有 comment/assign/resolve/close/activate 五个动作。面板的创建、编辑、上传和 v0.9.0 的流程动作走 Host 路由，不经过这三个 Agent 工具。
 - 动态字段联动只覆盖已实测部分：新建 Bug/需求切换产品时按 productId 重读表单（保留仍有效字段），11.x 新建任务补加载模块/需求 AJAX 选项。仍不执行任意页面 JS，其他条件字段的显隐/联动、13.x 的 JS 数据加载未做；初始无 choices 的字段仍退化为文本输入。
-- 工作区只读取产品/项目列默认的第一页，暂不翻页或搜索；单侧列表读取失败时保留另一侧并显示警告。
+- 工作区只读取产品/项目列默认的第一页，暂不翻页；v0.11.0 增加已加载页内搜索，完整列表仍需回禅道。
 - 逐条能力会在列表请求带 `withCapabilities` 时，对当前页每条记录并发请求详情 HTML 与备注表单（最多 5 并发，2 分钟缓存）；单个失败只隐藏该条操作。能力解析同时识别 13.x 的 `toolbar-item` 与 11.x 的 `.main-actions` 链接；遇到未识别的页面结构会退化为「无可用操作」。
 - biz13.0 的真实账号对 story/task/project/product 的创建被禅道 `user-deny` 拒绝；bug 与 feedback 的新建表单能读取。真实提交、编辑与附件上传未在禅道执行，只有离线解析/保存测试和 JSDOM 预览覆盖。
 - 数据口径：`work` 是禅道 13「我的地盘」原生桶（缺陷/任务的 assignedTo，需求的 assignedTo + reviewBy）；`contribute` 是「我的贡献」的完成类范围（见上）。旧版会静默回退全量的 `my-work-*-openedBy/assignedBy/resolvedBy` 已被移除。
 - 搜索是受限的标题/编号筛选，不是禅道全文搜索：不支持搜索正文、评论或附件；每个范围最多扫描 500 条（每页 100 条，并发扫描该类型的 work + contribute 全部范围），结果按最近编辑时间倒序；超出时 `search.truncated` 为 true。
+- 列表的「全部 / 未完成 / 已结束 / 已逾期 / 高优」筛选是当前页的客户端筛选，不会回源到全量结果；切换页码或范围会回到「全部」。
 - 概览每桶最多加载 300 条，未全载时界面会标注为样本统计。
 - 任务指派需要提供 `executionId` 与 `left`（剩余工时）——禅道网页表单要求这两项。
 - 需求指派需要带当前 `status`（调用方或面板会自动带上）。
@@ -207,6 +213,7 @@ ZENTAO_WEB_CONNECTION_TEST=1 node --test test/live.test.mjs   # 可选：对真�
 - 流程动作表单（v0.9.0—v0.9.1）：`test/action-forms.test.mjs` 5 项覆盖 task start 动作表单读取（字段值、表头 label、hidden）、保存 URLSearchParams、13.x toolbar-item 的 Bug confirm 链接、未在详情工具栏出现的动作与白名单外动作被拒，以及 task recordEstimate 的索引字段（dates[n] 等）与隐藏 id[n] 提交。 JSDOM 预览新增确认动作：从带 `confirm` 能力的缺陷详情按钮打开动作表单，断言「指派给 / 类型 / 备注」字段，再取消；控制台错误 0，5 张含确认按钮的截图同步更新。
 - 动态字段联动（v0.10.0）：`test/legacy.test.mjs` 新增 11.x 任务模块/需求 AJAX 选项合并用例（含请求路径、choice 文本和字段插入位置）；JSDOM 预览把产品从 11 切到 12 后再切回，断言「安全基线模块」出现且已填标题保留，控制台错误 0。
 - 常用场景回归（v0.10.1）：新增 `test/common-scenarios.test.mjs` 6 项，覆盖 engine 会话复用/账号变更/重置/强制重登、列表重定向后的登录重试、列表 capabilities + 详情归一化 + 指派写回、缺地址/缺凭据/未知动作错误、resolveSite HTTP 失败与登录失败，以及 render/summarize 输出。`node --test --experimental-test-coverage` 行覆盖 87.57% → 93.60%，函数覆盖 78.00% → 84.59%；全量 70 项（69 通过、1 项 live skip）。
+- 本页筛选 / 工作区搜索（v0.11.0）：JSDOM 预览在 5 条缺陷页切「未完成」剩 3 条、切回「全部」恢复 5 条；工作区搜索「基线」剩 1 张产品卡、清空恢复 3 张，控制台错误 0；9 张相关截图同步更新。
 - 全量 `node --test`：70 项（69 通过、1 项 live 默认 skip）。
 - 真实禅道 11.2 只读联调：登录得到 `protocol=legacy`；`story reviewBy` 当前页 5 条且 `productTitle` 映射为产品名；story #6 详情与能力探测；`/product-all.html` 与 `/project-all.html` 得到产品 total 17 / 项目 total 10（当前页各 10 行）；六类创建权限中只有 `bugCreate=true`；bug 创建页正确选到 `dataform` 并解析 18 个字段。该实例未执行真实写操作。
 - DSH 宿主重载（v0.8.0）：`plugin_manager` 禁用/启用 `dsh-zentao-web` 均返回 `applied`；随后 `zentao_web_list` 对 11.2 当前账号的 `story reviewBy` 返回 total 5、5 条数据且 `productName` 正常，`bug assignedTo` 返回 total 0；`zentao_web_get` story #6 成功并返回空能力（`actions: []`、`comment: false`）。

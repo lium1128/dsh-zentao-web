@@ -55,6 +55,7 @@ window.__ModuleLoader__.load({
       statOverdue: '本页逾期', statOverdueSub: '已过截止时间', statHigh: '本页高优', statHighSub: 'P1 – P2',
       overdue: '已逾期', updatedAt: '更新于', deadline: '截止', owner: '负责人', viewInZenTao: '在禅道中打开',
       typeCodeBug: 'BUG', typeCodeStory: 'STORY', typeCodeTask: 'TASK', retry: '重试', filterAria: '筛选范围', kindAria: '单据类型',
+      pageFilterAll: '全部', pageFilterOpen: '未完成', pageFilterDone: '已结束', pageFilterHigh: '高优', pageFilterEmpty: '当前页没有符合筛选条件的条目。',
     }
 
     const en = {
@@ -104,6 +105,7 @@ window.__ModuleLoader__.load({
       statOverdue: 'Overdue on this page', statOverdueSub: 'Past the deadline', statHigh: 'High priority here', statHighSub: 'P1 – P2',
       overdue: 'Overdue', updatedAt: 'Updated', deadline: 'Deadline', owner: 'Owner', viewInZenTao: 'Open in ZenTao',
       typeCodeBug: 'BUG', typeCodeStory: 'STORY', typeCodeTask: 'TASK', retry: 'Retry', filterAria: 'Filter scope', kindAria: 'Item type',
+      pageFilterAll: 'All', pageFilterOpen: 'Open', pageFilterDone: 'Finished', pageFilterHigh: 'High priority', pageFilterEmpty: 'No items on this page match this filter.',
     }
 
     Object.assign(zh, {
@@ -111,7 +113,7 @@ window.__ModuleLoader__.load({
       workspaceSub: '浏览禅道里的产品和项目，从卡片直接进入新建或查看。',
       tabProducts: '产品', tabProjects: '项目', loadWorkspace: '正在读取产品与项目…',
       wsEmpty: '暂时没有可查看的条目。', wsStories: '活跃需求', wsBugs: '未解决缺陷', wsProgress: '进度', wsTeam: '团队',
-      wsPartial: '这里显示已加载的条目；完整列表请在禅道中查看。', wsCreateStory: '提需求', wsCreateBug: '提 Bug',
+      wsPartial: '这里显示已加载的条目；完整列表请在禅道中查看。', wsSearchPlaceholder: '搜索已加载的产品或项目…', wsCreateStory: '提需求', wsCreateBug: '提 Bug',
       wsCreateTask: '提任务', createTitle: '新建一条记录',
       createHint: '选择要新建的禅道记录类型。将读取禅道自身的真实表单与字段权限。',
       createBugDesc: '带截图、视频与复现步骤', createStoryDesc: '选中产品后直接提需求',
@@ -151,7 +153,7 @@ window.__ModuleLoader__.load({
       workspaceSub: 'Browse ZenTao products and projects, then create or open from a card.',
       tabProducts: 'Products', tabProjects: 'Projects', loadWorkspace: 'Loading products and projects…',
       wsEmpty: 'Nothing to show yet.', wsStories: 'Active stories', wsBugs: 'Open bugs', wsProgress: 'Progress', wsTeam: 'Team',
-      wsPartial: 'Showing the loaded rows; open ZenTao for the full list.', wsCreateStory: 'New story', wsCreateBug: 'New bug',
+      wsPartial: 'Showing the loaded rows; open ZenTao for the full list.', wsSearchPlaceholder: 'Search loaded products or projects…', wsCreateStory: 'New story', wsCreateBug: 'New bug',
       wsCreateTask: 'New task', createTitle: 'Create a record',
       createHint: 'Pick a ZenTao record type. We load ZenTao\'s own form and field permissions.',
       createBugDesc: 'With screenshots, video and reproduction steps', createStoryDesc: 'New story for a selected product',
@@ -1111,6 +1113,7 @@ window.__ModuleLoader__.load({
       const [error, setError] = useState('')
       const [tab, setTab] = useState('products')
       const [reload, setReload] = useState(0)
+      const [query, setQuery] = useState('')
       useEffect(() => {
         const onKey = (event) => { if (event.key === 'Escape') onClose() }
         window.addEventListener('keydown', onKey)
@@ -1122,7 +1125,9 @@ window.__ModuleLoader__.load({
         api('workspace').then((value) => { if (alive) setData(value) }).catch((err) => { if (alive) setError(fieldErrorText(t, err)) }).finally(() => { if (alive) setLoading(false) })
         return () => { alive = false }
       }, [reload])
-      const items = data ? (tab === 'products' ? data.products.items : data.projects.items) : []
+      const allItems = data ? (tab === 'products' ? data.products.items : data.projects.items) : []
+      const term = query.trim().toLowerCase()
+      const items = term ? allItems.filter((item) => [item.name, item.desc, item.code, item.PM, item.PO].filter(Boolean).join(' ').toLowerCase().includes(term)) : allItems
       const total = data ? (tab === 'products' ? data.products.total : data.projects.total) : 0
       const warnings = data && Array.isArray(data.warnings) ? data.warnings : []
       const permissions = data ? data.permissions : null
@@ -1162,9 +1167,11 @@ window.__ModuleLoader__.load({
             h('button', { type: 'button', className: 'ztw-iconbtn ztw-modalclose', 'aria-label': t('close'), onClick: onClose }, h(Icon, { name: 'close', size: 16 }))),
           h('div', { className: 'ztw-wsbar' },
             h('div', { className: 'ztw-tabs', role: 'tablist' },
-              h('button', { type: 'button', role: 'tab', 'aria-selected': tab === 'products', className: 'ztw-tab', onClick: () => setTab('products') }, h(Icon, { name: 'box', size: 15 }), t('tabProducts')),
-              h('button', { type: 'button', role: 'tab', 'aria-selected': tab === 'projects', className: 'ztw-tab', onClick: () => setTab('projects') }, h(Icon, { name: 'folder', size: 15 }), t('tabProjects'))),
+              h('button', { type: 'button', role: 'tab', 'aria-selected': tab === 'products', className: 'ztw-tab', onClick: () => { setTab('products'); setQuery('') } }, h(Icon, { name: 'box', size: 15 }), t('tabProducts')),
+              h('button', { type: 'button', role: 'tab', 'aria-selected': tab === 'projects', className: 'ztw-tab', onClick: () => { setTab('projects'); setQuery('') } }, h(Icon, { name: 'folder', size: 15 }), t('tabProjects'))),
             h('span', { className: 'ztw-toolspacer' }),
+            h('input', { className: 'ztw-input', type: 'search', value: query, placeholder: t('wsSearchPlaceholder'), 'aria-label': t('wsSearchPlaceholder'), style: { maxWidth: 240 },
+              onChange: (event) => setQuery(event.target.value) }),
             canCreateKind(permissions, tab === 'products' ? 'product' : 'project') ? h(Btn, { icon: 'plus', kind: 'primary', onClick: () => onCreate(tab === 'products' ? 'product' : 'project') }, t('createTitle') + ' ' + t(tab === 'products' ? 'kindProduct' : 'kindProject')) : null),
           h('p', { className: 'ztw-hint', style: { margin: '0 0 12px' } }, t('permissionHint')),
           ...warnings.map((warning, index) => h('div', { key: 'ws-warning-' + index, className: 'ztw-alert ztw-alert-warn', role: 'status' }, h(Icon, { name: 'alert', size: 16 }), h('span', null, warning))),
@@ -1188,6 +1195,7 @@ window.__ModuleLoader__.load({
       const [searchInput, setSearchInput] = useState('')
       const [searchQuery, setSearchQuery] = useState('')
       const [page, setPage] = useState(1)
+      const [pageFilter, setPageFilter] = useState('all')
       const [list, setList] = useState(null)
       const [loading, setLoading] = useState(false)
       const [listError, setListError] = useState('')
@@ -1209,6 +1217,8 @@ window.__ModuleLoader__.load({
       const [permissionError, setPermissionError] = useState('')
       const [tick, setTick] = useState(0)
       const searchRef = useRef(null)
+
+      useEffect(() => { setPageFilter('all') }, [kind, filter, searchQuery, page])
 
       const errorText = (error) => (error && error.code ? '[' + error.code + '] ' : '') + (error && error.message ? error.message : String(error || t('unknownError')))
 
@@ -1466,21 +1476,35 @@ window.__ModuleLoader__.load({
         return frame(toolbar, sceneBanner, ...view, ...dialogLayers)
       }
 
+      const PAGE_FILTERS = [['all', 'pageFilterAll'], ['open', 'pageFilterOpen'], ['overdue', 'ovOverdue'], ['high', 'pageFilterHigh'], ['done', 'pageFilterDone']]
+      const unfilteredItems = list ? (list.items || []) : []
+      const filteredItems = unfilteredItems.filter((item) => {
+        if (pageFilter === 'open') return !FINISHED.has(item.status)
+        if (pageFilter === 'done') return FINISHED.has(item.status)
+        if (pageFilter === 'overdue') return !FINISHED.has(item.status) && isOverdue(item)
+        if (pageFilter === 'high') return !FINISHED.has(item.status) && hasNumber(item.pri) && Number(item.pri) <= 2
+        return true
+      })
+      const pageFilters = kind !== 'overview' && list && unfilteredItems.length ? h('div', { className: 'ztw-filters', role: 'group', 'aria-label': t('filterAria') },
+        PAGE_FILTERS.map(([value, key]) => h('button', { key: 'page-filter-' + value, type: 'button', className: 'ztw-chipbtn',
+          'aria-pressed': pageFilter === value, onClick: () => setPageFilter(value) }, t(key)))) : null
+
       const content = []
       if (detailError) content.push(h('div', { key: 'detailError', className: 'ztw-alert ztw-alert-error', role: 'alert' }, h(Icon, { name: 'alert', size: 16 }), h('span', null, t('loadFailed') + ': ' + detailError)))
       if (listError) content.push(h('div', { key: 'listError', className: 'ztw-alert ztw-alert-error', role: 'alert' }, h(Icon, { name: 'alert', size: 16 }), h('span', null, t('listFailed') + ': ' + listError)))
       if (loading && !list) content.push(h(ListSkeleton, { key: 'skeleton' }))
       else if (list && list.items.length === 0) content.push(h(EmptyState, { key: 'empty', t, onRefresh: () => setTick((n) => n + 1) }))
-      else if (list) content.push(h('div', { key: 'list', className: 'ztw-list' }, list.items.map((item) =>
+      else if (list && filteredItems.length) content.push(h('div', { key: 'list', className: 'ztw-list' }, filteredItems.map((item) =>
         h(ItemCard, { key: item.kind + ':' + item.id, t, item, users: list.users || [], onOpen: (it) => { void openDetail(it) },
           onQuickAction: (it, action) => { void openDetail(it, action) } }))))
+      if (list && unfilteredItems.length && !filteredItems.length) content.push(h('p', { key: 'page-filter-empty', className: 'ztw-muted' }, t('pageFilterEmpty')))
 
       const searchInfo = list && list.search ? h('div', { key: 'searchInfo', className: 'ztw-searchmeta', role: 'status' },
         h(Icon, { name: 'search', size: 14, className: 'ztw-searchicon' }),
         h('span', null, t('searchMeta') + ' “' + list.search.query + '” · ' + t('searchAcross') + ' · ' + t('searchScanned') + ' ' + list.search.scanned + ' / ' + list.search.totalInScope),
         list.search.truncated ? h('span', { className: 'ztw-searchwarn' }, t('searchTruncated')) : null) : null
 
-      return frame(toolbar, sceneBanner, searchInfo, list ? h(StatCards, { t, list }) : null, ...content, ...dialogLayers)
+      return frame(toolbar, sceneBanner, searchInfo, pageFilters, list ? h(StatCards, { t, list }) : null, ...content, ...dialogLayers)
     }
 
     function SidebarIcon(props) {

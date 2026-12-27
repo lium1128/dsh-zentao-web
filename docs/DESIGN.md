@@ -235,6 +235,12 @@ loadWorkspace 并发请求 /product-all.html 与 /project-browse.html，取 zui-
 - `test/common-scenarios.test.mjs` 6 项，用一条可重复的内存 `fetchImpl` 串联：首次登录、会话复用、`resolveConfig` 账号变化后重新登录、`reset()` 清站点与 session、`engine.test()` 强制新鲜登录、列表 302 user-login 后自动重登重试一次、`withCapabilities` + 详情归一化 + `engine.act(assign)` 写回。另覆盖缺 URL/凭据、未知 action、resolveSite 认证/HTTP 错误、登录被拒，以及 `render.mjs` 与 `tool-defs` 的列表/详情/动作/搜索截断文本。
 - 结果：全量 `node --test` 70 项（69 通过、1 项 live 默认 skip）；带 coverage 为 lines 93.60%（前 87.57%）、funcs 84.59%（前 78.00%）、branch 69.46%（前 69.92%，分母随新增分支变化）。
 
+## 列表页内筛选与工作区搜索（v0.11.0）
+
+- `Panel` 新增 `pageFilter` 状态（all/open/done/overdue/high），在 `list.items` 上按 `FINISHED`、`isOverdue` 和 `pri<=2` 做派生过滤；`useEffect` 在 kind/filter/searchQuery/page 变化时重置为 all。它不改变服务端分页与统计卡，筛选结果是当前页的展示子集。
+- `WorkspaceDialog` 新增搜索框，按 name/desc/code/PM/PO 过滤已加载的 items；切换产品/项目 tab 时清空 query。仍未向服务端发起搜索或翻页。
+- 验证：JSDOM 预览切「未完成」后 5 条变 3 条，切「全部」恢复；工作区搜索「基线」后 3 张产品卡变 1 张，清空后恢复，控制台错误 0。全量测试数不变（70 项，69 通过、1 项 live skip）。
+
 ## 设计参考
 
 - 用户提供的 ZenPilot「禅道领航」工作台设计图（1910×985）可作为设计来源，但原图包含内网地址和用户名，不能入库。脱敏版保存在 `docs/design/reference-zenpilot.png`（敏感区域以不透明色块覆盖），保留要点见 `docs/design/README.md`。
