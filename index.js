@@ -212,6 +212,14 @@ function registerRoutes(ctx, engine) {
 
     route('save', (body) => engine.save(body))
 
+    route('actionForm', (body) => engine.actionForm({
+      kind: String(body.kind || ''),
+      id: body.id ?? '',
+      action: body.action ?? '',
+    }))
+
+    route('actionSave', (body) => engine.actionSave(body))
+
     route('workspace', () => engine.workspace())
 
     route('permissions', () => engine.permissions())

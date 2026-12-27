@@ -35,6 +35,8 @@ window.__ModuleLoader__.load({
       dUpdated: '最后更新', dDeadline: '截止', dProduct: '产品', dType: '类型', dSeverity: '严重度', dPriority: '优先级',
       description: '描述', history: '最近动态', actions: '操作', noDescription: '（没有描述）', noHistory: '还没有动态',
       actComment: '备注', actAssign: '指派', actAssignee: '接收人', actResolve: '解决', actClose: '关闭', actActivate: '重新激活',
+      actConfirm: '确认', actReview: '评审', actChange: '变更', actStart: '开始', actFinish: '完成', actPause: '暂停', actRestart: '继续', actCancel: '取消',
+      workflowActionTitle: '流程动作', workflowActionHint: '字段来自禅道当前动作表单，提交前请确认。',
       commentPh: '写一条备注…', assignToPh: '接收人账号（如 zhangsan）', senderComment: '备注（可选）', commentContent: '备注内容',
       resolution: '解决方案', resolvedBuild: '解决版本', duplicateBug: '重复 Bug 号', date: '解决日期',
       openedBuild: '影响版本（逗号分隔）', left: '剩余工时', status: '当前状态',
@@ -82,6 +84,8 @@ window.__ModuleLoader__.load({
       dUpdated: 'Last updated', dDeadline: 'Deadline', dProduct: 'Product', dType: 'Type', dSeverity: 'Severity', dPriority: 'Priority',
       description: 'Description', history: 'Recent activity', actions: 'Actions', noDescription: '(no description)', noHistory: 'No activity yet',
       actComment: 'Comment', actAssign: 'Assign', actAssignee: 'Assignee', actResolve: 'Resolve', actClose: 'Close', actActivate: 'Reactivate',
+      actConfirm: 'Confirm', actReview: 'Review', actChange: 'Change', actStart: 'Start', actFinish: 'Finish', actPause: 'Pause', actRestart: 'Restart', actCancel: 'Cancel',
+      workflowActionTitle: 'Workflow action', workflowActionHint: 'Fields come from the live ZenTao action form. Check before submitting.',
       commentPh: 'Write a comment…', assignToPh: 'Assignee account (e.g. zhangsan)', senderComment: 'Comment (optional)', commentContent: 'Comment',
       resolution: 'Resolution', resolvedBuild: 'Resolved build', duplicateBug: 'Duplicate bug ID', date: 'Resolved date',
       openedBuild: 'Affected builds (comma separated)', left: 'Remaining hours', status: 'Current status',
@@ -227,6 +231,16 @@ window.__ModuleLoader__.load({
     const filtersForKind = (kind) => [...(FILTERS_BY_KIND[kind] || []), ...(CONTRIBUTE_FILTERS_BY_KIND[kind] || [])]
     const filterScope = (kind, filter) => (CONTRIBUTE_FILTERS_BY_KIND[kind] || []).includes(filter) ? 'contribute' : 'work'
     const QUICK_ACTIONS_BY_KIND = { bug: ['comment', 'assign', 'resolve'], story: ['comment', 'assign'], task: ['comment', 'assign'] }
+    const WORKFLOW_ACTION_LABELS = {
+      confirm: 'actConfirm', confirmBug: 'actConfirm', review: 'actReview', change: 'actChange',
+      start: 'actStart', finish: 'actFinish', pause: 'actPause', restart: 'actRestart', cancel: 'actCancel',
+      close: 'actClose', activate: 'actActivate',
+    }
+    const WORKFLOW_ACTION_NAMES_BY_KIND = {
+      bug: ['confirm', 'confirmBug'],
+      story: ['review', 'change', 'close', 'activate'],
+      task: ['start', 'finish', 'pause', 'restart', 'cancel', 'close', 'activate'],
+    }
     const CREATE_PERMISSION_KEY = { bug: 'bugCreate', story: 'storyCreate', task: 'taskCreate', feedback: 'feedbackCreate', product: 'productCreate', project: 'projectCreate' }
     function canUseCapability(capabilities, action) {
       if (!capabilities) return false
@@ -736,7 +750,7 @@ window.__ModuleLoader__.load({
     }
 
     function DetailView(props) {
-      const { t, detail, notice, onBack, onAction, actionDialog, actionBusy, actionError, onCloseAction, onSubmitAction, onEdit } = props
+      const { t, detail, notice, onBack, onAction, onWorkflowAction, actionDialog, actionBusy, actionError, onCloseAction, onSubmitAction, onEdit } = props
       const item = detail.item
       const users = detail.users || []
       const meta = KIND_META[item.kind] || KIND_META.bug
@@ -760,6 +774,15 @@ window.__ModuleLoader__.load({
       if (canUseCapability(capabilities, 'comment')) actionButtons.push(h(Btn, { key: 'comment', kind: 'primary', icon: 'message', onClick: () => onAction('comment') }, t('actComment')))
       if (canUseCapability(capabilities, 'assign')) actionButtons.push(h(Btn, { key: 'assign', kind: 'ghost', icon: 'user', onClick: () => onAction('assign') }, t('actAssign')))
       if (onEdit && canUseCapability(capabilities, 'edit')) actionButtons.push(h(Btn, { key: 'edit', kind: 'ghost', icon: 'edit', onClick: () => onEdit(item) }, t('formEditTitle')))
+      const workflowNames = WORKFLOW_ACTION_NAMES_BY_KIND[item.kind] || []
+      const workflowSeen = new Set()
+      for (const name of workflowNames) {
+        if (!Array.isArray(capabilities.actions) || !capabilities.actions.includes(name)) continue
+        const label = t(WORKFLOW_ACTION_LABELS[name] || 'workflowActionTitle')
+        if (workflowSeen.has(label)) continue
+        workflowSeen.add(label)
+        actionButtons.push(h(Btn, { key: 'wf:' + name, kind: 'ghost', onClick: () => onWorkflowAction(name) }, label))
+      }
       if (item.kind === 'bug') {
         if (canUseCapability(capabilities, 'resolve')) actionButtons.push(h(Btn, { key: 'resolve', kind: 'ghost', icon: 'check-circle', onClick: () => onAction('resolve') }, t('actResolve')))
         if (canUseCapability(capabilities, 'close')) actionButtons.push(h(Btn, { key: 'close', kind: 'ghost', icon: 'lock', onClick: () => onAction('close') }, t('actClose')))
@@ -906,6 +929,7 @@ window.__ModuleLoader__.load({
 
     function FormDialog(props) {
       const { t, kind, id, onClose, onSaved } = props
+      const actionName = props.action ? String(props.action) : ''
       const [schema, setSchema] = useState(null)
       const [values, setValues] = useState({})
       const [files, setFiles] = useState([])
@@ -917,7 +941,7 @@ window.__ModuleLoader__.load({
       const [execInput, setExecInput] = useState(props.executionId ? String(props.executionId) : '')
       const [execCtx, setExecCtx] = useState(props.executionId ? String(props.executionId) : '')
       const fileRef = useRef(null)
-      const needsExec = kind === 'task' && !id && !execCtx
+      const needsExec = !actionName && kind === 'task' && !id && !execCtx
 
       useEffect(() => {
         const onKey = (event) => { if (event.key === 'Escape' && !busy) onClose() }
@@ -929,7 +953,10 @@ window.__ModuleLoader__.load({
         if (needsExec) { setLoading(false); setSchema(null); setError(''); return undefined }
         let alive = true
         setLoading(true); setError(''); setSchema(null); setValues({})
-        api('form', { kind, id: id || undefined, productId: props.productId || undefined, executionId: execCtx || undefined })
+        const request = actionName
+          ? api('actionForm', { kind, id, action: actionName })
+          : api('form', { kind, id: id || undefined, productId: props.productId || undefined, executionId: execCtx || undefined })
+        request
           .then((data) => {
             if (!alive) return
             const loaded = data.schema || null
@@ -943,7 +970,7 @@ window.__ModuleLoader__.load({
           .catch((err) => { if (alive) setError(fieldErrorText(t, err)) })
           .finally(() => { if (alive) setLoading(false) })
         return () => { alive = false }
-      }, [kind, id, props.productId, execCtx, needsExec])
+      }, [kind, id, props.productId, execCtx, needsExec, actionName])
 
       const applyExec = () => {
         const next = String(execInput || '').trim()
@@ -977,22 +1004,25 @@ window.__ModuleLoader__.load({
         setBusy(true); setError('')
         try {
           const payload = { kind, id: id || undefined, values, files: [] }
+          if (actionName) payload.action = actionName
           if (files.length) payload.files = await Promise.all(files.map(async (file) => ({ name: file.name, type: file.type || 'application/octet-stream', size: file.size, data: await fileToBase64(file) })))
-          const result = await api('save', payload)
+          const result = await api(actionName ? 'actionSave' : 'save', payload)
           onSaved(result)
         } catch (err) { setError(fieldErrorText(t, err)); setMoreOpen(true) }
         finally { setBusy(false) }
       }
 
-      const heading = (id ? t('formEditTitle') : t('formCreateTitle')) + ' ' + t(FORM_KIND_LABEL[kind] || 'kindBug')
+      const heading = actionName
+        ? t(WORKFLOW_ACTION_LABELS[actionName] || 'workflowActionTitle') + ' · ' + t(FORM_KIND_LABEL[kind] || 'kindBug') + ' #' + id
+        : (id ? t('formEditTitle') : t('formCreateTitle')) + ' ' + t(FORM_KIND_LABEL[kind] || 'kindBug')
       const header = h('div', { className: 'ztw-modal-head' },
         h('div', { className: 'ztw-modalsymbol' }, h(Icon, { name: FORM_KIND_ICON[kind] || 'bug', size: 20 })),
-        h('div', { className: 'ztw-modalheadcopy' }, h('h2', { className: 'ztw-modaltitle' }, heading), h('p', { className: 'ztw-hint' }, t('formFieldsHint'))),
+        h('div', { className: 'ztw-modalheadcopy' }, h('h2', { className: 'ztw-modaltitle' }, heading), h('p', { className: 'ztw-hint' }, actionName ? t('workflowActionHint') : t('formFieldsHint'))),
         h('button', { type: 'button', className: 'ztw-iconbtn ztw-modalclose', 'aria-label': t('close'), disabled: busy, onClick: () => { if (!busy) onClose() } }, h(Icon, { name: 'close', size: 16 })))
 
       const fields = schema ? schema.fields : []
-      const primary = fields.filter((f) => (f.required && !(Array.isArray(f.choices) && f.choices.length === 0)) || f.type === 'textarea' || CORE_FORM_FIELDS.has(baseFieldName(f.name)))
-      const rest = fields.filter((f) => !primary.includes(f))
+      const primary = actionName ? fields : fields.filter((f) => (f.required && !(Array.isArray(f.choices) && f.choices.length === 0)) || f.type === 'textarea' || CORE_FORM_FIELDS.has(baseFieldName(f.name)))
+      const rest = actionName ? [] : fields.filter((f) => !primary.includes(f))
       const body = []
       if (error) body.push(h('div', { key: 'formError', className: 'ztw-alert ztw-alert-error', role: 'alert' }, h(Icon, { name: 'alert', size: 16 }), h('span', null, error)))
       if (needsExec) {
@@ -1220,6 +1250,11 @@ window.__ModuleLoader__.load({
         setFormCtx(null)
         setSceneNotice(savedMsg)
         setNotice(savedMsg)
+        if (result && result.mode === 'action') {
+          await reloadDetail()
+          setTick((n) => n + 1)
+          return
+        }
         if (result && result.mode === 'edit' && detail) {
           await reloadDetail()
           setTick((n) => n + 1)
@@ -1306,8 +1341,8 @@ window.__ModuleLoader__.load({
       const dialogLayers = [
         createMenu ? h(CreateMenu, { key: 'create-menu', t, permissions, permissionError, onClose: () => setCreateMenu(false), onPick: (kind) => pickCreate(kind) }) : null,
         workspaceOpen ? h(WorkspaceDialog, { key: 'workspace', t, onClose: () => setWorkspaceOpen(false), onCreate: (kind, ctx) => pickCreate(kind, ctx) }) : null,
-        formCtx ? h(FormDialog, { key: 'form:' + formCtx.kind + ':' + (formCtx.id || 'new') + ':' + (formCtx.productId || ''), t,
-          kind: formCtx.kind, id: formCtx.id, productId: formCtx.productId, executionId: formCtx.executionId,
+        formCtx ? h(FormDialog, { key: 'form:' + formCtx.kind + ':' + (formCtx.id || 'new') + ':' + (formCtx.productId || '') + ':' + (formCtx.action || ''), t,
+          kind: formCtx.kind, id: formCtx.id, productId: formCtx.productId, executionId: formCtx.executionId, action: formCtx.action,
           onClose: () => setFormCtx(null), onSaved: (result) => { void handleFormSaved(result) } }) : null,
       ].filter(Boolean)
 
@@ -1328,6 +1363,7 @@ window.__ModuleLoader__.load({
         t, detail, notice,
         onBack: () => { setDetail(null); setNotice(''); setActionDialog(null); setActionError(''); setDetailError('') },
         onAction: (name) => { setActionError(''); setActionDialog(name) },
+        onWorkflowAction: (name) => { setActionError(''); setActionDialog(null); setFormCtx({ kind: detail.item.kind, id: detail.item.id, action: name }) },
         actionDialog, actionBusy, actionError,
         onCloseAction: () => { if (!actionBusy) setActionDialog(null) },
         onSubmitAction: (payload) => { void runAction(payload) },
