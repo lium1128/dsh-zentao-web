@@ -35,7 +35,7 @@ window.__ModuleLoader__.load({
       dUpdated: '最后更新', dDeadline: '截止', dProduct: '产品', dType: '类型', dSeverity: '严重度', dPriority: '优先级',
       description: '描述', history: '最近动态', actions: '操作', noDescription: '（没有描述）', noHistory: '还没有动态',
       actComment: '备注', actAssign: '指派', actAssignee: '接收人', actResolve: '解决', actClose: '关闭', actActivate: '重新激活',
-      actConfirm: '确认', actReview: '评审', actChange: '变更', actStart: '开始', actFinish: '完成', actPause: '暂停', actRestart: '继续', actCancel: '取消',
+      actConfirm: '确认', actReview: '评审', actChange: '变更', actStart: '开始', actFinish: '完成', actPause: '暂停', actRestart: '继续', actCancel: '取消', actRecordEstimate: '记录工时',
       workflowActionTitle: '流程动作', workflowActionHint: '字段来自禅道当前动作表单，提交前请确认。',
       commentPh: '写一条备注…', assignToPh: '接收人账号（如 zhangsan）', senderComment: '备注（可选）', commentContent: '备注内容',
       resolution: '解决方案', resolvedBuild: '解决版本', duplicateBug: '重复 Bug 号', date: '解决日期',
@@ -84,7 +84,7 @@ window.__ModuleLoader__.load({
       dUpdated: 'Last updated', dDeadline: 'Deadline', dProduct: 'Product', dType: 'Type', dSeverity: 'Severity', dPriority: 'Priority',
       description: 'Description', history: 'Recent activity', actions: 'Actions', noDescription: '(no description)', noHistory: 'No activity yet',
       actComment: 'Comment', actAssign: 'Assign', actAssignee: 'Assignee', actResolve: 'Resolve', actClose: 'Close', actActivate: 'Reactivate',
-      actConfirm: 'Confirm', actReview: 'Review', actChange: 'Change', actStart: 'Start', actFinish: 'Finish', actPause: 'Pause', actRestart: 'Restart', actCancel: 'Cancel',
+      actConfirm: 'Confirm', actReview: 'Review', actChange: 'Change', actStart: 'Start', actFinish: 'Finish', actPause: 'Pause', actRestart: 'Restart', actCancel: 'Cancel', actRecordEstimate: 'Log effort',
       workflowActionTitle: 'Workflow action', workflowActionHint: 'Fields come from the live ZenTao action form. Check before submitting.',
       commentPh: 'Write a comment…', assignToPh: 'Assignee account (e.g. zhangsan)', senderComment: 'Comment (optional)', commentContent: 'Comment',
       resolution: 'Resolution', resolvedBuild: 'Resolved build', duplicateBug: 'Duplicate bug ID', date: 'Resolved date',
@@ -233,13 +233,13 @@ window.__ModuleLoader__.load({
     const QUICK_ACTIONS_BY_KIND = { bug: ['comment', 'assign', 'resolve'], story: ['comment', 'assign'], task: ['comment', 'assign'] }
     const WORKFLOW_ACTION_LABELS = {
       confirm: 'actConfirm', confirmBug: 'actConfirm', review: 'actReview', change: 'actChange',
-      start: 'actStart', finish: 'actFinish', pause: 'actPause', restart: 'actRestart', cancel: 'actCancel',
+      start: 'actStart', finish: 'actFinish', pause: 'actPause', restart: 'actRestart', cancel: 'actCancel', recordEstimate: 'actRecordEstimate',
       close: 'actClose', activate: 'actActivate',
     }
     const WORKFLOW_ACTION_NAMES_BY_KIND = {
       bug: ['confirm', 'confirmBug'],
       story: ['review', 'change', 'close', 'activate'],
-      task: ['start', 'finish', 'pause', 'restart', 'cancel', 'close', 'activate'],
+      task: ['start', 'finish', 'pause', 'restart', 'cancel', 'close', 'activate', 'recordEstimate'],
     }
     const CREATE_PERMISSION_KEY = { bug: 'bugCreate', story: 'storyCreate', task: 'taskCreate', feedback: 'feedbackCreate', product: 'productCreate', project: 'projectCreate' }
     function canUseCapability(capabilities, action) {

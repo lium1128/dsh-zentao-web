@@ -99,3 +99,47 @@ test('loadActionForm rejects actions the current detail toolbar did not offer or
   await assert.rejects(() => loadActionForm(session, { kind: 'task', id: '7', action: 'delete' }), (error) => error.code === 'zentao/bad-request')
   await assert.rejects(() => loadActionForm(session, { kind: 'task', id: 'abc', action: 'start' }), (error) => error.code === 'zentao/bad-request')
 })
+
+test('task recordEstimate keeps indexed effort fields and readable labels', async () => {
+  const detail = "<div class='main-actions'><a class='btn' href='/zentao/task-recordEstimate-7.html'>记录工时</a></div>"
+  const form = [
+    "<form id='recordForm' method='post'>",
+    "<input type='hidden' name='id[1]' value='1'>",
+    "<table><tbody><tr>",
+    "<td><input name='dates[1]' value='2026-12-27'></td>",
+    "<td><input name='consumed[1]' value=''></td>",
+    "<td><input name='left[1]' value=''></td>",
+    "<td><textarea name='work[1]'></textarea></td>",
+    "</tr></tbody></table></form>",
+  ].join('\n')
+  let posted = null
+  const session = {
+    site: { origin: 'https://zentao.test', webRoot: '/zentao', baseUrl: 'https://zentao.test/zentao' },
+    url(path) { return /^https?:/.test(path) ? path : 'https://zentao.test/zentao' + (path.startsWith('/') ? path : '/' + path) },
+    async raw(path, opts = {}) {
+      if (path === '/task-view-7.html') return new Response(detail, { status: 200 })
+      if (path === 'https://zentao.test/zentao/task-recordEstimate-7.html' && (opts.method || 'GET') === 'GET') return new Response(form, { status: 200 })
+      if (path === 'https://zentao.test/zentao/task-recordEstimate-7.html' && opts.method === 'POST') {
+        posted = opts.form
+        return new Response(JSON.stringify({ result: 'success' }), { status: 200, headers: { 'content-type': 'application/json' } })
+      }
+      return new Response('not found', { status: 404 })
+    },
+  }
+  const loaded = await loadActionForm(session, { kind: 'task', id: '7', action: 'recordEstimate' })
+  assert.equal(loaded.schema.label, '记录工时')
+  assert.deepEqual(loaded.schema.fields.map((field) => field.name), ['dates[1]', 'consumed[1]', 'left[1]', 'work[1]'])
+  assert.equal(loaded.schema.fields[0].label, '日期')
+  assert.equal(loaded.schema.fields[2].label, '剩余工时')
+  assert.equal(loaded.schema.fields[3].label, '工作内容')
+  const result = await saveActionForm(session, {
+    kind: 'task', id: '7', action: 'recordEstimate',
+    values: { 'dates[1]': '2026-12-27', 'consumed[1]': '1.5', 'left[1]': '2', 'work[1]': '实现流程动作' },
+  })
+  assert.equal(posted.get('id[1]'), '1')
+  assert.equal(posted.get('dates[1]'), '2026-12-27')
+  assert.equal(posted.get('consumed[1]'), '1.5')
+  assert.equal(posted.get('work[1]'), '实现流程动作')
+  assert.equal(result.mode, 'action')
+  assert.equal(result.action, 'recordEstimate')
+})

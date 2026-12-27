@@ -1,6 +1,6 @@
 {
   "name": "dsh-zentao-web",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "description": "ZenTao web-session toolkit for DSH, Codex, WorkBuddy and any MCP/CLI agent: sign in like the ZenTao web UI, list, read, create and edit bugs/stories/tasks, upload attachments, and comment, assign, resolve, close or reactivate them.",
   "license": "MIT",
   "type": "module",
