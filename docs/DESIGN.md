@@ -4,14 +4,14 @@
 
 ## 为什么走网页会话
 
-禅道不同版本（本机 `biz13.0`）的 REST v2 能力不一致：`POST /api.php/v2/users/login` 能登录，但 `/my/bugs`、`/my/tasks`、`/users/me` 都是 403。禅道自己的 Web UI 用的是 cookie 会话 + `*-browse` / `my-work-*` 等 JSON 端点，这些端点在旧版本一样存在。
+禅道不同版本的 REST v2 能力不一致：`POST /api.php/v2/users/login` 能登录，但 `/my/bugs`、`/my/tasks`、`/users/me` 都是 403。禅道自己的 Web UI 用的是 cookie 会话 + `*-browse` / `my-work-*` 等 JSON 端点。biz13.0 与 11.2 的入口/字段有差异，v0.8.0 用协议探测和回退兼容两代（见「版本兼容层」）。
 
 登录流程：
 
 1. `GET {webRoot}/user-login.html` 拿 `zentaosid`，并从页面内嵌 JS 的 `"webRoot":"/biz/"` 得到真实子路径；
-2. `GET {webRoot}/user-refreshRandom.html` → verifyRand（必须纯数字）；
+2. `GET {webRoot}/user-refreshRandom.html` → verifyRand（13.x 纯数字）；11.x 回退读取登录页 hidden `verifyRand`；
 3. `POST {webRoot}/user-login.html`：`account`、`password=md5(md5(pw)+verifyRand)`、`passwordStrength=1`、`referer=/`、`verifyRand`、`keepLogin=1`、`captcha=`；
-4. 用 cookie jar 保留 `zentaosid`、`za`、`zp` 等会话 cookie。
+4. 用 cookie jar 保留 `zentaosid`、`za`、`zp` 等会话 cookie。13.x 以 JSON `result=success` 判成功，11.x 以 HTML `parent.location=...index.html` 或 `za`/`zp` cookie 且无 alert 判成功。
 
 ## 接口
 
@@ -30,13 +30,13 @@
 
 ## 模块
 
-- `lib/web.mjs` — 无依赖；`resolveSite` 用任意入口 URL 都行（origin 或 /biz 或深层链接）
-- `lib/work.mjs` — 归一化 list 项与详情（`stripHtml`）、我的贡献范围、受限关键词搜索
+- `lib/web.mjs` — 无依赖；`resolveSite` 用任意入口 URL 都行（origin 或 /biz 或深层链接）；登录协议探测与 11.x verifyRand 回退
+- `lib/work.mjs` — 归一化 list 项与详情（`stripHtml`）、我的贡献范围、受限关键词搜索，11.x 列表回退与 `productTitle` 兼容
 - `lib/overview.mjs` — 概览：聚合四个原生桶、去重、逾期/到期/高优、优先队列与采样标记
 - `lib/actions.mjs` — 参数校验 + 五个原生动作 POST，统一响应判定
-- `lib/forms.mjs` — 动态表单读取（create/edit）、字段白名单、保存与 multipart 上传
-- `lib/workspace.mjs` — 产品/项目 dtable 列表、六类创建权限探测（5 分钟缓存）与单侧读取失败降级
-- `lib/capabilities.mjs` — 详情工具栏与备注表单解析出的逐条能力（2 分钟缓存、失效、失败降级）
+- `lib/forms.mjs` — 动态表单读取（create/edit）、主表单候选评分、字段白名单、保存与 multipart 上传
+- `lib/workspace.mjs` — 产品/项目 dtable 或 11.x 旧表列表、六类创建权限探测（5 分钟缓存）与单侧读取失败降级
+- `lib/capabilities.mjs` — 13.x toolbar / 11.x `.main-actions` 与备注表单解析出的逐条能力（2 分钟缓存、失效、失败降级）
 - `lib/engine.mjs` — 会话缓存 key=baseUrl|account|password；session-expired 自动重登一次；账号变更后 reset 会话与站点缓存
 - `lib/store.mjs` — 多账号配置（0600 原子写）、旧单账号配置迁移、账号增删改切换与密码回退
 - `index.js` — DSH Host 路由 `/api/zentao-web/{state,settings,accounts/save,accounts/switch,accounts/delete,test,overview,list,detail,act,form,save,workspace,permissions}` + 三个工具
@@ -178,7 +178,33 @@ loadWorkspace 并发请求 /product-all.html 与 /project-browse.html，取 zui-
 
 - `test/store.test.mjs` 覆盖 legacy 迁移、identity 去重、增改切换删除、重复/缺密码/不存在校验、旧 saveConfig 兼容、并发串行写、0600 权限与密码回退顺序。
 - JSDOM 预览的账号管理器流程：3 个演示账号 → 切到测试账号（新建入口变为缺陷/任务/产品）→ 新增临时账号（4 行、当前为临时账号）→ 删除当前临时账号（自动切到相邻账号）→ 编辑当前账号名称；`accounts/*`、`test`、permissions 重新读取均有断言，控制台错误为 0。
-- 只做了离线存储、Host 路由/状态与 JSDOM 预览验证；没有在真实禅道上切换多个账号或验证不同真实账号的权限差异。
+- 只做了离线存储、Host 路由/状态与 JSDOM 预览验证；没有在真实禅道的多个账号间验证切换或权限差异。
+
+## 版本兼容层（v0.8.0）
+
+### 策略
+
+- 不比较版本号硬编码开关：先用 13.x 的现代路径，按响应的 `user-deny`、非 JSON 或结构缺失再回退；登录的 `WebSession.protocol` 标记当前会话为 `modern` 或 `legacy`，后续列表与工作区优先用对应路径。
+- `WebSession.login` 保存登录页 HTML：若 `/user-refreshRandom.html` 不是纯数字，就用 `verifyRandFromHtml` 读取 hidden `verifyRand`；POST 成功后，13.x JSON `result=success` 记为 `modern`，11.x 的 `parent.location='...index.html'` 或 `za`/`zp` cookie（且无 alert）记为 `legacy`。
+- `getJson` 把 HTTP 200 的 `user-deny` JS 跳转或 `body.load` 归一为 `zentao/forbidden`，避免把权限拒绝误报成「非 JSON」。
+
+### 列表、能力与工作区
+
+- 11.x 没有 `my-work-*` / `my-contribute-*`：`listMyWork` 回退到 `/my-{kind}-{filter}-id_desc-0-{pageSize}-{page}.json`（比 13.x 少一层 offset）。只对 `forbidden`、`unexpected-response`、`not-found` 回退；总数取 `data.pager.recTotal`，行字段 `productTitle` 回退到 `productName`。
+- 11.x 没有 `toolbar-item`：`parseLegacyToolbar` 在 `.main-actions` 区域内读 `<a>` 的 href，方法名取 `?m=&f=` 的 `f` 或 `{module}-{method}-{id}.html` 的 `{method}`；跳过 `id=back` 与 `disabled`。`loadItemCapabilities` 把新旧两种按钮名字合并去重，备注仍以 `action-comment-*.html` 的表单探测为准。
+- 11.x 产品页有 `productList` 普通表，项目页用 `/project-all.html` 的 `projectList` 表。`parseLegacyProducts` / `parseLegacyProjects` 从 `data-id` 取 id、名字取单元格链接、统计取列索引；项目状态取 `status-*` class（排除 `status-project`），进度取 `aria-valuenow` 或百分比文本，total 取排序链接里的 recTotal；没有旧表时保留原来的 `unexpected-response`。项目 url 用旧表链接生成 `/project-view-{id}.html`。
+- `probePermissions` 不变：11.x 无 feedback 模块的 PHP fatal 页没有表单，所以 feedbackCreate 为 false；11.x `/project-browse.html` 会 302，旧路径直接取 `/project-all.html`。
+
+### 表单候选
+
+- 11.x bug 创建页同时有 `formSettingForm`（自定义字段弹窗）和无 action 的 `dataform`；原 `extract` 看 action 里含 `/bug-` 先命中弹窗。现在按候选打分：控件数量为基础分，`id=dataform` 与 `main-form` 各 +40，action 含 `/{kind}-` 且非 custom +20，`custom-ajax`/`formSettingForm` −100，search 表单 −30，取最高分。单表单 fixture 不受影响。
+
+### 验证与边界
+
+- `test/legacy.test.mjs` 10 项覆盖 verifyRand 回退、两种登录成功判定、user-deny 归一、旧列表路径与字段、旧工具栏、旧工作区表与权限、dataform 选择；全量 `node --test` 56 项（55 通过、1 项 live 默认 skip）。
+- 真实 11.2 只读联调（另用 `protocol=legacy` 的登录会话）：story reviewBy 5 条、story #6 详情及空能力、产品/项目旧表（total 17 / 10、当前页各 10 行）、六类权限仅 bugCreate=true、bug 创建页 18 字段并选到 dataform，均已核对。
+- DSH 宿主重载 v0.8.0 后，用 `zentao_web_list` / `zentao_web_get` 对 11.2 当前账号复验成功（reviewBy 5 条、bug assignedTo 0、story #6 可读且能力为空）；未执行写操作。
+- 尚未在该 11.2 实例执行新建、编辑、评论、指派等真实写操作；只有 biz13.0 与 11.2 两个真实实例的验证证据，未逐一覆盖全部历史版本。未知页面结构会明确报错或退化为无能力，不会猜权限。
 
 ## 设计参考
 

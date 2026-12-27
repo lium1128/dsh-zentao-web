@@ -2,7 +2,7 @@
 
 一套核心，多个宿主：**DSH 插件**（面板 + 3 个 Agent 工具）、**MCP server**（Codex、WorkBuddy 等）、**CLI**（任意能跑命令行的 agent 或脚本）。
 
-它不用禅道 REST v2，而是走**禅道自己的网页会话**：从登录页读取 `webRoot`（能自动识别 `/biz` 这类子路径），用 verifyRand 登录、cookie 会话，再调用禅道 Web UI 的 JSON 接口。正是这条路在 **禅道 biz13.0** 上实测可用，而 REST v2 的 `/my/*` 会 403。
+它不用禅道 REST v2，而是走**禅道自己的网页会话**：从登录页读取 `webRoot`（能自动识别 `/biz`、`/zentao` 这类子路径），按版本选择 verifyRand 登录方式，用 cookie 会话，再调用禅道 Web UI 的 JSON 接口。这条路线已在 **禅道 biz13.0 与 11.2** 上实测可用，而 REST v2 的 `/my/*` 会 403。
 
 ## 界面
 
@@ -34,7 +34,8 @@
 
 | 能力 | 说明 |
 | --- | --- |
-| 登录 | 禅道地址可只填域名；自动识别 webRoot；`md5(md5(pw)+verifyRand)` 网页登录 |
+| 登录 | 禅道地址可只填域名；自动识别 webRoot；13.x 走 AJAX verifyRand，11.x 回退登录页 hidden `verifyRand`，均为 `md5(md5(pw)+verifyRand)` 网页登录 |
+| 版本兼容 | 按响应探测并在 13.x / 11.x 协议间回退：登录、`my-*` 列表、详情 `.main-actions` 工具栏、旧式产品/项目表与动态表单 |
 | 我的工作 | 禅道 13「我的地盘」的原生范围：缺陷/任务只有指派给我（assignedTo）；需求是指派给我（assignedTo）与待我评审（reviewBy） |
 | 已完成 | 「我的贡献」中的完成类范围（`scope=contribute`）：缺陷 `resolvedBy` / `closedBy`、需求 `closedBy` / `reviewedBy`、任务 `finishedBy` / `closedBy` |
 | 搜索 | 按标题关键词或编号（如 `#12345`）搜索该类型的「我的工作 + 我的贡献」；每个范围最多扫描 500 条，界面显示已扫描/总数/是否截断 |
@@ -49,6 +50,10 @@
 | 权限 | 不按角色入口；启动时探测六类创建页，列表/详情按该条目的服务端工具栏（hasPriv + 状态）与备注表单探测结果渲染操作，无可用操作时明确提示 |
 | 确认 | UI 弹窗确认；Agent 工具必须 `user_confirmed=true` 才执行 |
 | 多宿主 | DSH 面板 + 工具；MCP stdio server；CLI |
+
+### ZenTao 版本兼容（v0.8.0）
+
+插件不复用固定版本号判断界面结构，而是按禅道返回的页面自动选择协议：13.x 的 `user-refreshRandom.html` 数字 verifyRand、`my-work-*` 列表、`toolbar-item` 工具栏、`zui-create-dtable` 工作区与带 `action` 的 `dataform`；11.x 的登录页 hidden `verifyRand` 与 HTML 跳转登录结果、`my-<kind>-<filter>-...json` 列表（`productTitle`）、详情 `.main-actions` 链接、`/project-all.html` 的 `productList` / `projectList` 普通表，以及没有 `action` 属性的旧式 `dataform`。协议标记在当前会话内缓存；未识别的页面结构会明确报错，不静默返回错误数据。当前只在 **biz13.0 与 11.2** 两个真实实例上验证，不代表已逐一覆盖禅道全部历史版本。
 
 ## 安装
 
@@ -124,9 +129,9 @@ node bin/zentao-web.mjs activate 12345 --builds trunk --comment "问题复现"
 
 - 还没有：提交评审、评审结果、变更、转发、删除、批量操作、「派发 Agent」工作流；`zentao_web_act` 仍只有 comment/assign/resolve/close/activate 五个动作。面板的创建、编辑和上传走自己的 Host 路由，不经过这三个 Agent 工具。
 - 动态表单不执行禅道页面的 JS：依赖脚本联动的字段/选项（如项目、执行选择）初始为空时会退化为文本输入，由禅道服务端校验；没有前端条件显示联动。
-- 工作区只读取产品/项目列默认的第一页（当前实例各 18 条），暂不翻页或搜索；单侧列表读取失败时保留另一侧并显示警告。
-- 逐条能力会在列表请求带 `withCapabilities` 时，对当前页每条记录并发请求详情 HTML 与备注表单（最多 5 并发，2 分钟缓存）；单个失败只隐藏该条操作。能力依赖解析禅道渲染后的 HTML 工具栏，升级后结构变化会退化为「无可用操作」。
-- 真实账号对 story/task/project/product 的创建被禅道 `user-deny` 拒绝；bug 与 feedback 的新建表单能读取，但真实提交、编辑与附件上传未在禅道执行，只有离线解析/保存测试和 JSDOM 预览覆盖。
+- 工作区只读取产品/项目列默认的第一页，暂不翻页或搜索；单侧列表读取失败时保留另一侧并显示警告。
+- 逐条能力会在列表请求带 `withCapabilities` 时，对当前页每条记录并发请求详情 HTML 与备注表单（最多 5 并发，2 分钟缓存）；单个失败只隐藏该条操作。能力解析同时识别 13.x 的 `toolbar-item` 与 11.x 的 `.main-actions` 链接；遇到未识别的页面结构会退化为「无可用操作」。
+- biz13.0 的真实账号对 story/task/project/product 的创建被禅道 `user-deny` 拒绝；bug 与 feedback 的新建表单能读取。真实提交、编辑与附件上传未在禅道执行，只有离线解析/保存测试和 JSDOM 预览覆盖。
 - 数据口径：`work` 是禅道 13「我的地盘」原生桶（缺陷/任务的 assignedTo，需求的 assignedTo + reviewBy）；`contribute` 是「我的贡献」的完成类范围（见上）。旧版会静默回退全量的 `my-work-*-openedBy/assignedBy/resolvedBy` 已被移除。
 - 搜索是受限的标题/编号筛选，不是禅道全文搜索：不支持搜索正文、评论或附件；每个范围最多扫描 500 条（每页 100 条，并发扫描该类型的 work + contribute 全部范围），结果按最近编辑时间倒序；超出时 `search.truncated` 为 true。
 - 概览每桶最多加载 300 条，未全载时界面会标注为样本统计。
@@ -145,13 +150,13 @@ ZENTAO_WEB_CONNECTION_TEST=1 node --test test/live.test.mjs   # 可选：对真�
 
 目录：
 
-- `lib/web.mjs` — 网页会话客户端（cookie、登录、webRoot 探测）
-- `lib/work.mjs` — 「我的地盘」原生桶、我的贡献、搜索与详情
+- `lib/web.mjs` — 网页会话客户端（cookie、登录、webRoot 探测、11.x / 13.x 登录协议回退）
+- `lib/work.mjs` — 「我的地盘」原生桶、我的贡献、搜索与详情（含 11.x 列表路径回退与字段兼容）
 - `lib/overview.mjs` — 个人工作概览：四桶聚合、去重、风险排序、采样标记
 - `lib/actions.mjs` — comment/assign/resolve/close/activate 五个写操作与响应判定
-- `lib/forms.mjs` — 解析禅道真实创建/编辑表单，字段白名单保存与 multipart 上传
-- `lib/workspace.mjs` — 产品/项目 dtable 列表与六类创建权限探测
-- `lib/capabilities.mjs` — 从详情工具栏与备注表单解析逐条权限能力（缓存、失效、失败降级）
+- `lib/forms.mjs` — 解析禅道真实创建/编辑表单，按候选评分选取主表单，字段白名单保存与 multipart 上传
+- `lib/workspace.mjs` — 产品/项目 dtable 或 11.x 旧表列表与六类创建权限探测
+- `lib/capabilities.mjs` — 从详情工具栏（13.x `toolbar-item` / 11.x `.main-actions`）与备注表单解析逐条权限能力（缓存、失效、失败降级）
 - `lib/engine.mjs` — 会话缓存、重试、统一入口
 - `lib/store.mjs` — `~/.zentao-web/config.json` 的多账号存储、旧配置迁移、串行原子写（0600）与密码回退
 - `lib/tool-defs.mjs` — DSH 与 MCP 共用的工具 schema
@@ -161,11 +166,11 @@ ZENTAO_WEB_CONNECTION_TEST=1 node --test test/live.test.mjs   # 可选：对真�
 
 ## 验证记录
 
-环境：DSH 0.3.0-rc.5、Node v24.15.0、禅道 biz13.0（网页会话接口）。
+环境：DSH 0.3.0-rc.5、Node v24.15.0、禅道 biz13.0 与 11.2（网页会话接口）。
 
 已通过：
 
-- `node --test`：46 项（45 通过、0 失败、1 项 live 默认 skip）。
+- `node --test`：56 项（55 通过、0 失败、1 项 live 默认 skip）。
 - 真实禅道只读联调：网页登录、`story reviewBy`、`bug assignedTo`、详情调通；概览四桶聚合可运行（当前账号四桶均为 0 条）；旧 `my-work` 桶由引擎明确拒绝为 `zentao/bad-request`。
 - 已完成与搜索（真实禅道只读）：缺陷「由我解决」343 条、按编号 92482 搜索命中 1 条（扫描 343 条）；当时账号下需求「由我关闭」与任务「由我完成」为 0 条。
 - 真实禅道写：在已关闭 Bug #75084 上添加一条测试备注，回读详情确认历史里出现该备注；该次返回的 `parent.location.reload` 片段已纳入成功判定并有单元测试。
@@ -178,6 +183,9 @@ ZENTAO_WEB_CONNECTION_TEST=1 node --test test/live.test.mjs   # 可选：对真�
 - 权限驱动（v0.6.0）：4 项 capabilities 单测覆盖工具栏解析、2 分钟缓存/失效、user-login/user-deny 处理、列表并发附加与单条失败降级；工作区用例已更新为六类创建权限探测。真实只读探测当前账号 bugCreate/feedbackCreate=true，story/task/project/productCreate=false；bug 详情工具栏解析出 assignTo/edit/activate 等（随状态变化）并结合评论表单探测。
 - 多账号管理（v0.7.0）：`test/store.test.mjs` 6 项覆盖旧配置迁移、identity 去重、增改切换删除、校验失败不改动已保存选择、旧 `saveConfig` 兼容、并发串行写、0600 与密码回退顺序；`test/accounts-route.test.mjs` 3 项覆盖 `state` 不返回密码、账号路由的保存/切换/删除与状态同步、重复账号 409、未知 id 404。
 - 账号管理预览：3 个演示账号 → 切到测试账号后新建入口变为缺陷/任务/产品 → 新增临时账号 → 删除当前账号自动切到相邻账号 → 编辑当前账号名称；`accounts/*` 与权限重新读取有断言，控制台错误 0。
+- 版本兼容（v0.8.0）：`test/legacy.test.mjs` 10 项覆盖 11.x hidden verifyRand 与 HTML 登录回退、13.x 登录回归、user-deny 归一为 forbidden、旧 `my-*` 列表路径/字段与回退、旧 `.main-actions` 工具栏、产品/项目旧表与权限探测、11.x `dataform` 表单选择。全量 `node --test` 为 56 项（55 通过、1 项 live 默认 skip）。
+- 真实禅道 11.2 只读联调：登录得到 `protocol=legacy`；`story reviewBy` 当前页 5 条且 `productTitle` 映射为产品名；story #6 详情与能力探测；`/product-all.html` 与 `/project-all.html` 得到产品 total 17 / 项目 total 10（当前页各 10 行）；六类创建权限中只有 `bugCreate=true`；bug 创建页正确选到 `dataform` 并解析 18 个字段。该实例未执行真实写操作。
+- DSH 宿主重载（v0.8.0）：`plugin_manager` 禁用/启用 `dsh-zentao-web` 均返回 `applied`；随后 `zentao_web_list` 对 11.2 当前账号的 `story reviewBy` 返回 total 5、5 条数据且 `productName` 正常，`bug assignedTo` 返回 total 0；`zentao_web_get` story #6 成功并返回空能力（`actions: []`、`comment: false`）。
 
 尚未验证：
 
@@ -186,6 +194,7 @@ ZENTAO_WEB_CONNECTION_TEST=1 node --test test/live.test.mjs   # 可选：对真�
 - DSH 宿主内的最终视觉确认尚未做：截图来自 JSDOM 独立渲染 + 无头 Chrome 的演示数据，请在 DSH 里打开「观止」查看真实数据效果。
 - `permissions` 与 `list.withCapabilities` 新 Host 路由只有离线测试与 JSDOM 预览覆盖，尚未经 DSH 认证链路对真实禅道验证。
 - 多账号的账号切换与跨账号权限隔离只在临时配置、Host 路由单测与 JSDOM 预览验证，尚未在真实禅道的多个账号间切换；`plugin_manager` 重载后应在面板设置里确认已保存账号列表与切换效果。
+- ZenTao 11.2 只做了只读路径实测；新建、编辑、备注/指派/解决等写操作没有在 11.2 真实执行。除 11.2 与 13.0 外，其他历史版本没有真实实例验证。
 
 ## License
 
