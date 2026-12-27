@@ -21,7 +21,7 @@ test('contribution filters validate and use the my-contribute list endpoint', as
   const result = await listMyWork(session, { kind: 'bug', filter: 'resolvedBy', scope: 'contribute', page: 2, pageSize: 10 })
   assert.equal(result.scope, 'contribute')
   assert.equal(result.items[0].id, '3')
-  assert.match(calls[0].path, /^\/my-contribute-bug-resolvedBy-0-id_desc-0-10-2\.json$/)
+  assert.match(calls[0].path, /^\/my-contribute-bug-resolvedBy-0-lastEditedDate_desc-0-10-2\.json$/)
   assert.match(calls[0].referer, /my-contribute-bug\.html$/)
   await assert.rejects(() => listMyWork(session, { kind: 'bug', filter: 'assignedTo', scope: 'bogus' }), (error) => error.code === 'zentao/bad-request')
   await assert.rejects(() => listMyWork(session, { kind: 'bug', filter: 'resolvedBy' }), (error) => error.code === 'zentao/bad-request')
@@ -33,7 +33,7 @@ function searchSession(rowsByScope) {
     site: { baseUrl: 'http://x/biz' },
     async getJson(path) {
       calls.push(path)
-      const match = path.match(/^\/my-(work|contribute)-bug-(\w+)-0-id_desc-0-(\d+)-(\d+)\.json$/)
+      const match = path.match(/^\/my-(work|contribute)-bug-(\w+)-0-lastEditedDate_desc-0-(\d+)-(\d+)\.json$/)
       assert.ok(match, 'unexpected path ' + path)
       const all = rowsByScope[match[1] + ':' + match[2]] ?? []
       const size = Number(match[3]); const page = Number(match[4])

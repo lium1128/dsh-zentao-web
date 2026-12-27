@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { md5Hex, webRootFromHtml, normalizeBaseInput, CookieJar, isLoginRedirect } from '../lib/web.mjs'
 import { decodeData, normalizeItem, stripHtml, normalizeUsers } from '../lib/work.mjs'
 import { validateActArgs, TOOL_DEFS } from '../lib/tool-defs.mjs'
@@ -49,6 +50,13 @@ test('normalizeItem keeps the fields the UI reads', () => {
   assert.equal(item.kind, 'bug')
   assert.equal(item.severity, 3)
   assert.equal(item.url, 'http://x/biz/bug-view-5.html')
+})
+
+test('form selects render the parser-provided label, never only the numeric value', () => {
+  const source = readFileSync(new URL('../client/client.js', import.meta.url), 'utf8')
+  assert.match(source, /choice\.label \?\? choice\.text/)
+  assert.doesNotMatch(source, /choice\.text \|\| String\(choice\.value\)/)
+  assert.match(source, /choiceText\(choice\)\)\)/)
 })
 
 test('stripHtml turns block tags and breaks into newlines', () => {

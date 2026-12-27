@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { listMyWork, filtersForKind } from '../lib/work.mjs'
+import { listMyWork, filtersForKind, compareNewestFirst } from '../lib/work.mjs'
 import { summarizeOverview, collectOverview, overviewDay, isOverdue, isDueSoon } from '../lib/overview.mjs'
 
 test('native my-work filters are per kind (story reviewBy, others assignedTo only)', async () => {
@@ -27,7 +27,31 @@ test('native my-work filters are per kind (story reviewBy, others assignedTo onl
   }
   const result = await listMyWork(accepted, { kind: 'story', filter: 'reviewBy', pageSize: 10 })
   assert.equal(result.filter, 'reviewBy')
-  assert.match(paths[0], /my-work-story-reviewBy-0-id_desc-0-10-1\.json$/)
+  assert.match(paths[0], /my-work-story-reviewBy-0-lastEditedDate_desc-0-10-1\.json$/)
+})
+
+test('list rows sort by displayed activity time newest-first even if a server response is out of order', async () => {
+  const rows = [
+    { id: 2, title: '二', lastEditedDate: '2019-08-03 14:33:00' },
+    { id: 5, title: '五', lastEditedDate: '2019-08-03 14:16:22' },
+    { id: 4, title: '四', lastEditedDate: '2019-08-03 14:33:20' },
+    { id: 3, title: '三', lastEditedDate: '2019-11-26 14:23:31' },
+    { id: 6, title: '六', lastEditedDate: '2019-11-26 14:23:04' },
+  ]
+  const paths = []
+  const session = {
+    site: { baseUrl: 'http://x/biz' },
+    async getJson(path) {
+      paths.push(path)
+      return { status: 'success', data: JSON.stringify({ pager: { recTotal: 5, pageID: 1, pageTotal: 1 }, stories: rows, users: {} }) }
+    },
+  }
+  const list = await listMyWork(session, { kind: 'story', filter: 'reviewBy', page: 1, pageSize: 20 })
+  assert.match(paths[0], /lastEditedDate_desc/)
+  assert.deepEqual(list.items.map((item) => item.id), ['3', '6', '4', '2', '5'])
+  assert.deepEqual(rows.slice().sort(compareNewestFirst).map((row) => String(row.id)), ['3', '6', '4', '2', '5'])
+  const missingUpdated = [{ id: '1', openedDate: '2026-01-01 10:00:00' }, { id: '2', lastEditedDate: '' }]
+  assert.equal(missingUpdated.slice().sort(compareNewestFirst)[0].id, '1', 'falls back to opened date instead of the empty update date')
 })
 
 test('summarizeOverview dedupes, excludes finished rows and ranks the focus queue', () => {

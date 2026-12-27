@@ -17,8 +17,8 @@
 
 | 用途 | 请求 |
 | --- | --- |
-| 我的工作列表 | `GET {webRoot}/my-work-{kind}-{filter}-0-id_desc-0-{pageSize}-{page}.json` |
-| 我的贡献（已完成）列表 | `GET {webRoot}/my-contribute-{kind}-{filter}-0-id_desc-0-{pageSize}-{page}.json` |
+| 我的工作列表 | `GET {webRoot}/my-work-{kind}-{filter}-0-lastEditedDate_desc-0-{pageSize}-{page}.json` |
+| 我的贡献（已完成）列表 | `GET {webRoot}/my-contribute-{kind}-{filter}-0-lastEditedDate_desc-0-{pageSize}-{page}.json` |
 | 详情 | `GET {webRoot}/{kind}-view-{id}.json` |
 | 备注 | `POST {webRoot}/action-comment-{kind}-{id}.html`，`actioncomment`、`comment`、`uid` |
 | 指派 | `POST {webRoot}/{kind}-assignTo-{id}.html`（任务为 `task-assignTo-{executionId}-{id}.html`） |
@@ -28,10 +28,12 @@
 
 写入的 `uid` 是任意 13 位 hex（CSRF 辅助字段，和 ZenPilot 的做法一致）。响应判成功：2xx 且 JSON `result/status=success`，或带 `locate`；`fail/failed/error` 一律视为失败（禅道业务失败常以 HTTP 200 返回）。401 / 302→user-login 视为会话失效（`zentao/session-expired`），engine 会强制重登一次再重试。
 
+列表按 `lastEditedDate_desc` 向禅道请求（`id_desc` 是旧的默认值）；`listMyWork` 回包后还以 `compareNewestFirst` 排序一次，避免某版本忽略 orderBy。`listActivityTime` 依次取 `lastEditedDate`、`openedDate`、`assignedDate`、`resolvedDate`，同时用 id 倒序打破平局。`searchMyWork` 用同一个比较器。
+
 ## 模块
 
 - `lib/web.mjs` — 无依赖；`resolveSite` 用任意入口 URL 都行（origin 或 /biz 或深层链接）；登录协议探测与 11.x verifyRand 回退
-- `lib/work.mjs` — 归一化 list 项与详情（`stripHtml`）、我的贡献范围、受限关键词搜索，11.x 列表回退与 `productTitle` 兼容
+- `lib/work.mjs` — 归一化 list 项与详情（`stripHtml`）、我的贡献范围、受限关键词搜索、11.x 列表回退与 `productTitle` 兼容、最新时间倒序比较器
 - `lib/overview.mjs` — 概览：聚合四个原生桶、去重、逾期/到期/高优、优先队列与采样标记
 - `lib/actions.mjs` — 参数校验 + 五个原生动作 POST，统一响应判定
 - `lib/forms.mjs` — 动态表单读取（create/edit）、主表单候选评分、字段白名单、保存与 multipart 上传
@@ -110,7 +112,7 @@ loadWorkspace 并发请求 /product-all.html 与 /project-browse.html，取 zui-
 ### 客户端体验
 
 - 「新建」菜单按 permissions 隐藏明确无权的类型（权限未读到时只显示加载/错误，不闪现菜单）；任务在无 executionId 上下文时先要求输入执行 ID 再加载表单。
-- 表单主区展示必填项 + 核心字段 + 文本域，其余进「更多字段 (N)」的 details；有 choices 的用 select/多选，条目多时退为 input 提示；boolean 为复选框；文件区域支持点击与拖拽，列出文件名/大小/移除按钮。提交前提示缺失必填项，提交后关闭弹窗、显示「已保存到禅道 · #编号」提示并按类型刷新列表/详情/工作区。
+- 表单主区展示必填项 + 核心字段 + 文本域，其余进「更多字段 (N)」的 details；有 choices 的用 select/多选，选项文本取后端 `choice.label`（兼容旧 `text`），不直接显示 `value`；条目多时退为 input 提示；boolean 为复选框；文件区域支持点击与拖拽，列出文件名/大小/移除按钮。提交前提示缺失必填项，提交后关闭弹窗、显示「已保存到禅道 · #编号」提示并按类型刷新列表/详情/工作区。
 - 产品/项目工作区弹窗以卡片展示摘要与操作（提需求、提 Bug、外链）；产品/项目的新建按钮与产品卡的提需求/提 Bug 都按 permissions 过滤；权限说明常显。v0.8.1 起不再为无创建权限堆叠「无权新建产品/项目」警告——入口已隐藏，说明已覆盖，只保留列表读取失败的 warning。
 - 附件内容和输入只在本机与配置的禅道站点之间传输；表单 schema 与保存响应不写进 localStorage。
 - 响应式：新建菜单 3→2 列，工作区/动态表单在 760px 容器或视口断点折为 1 列。
@@ -190,7 +192,7 @@ loadWorkspace 并发请求 /product-all.html 与 /project-browse.html，取 zui-
 
 ### 列表、能力与工作区
 
-- 11.x 没有 `my-work-*` / `my-contribute-*`：`listMyWork` 回退到 `/my-{kind}-{filter}-id_desc-0-{pageSize}-{page}.json`（比 13.x 少一层 offset）。只对 `forbidden`、`unexpected-response`、`not-found` 回退；总数取 `data.pager.recTotal`，行字段 `productTitle` 回退到 `productName`。
+- 11.x 没有 `my-work-*` / `my-contribute-*`：`listMyWork` 回退到 `/my-{kind}-{filter}-lastEditedDate_desc-0-{pageSize}-{page}.json`（比 13.x 少一层 offset）。只对 `forbidden`、`unexpected-response`、`not-found` 回退；总数取 `data.pager.recTotal`，行字段 `productTitle` 回退到 `productName`。
 - 11.x 没有 `toolbar-item`：`parseLegacyToolbar` 在 `.main-actions` 区域内读 `<a>` 的 href，方法名取 `?m=&f=` 的 `f` 或 `{module}-{method}-{id}.html` 的 `{method}`；跳过 `id=back` 与 `disabled`。`loadItemCapabilities` 把新旧两种按钮名字合并去重，备注仍以 `action-comment-*.html` 的表单探测为准。
 - 11.x 产品页有 `productList` 普通表，项目页用 `/project-all.html` 的 `projectList` 表。`parseLegacyProducts` / `parseLegacyProjects` 从 `data-id` 取 id、名字取单元格链接、统计取列索引；项目状态取 `status-*` class（排除 `status-project`），进度取 `aria-valuenow` 或百分比文本，total 取排序链接里的 recTotal；没有旧表时保留原来的 `unexpected-response`。项目 url 用旧表链接生成 `/project-view-{id}.html`。
 - `probePermissions` 不变：11.x 无 feedback 模块的 PHP fatal 页没有表单，所以 feedbackCreate 为 false；11.x `/project-browse.html` 会 302，旧路径直接取 `/project-all.html`。
@@ -201,10 +203,15 @@ loadWorkspace 并发请求 /product-all.html 与 /project-browse.html，取 zui-
 
 ### 验证与边界
 
-- `test/legacy.test.mjs` 10 项覆盖 verifyRand 回退、两种登录成功判定、user-deny 归一、旧列表路径与字段、旧工具栏、旧工作区表与权限、dataform 选择；全量 `node --test` 56 项（55 通过、1 项 live 默认 skip）。
+- `test/legacy.test.mjs` 10 项覆盖 verifyRand 回退、两种登录成功判定、user-deny 归一、旧列表路径与字段、旧工具栏、旧工作区表与权限、dataform 选择；全量 `node --test` 58 项（57 通过、1 项 live 默认 skip）。
 - 真实 11.2 只读联调（另用 `protocol=legacy` 的登录会话）：story reviewBy 5 条、story #6 详情及空能力、产品/项目旧表（total 17 / 10、当前页各 10 行）、六类权限仅 bugCreate=true、bug 创建页 18 字段并选到 dataform，均已核对。
 - DSH 宿主重载 v0.8.0 后，用 `zentao_web_list` / `zentao_web_get` 对 11.2 当前账号复验成功（reviewBy 5 条、bug assignedTo 0、story #6 可读且能力为空）；未执行写操作。
 - 尚未在该 11.2 实例执行新建、编辑、评论、指派等真实写操作；只有 biz13.0 与 11.2 两个真实实例的验证证据，未逐一覆盖全部历史版本。未知页面结构会明确报错或退化为无能力，不会猜权限。
+
+## 列表时间顺序与选项 label（v0.8.2）
+
+- 列表请求的 orderBy 从 `id_desc` 改为 `lastEditedDate_desc`，`listMyWork` 归一化后再用 `compareNewestFirst` 排一次；`searchMyWork` 复用同一比较器。真实 11.2 的 `story reviewBy` 返回顺序由旧的 6/5/4/3/2 变为 `3 → 6 → 4 → 2 → 5`（`lastEditedDate` 从新到旧）。旧的 `openedDate_desc` 等参数实测不生效，只能用 ZenTao 支持的 `lastEditedDate_desc`。
+- 表单后端 choices 一直是 `{ value, label }`（来自 option 文本或 picker `item.label`），但 v0.8.1 客户端的 FormField 只读 `choice.text`，导致页面所有下拉框退回显示 `value`（如 0、12、17）。v0.8.2 的 `choiceText` 优先 `choice.label`、兼容旧 `text`；普通 select 和多选共用它；预览 mock 从 `text` 改为 `label`，并断言「代码错误」「资产安全管理系统」等名称。
 
 ## 设计参考
 

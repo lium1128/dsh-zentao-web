@@ -863,6 +863,10 @@ window.__ModuleLoader__.load({
       const id = 'ztw-form-' + kind + '-' + index
       const label = f.label || f.name
       const choices = Array.isArray(f.choices) ? f.choices : []
+      const choiceText = (choice) => {
+        const text = choice ? (choice.label ?? choice.text) : null
+        return text == null || String(text).trim() === '' ? String(choice?.value ?? '') : String(text)
+      }
       const wide = f.type === 'textarea' || f.type === 'multi' || f.type === 'boxgroup' || ['title', 'steps', 'desc', 'content'].includes(f.name)
       const set = (next) => onChange(f.name, next)
       const req = f.required ? h('span', { className: 'ztw-required', title: t('formReq') }, ' *') : null
@@ -878,13 +882,13 @@ window.__ModuleLoader__.load({
         const current = Array.isArray(value) ? value.map(String) : (fieldValueEmpty(value) ? [] : String(value).split(/[,，]/).map((v) => v.trim()).filter(Boolean))
         control = h('select', { id, className: 'ztw-select', multiple: true, size: Math.min(6, Math.max(2, choices.length)), value: current,
           onChange: (event) => set(Array.from(event.target.selectedOptions).map((option) => option.value)) },
-          choices.map((choice) => h('option', { key: String(choice.value), value: String(choice.value) }, choice.text || String(choice.value))))
+          choices.map((choice) => h('option', { key: String(choice.value), value: String(choice.value) }, choiceText(choice))))
       } else if ((f.type === 'multi' || f.type === 'boxgroup') && choices.length > 40) {
         const current = Array.isArray(value) ? value.join(', ') : String(value || '')
         control = h('input', { id, className: 'ztw-input', value: current, placeholder: t('formMultiHint'), onChange: (event) => set(event.target.value) })
       } else if (f.type === 'select' && choices.length > 0) {
         const current = value == null ? '' : String(value)
-        const options = choices.map((choice) => h('option', { key: String(choice.value), value: String(choice.value) }, choice.text || String(choice.value)))
+        const options = choices.map((choice) => h('option', { key: String(choice.value), value: String(choice.value) }, choiceText(choice)))
         if (current && !choices.some((choice) => String(choice.value) === current)) options.unshift(h('option', { key: '__current', value: current }, current))
         options.unshift(h('option', { key: '__empty', value: '' }, '—'))
         control = h('select', { id, className: 'ztw-select', value: current, onChange: (event) => set(event.target.value) }, options)

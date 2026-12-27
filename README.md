@@ -36,15 +36,15 @@
 | --- | --- |
 | 登录 | 禅道地址可只填域名；自动识别 webRoot；13.x 走 AJAX verifyRand，11.x 回退登录页 hidden `verifyRand`，均为 `md5(md5(pw)+verifyRand)` 网页登录 |
 | 版本兼容 | 按响应探测并在 13.x / 11.x 协议间回退：登录、`my-*` 列表、详情 `.main-actions` 工具栏、旧式产品/项目表与动态表单 |
-| 我的工作 | 禅道 13「我的地盘」的原生范围：缺陷/任务只有指派给我（assignedTo）；需求是指派给我（assignedTo）与待我评审（reviewBy） |
-| 已完成 | 「我的贡献」中的完成类范围（`scope=contribute`）：缺陷 `resolvedBy` / `closedBy`、需求 `closedBy` / `reviewedBy`、任务 `finishedBy` / `closedBy` |
-| 搜索 | 按标题关键词或编号（如 `#12345`）搜索该类型的「我的工作 + 我的贡献」；每个范围最多扫描 500 条，界面显示已扫描/总数/是否截断 |
+| 我的工作 | 禅道 13「我的地盘」的原生范围：缺陷/任务只有指派给我（assignedTo）；需求是指派给我（assignedTo）与待我评审（reviewBy）；列表按最后更新时间倒序，最新在前 |
+| 已完成 | 「我的贡献」中的完成类范围（`scope=contribute`）：缺陷 `resolvedBy` / `closedBy`、需求 `closedBy` / `reviewedBy`、任务 `finishedBy` / `closedBy`；同样按最后更新时间倒序 |
+| 搜索 | 按标题关键词或编号（如 `#12345`）搜索该类型的「我的工作 + 我的贡献」；每个范围最多扫描 500 条，界面显示已扫描/总数/是否截断；结果按最后更新时间倒序 |
 | 概览 | 汇总四个原生桶：指派给我、待我评审、已逾期、3 天内到期、高优 P1–P2；按 逾期 → 优先级 → 截止日 排出优先队列（最多 12 条） |
 | 详情 | 描述、状态、负责人、时间、最近 40 条动态（actions） |
 | 写 | 备注（bug/story/task）、指派、解决 Bug、关闭 Bug、重新激活 Bug |
 | 快捷操作 | 列表卡片按该条目的服务端能力直接 备注 / 指派 / 解决（仅显示有权且当前状态可用的动作），`/` 聚焦搜索框 |
 | 工作区 | 右上「产品与项目」列出产品/项目摘要与统计；新建入口和从产品卡提需求/提 Bug 均按权限显示，或外链打开禅道页面 |
-| 新建与编辑 | 右上「新建」菜单只列出禅道允许当前账号新建的类型（缺陷、需求、任务、反馈、产品、项目六类）；详情内可编辑。字段、必填、选项和上传字段从禅道当前表单 HTML 解析 |
+| 新建与编辑 | 右上「新建」菜单只列出禅道允许当前账号新建的类型（缺陷、需求、任务、反馈、产品、项目六类）；详情内可编辑。字段、必填、选项和上传字段从禅道当前表单 HTML 解析；下拉选项显示禅道给出的业务名称，而不是数值 ID |
 | 附件 | 表单内可选择或拖放文件，最多 8 个、单文件 ≤20 MB、总量 ≤40 MB；以 multipart 提交给禅道 |
 | 账号管理 | 保存多个禅道账号（显示名称、地址、账号、密码），随时切换、编辑或删除；切换会重置会话缓存，并按当前账号的权限重新读取新建入口、列表与概览 |
 | 权限 | 不按角色入口；启动时探测六类创建页，列表/详情按该条目的服务端工具栏（hasPriv + 状态）与备注表单探测结果渲染操作，无可用操作时明确提示 |
@@ -54,6 +54,11 @@
 ### ZenTao 版本兼容（v0.8.0）
 
 插件不复用固定版本号判断界面结构，而是按禅道返回的页面自动选择协议：13.x 的 `user-refreshRandom.html` 数字 verifyRand、`my-work-*` 列表、`toolbar-item` 工具栏、`zui-create-dtable` 工作区与带 `action` 的 `dataform`；11.x 的登录页 hidden `verifyRand` 与 HTML 跳转登录结果、`my-<kind>-<filter>-...json` 列表（`productTitle`）、详情 `.main-actions` 链接、`/project-all.html` 的 `productList` / `projectList` 普通表，以及没有 `action` 属性的旧式 `dataform`。协议标记在当前会话内缓存；未识别的页面结构会明确报错，不静默返回错误数据。当前只在 **biz13.0 与 11.2** 两个真实实例上验证，不代表已逐一覆盖禅道全部历史版本。
+
+### 列表排序与选项名称（v0.8.2）
+
+- 「我的工作」「我的贡献」列表请求排序改为 `lastEditedDate_desc`；回包后再按 `lastEditedDate`（缺失时退回 `openedDate` / `assignedDate` 等）降序排一次，同时间按 id 倒序，分页也按此顺序。搜索沿用同一比较器。
+- 修复下拉框只读取 `choice.text` 而忽略后端 `choice.label` 的问题：普通 select 与多选都显示禅道选项名称，不再出现 0、12、17 之类的裸 ID。JSDOM 预览也改用真实 `label` 契约并断言选项文本。
 
 ## 安装
 
@@ -151,7 +156,7 @@ ZENTAO_WEB_CONNECTION_TEST=1 node --test test/live.test.mjs   # 可选：对真�
 目录：
 
 - `lib/web.mjs` — 网页会话客户端（cookie、登录、webRoot 探测、11.x / 13.x 登录协议回退）
-- `lib/work.mjs` — 「我的地盘」原生桶、我的贡献、搜索与详情（含 11.x 列表路径回退与字段兼容）
+- `lib/work.mjs` — 「我的地盘」原生桶、我的贡献、搜索与详情（含 11.x 列表路径回退、字段兼容与最新时间倒序）
 - `lib/overview.mjs` — 个人工作概览：四桶聚合、去重、风险排序、采样标记
 - `lib/actions.mjs` — comment/assign/resolve/close/activate 五个写操作与响应判定
 - `lib/forms.mjs` — 解析禅道真实创建/编辑表单，按候选评分选取主表单，字段白名单保存与 multipart 上传
@@ -170,7 +175,7 @@ ZENTAO_WEB_CONNECTION_TEST=1 node --test test/live.test.mjs   # 可选：对真�
 
 已通过：
 
-- `node --test`：56 项（55 通过、0 失败、1 项 live 默认 skip）。
+- `node --test`：58 项（57 通过、0 失败、1 项 live 默认 skip）。
 - 真实禅道只读联调：网页登录、`story reviewBy`、`bug assignedTo`、详情调通；概览四桶聚合可运行（当前账号四桶均为 0 条）；旧 `my-work` 桶由引擎明确拒绝为 `zentao/bad-request`。
 - 已完成与搜索（真实禅道只读）：缺陷「由我解决」343 条、按编号 92482 搜索命中 1 条（扫描 343 条）；当时账号下需求「由我关闭」与任务「由我完成」为 0 条。
 - 真实禅道写：在已关闭 Bug #75084 上添加一条测试备注，回读详情确认历史里出现该备注；该次返回的 `parent.location.reload` 片段已纳入成功判定并有单元测试。
@@ -183,7 +188,9 @@ ZENTAO_WEB_CONNECTION_TEST=1 node --test test/live.test.mjs   # 可选：对真�
 - 权限驱动（v0.6.0）：4 项 capabilities 单测覆盖工具栏解析、2 分钟缓存/失效、user-login/user-deny 处理、列表并发附加与单条失败降级；工作区用例已更新为六类创建权限探测。真实只读探测当前账号 bugCreate/feedbackCreate=true，story/task/project/productCreate=false；bug 详情工具栏解析出 assignTo/edit/activate 等（随状态变化）并结合评论表单探测。
 - 多账号管理（v0.7.0）：`test/store.test.mjs` 6 项覆盖旧配置迁移、identity 去重、增改切换删除、校验失败不改动已保存选择、旧 `saveConfig` 兼容、并发串行写、0600 与密码回退顺序；`test/accounts-route.test.mjs` 3 项覆盖 `state` 不返回密码、账号路由的保存/切换/删除与状态同步、重复账号 409、未知 id 404。
 - 账号管理预览：3 个演示账号 → 切到测试账号后新建入口变为缺陷/任务/产品 → 新增临时账号 → 删除当前账号自动切到相邻账号 → 编辑当前账号名称；`accounts/*` 与权限重新读取有断言，控制台错误 0。
-- 版本兼容（v0.8.0）：`test/legacy.test.mjs` 10 项覆盖 11.x hidden verifyRand 与 HTML 登录回退、13.x 登录回归、user-deny 归一为 forbidden、旧 `my-*` 列表路径/字段与回退、旧 `.main-actions` 工具栏、产品/项目旧表与权限探测、11.x `dataform` 表单选择。全量 `node --test` 为 56 项（55 通过、1 项 live 默认 skip）。
+- 版本兼容（v0.8.0）：`test/legacy.test.mjs` 10 项覆盖 11.x hidden verifyRand 与 HTML 登录回退、13.x 登录回归、user-deny 归一为 forbidden、旧 `my-*` 列表路径/字段与回退、旧 `.main-actions` 工具栏、产品/项目旧表与权限探测、11.x `dataform` 表单选择。
+- 列表排序与选项名称（v0.8.2）：`test/overview.test.mjs` 新增乱序回包按 `lastEditedDate` 排序与缺省日期回退用例；`test/lifecycle.test.mjs` 断言 select/picker 的 choices 带业务 label；`test/unit.test.mjs` 锁定客户端读取 `choice.label`。真实 11.2 的 `story reviewBy` 现按 `lastEditedDate` 返回 `#3 → #6 → #4 → #2 → #5`；JSDOM 预览显示「代码错误」「资产安全管理系统」等选项名，断言通过且控制台错误 0。
+- 全量 `node --test`：58 项（57 通过、1 项 live 默认 skip）。
 - 真实禅道 11.2 只读联调：登录得到 `protocol=legacy`；`story reviewBy` 当前页 5 条且 `productTitle` 映射为产品名；story #6 详情与能力探测；`/product-all.html` 与 `/project-all.html` 得到产品 total 17 / 项目 total 10（当前页各 10 行）；六类创建权限中只有 `bugCreate=true`；bug 创建页正确选到 `dataform` 并解析 18 个字段。该实例未执行真实写操作。
 - DSH 宿主重载（v0.8.0）：`plugin_manager` 禁用/启用 `dsh-zentao-web` 均返回 `applied`；随后 `zentao_web_list` 对 11.2 当前账号的 `story reviewBy` 返回 total 5、5 条数据且 `productName` 正常，`bug assignedTo` 返回 total 0；`zentao_web_get` story #6 成功并返回空能力（`actions: []`、`comment: false`）。
 

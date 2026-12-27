@@ -79,7 +79,7 @@ test('listMyWork uses the 11.x my route and maps productTitle', async () => {
     },
   }
   const list = await listMyWork(session, { kind: 'story', filter: 'reviewBy', page: 1, pageSize: 20 })
-  assert.deepEqual(calls, ['/my-story-reviewBy-id_desc-0-20-1.json'])
+  assert.deepEqual(calls, ['/my-story-reviewBy-lastEditedDate_desc-0-20-1.json'])
   assert.equal(list.total, 1)
   assert.equal(list.items[0].productName, '安妮花APP')
   assert.equal(list.page, 1)
@@ -100,7 +100,7 @@ test('listMyWork falls back to the legacy route when a modern route is denied', 
   const list = await listMyWork(session, { kind: 'bug', filter: 'assignedTo' })
   assert.equal(calls.length, 2)
   assert.match(calls[0], /^\/my-work-/)
-  assert.equal(calls[1], '/my-bug-assignedTo-id_desc-0-20-1.json')
+  assert.equal(calls[1], '/my-bug-assignedTo-lastEditedDate_desc-0-20-1.json')
   assert.equal(list.total, 1)
   assert.equal(list.items[0].id, '1')
 })
