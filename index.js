@@ -5,13 +5,13 @@
  *  - POST routes under /api/zentao-web/* for the Web UI panel;
  *  - three agent tools sharing the same input schemas as the MCP server.
  *
- * The DSH host keeps the password in ctx.credentials (ZENTAO_WEB_PASSWORD).
- * A copy is also written to ~/.zentao-web/config.json (0600) so the CLI and
- * the MCP server can share the same login across agents.
- */
+* The DSH host keeps the password in ctx.credentials (ZENTAO_WEB_PASSWORD).
+* A copy is also written to ~/.zentao-web/config.json (0600) so the CLI and
+* the MCP server can share the same login across agents.
+*/
 import { readFileSync } from 'node:fs'
 import { createEngine } from './lib/engine.mjs'
-import { loadConfig, saveConfig, passwordFromConfig } from './lib/store.mjs'
+import { loadConfig, saveConfig, passwordFromConfig, saveAccount, switchAccount, deleteAccount } from './lib/store.mjs'
 import { TOOL_DEFS, validateActArgs, summarizeList, summarizeDetail, summarizeAction } from './lib/tool-defs.mjs'
 import { renderJson } from './lib/render.mjs'
 import { normalizeBaseInput } from './lib/web.mjs'
@@ -58,25 +58,42 @@ async function resolveEngineConfig(ctx) {
   return {
     baseUrl: config.baseUrl,
     account: config.account,
-    password: hostPassword || passwordFromConfig(config),
+    // Each saved account carries its own password; the host credential and
+    // environment variables remain fallbacks for the active account only.
+    password: config.password || hostPassword || passwordFromConfig(config),
   }
 }
 
-function stateOf(ctx) {
-  const configPromise = loadConfig()
-  const hostPasswordPromise = readHostPassword(ctx)
-  return Promise.all([configPromise, hostPasswordPromise]).then(([config, hostPassword]) => ({
+async function stateOf(ctx) {
+  const [config, hostPassword] = await Promise.all([loadConfig(), readHostPassword(ctx)])
+  const environmentPassword = process.env.ZENTAO_WEB_PASSWORD || process.env.ZENTAO_PASSWORD || ''
+  const fallbackPassword = hostPassword || environmentPassword
+  return {
     version: pkg.version,
     settings: { baseUrl: config.baseUrl, account: config.account },
-    passwordConfigured: Boolean(hostPassword || config.password || process.env.ZENTAO_WEB_PASSWORD || process.env.ZENTAO_PASSWORD),
+    passwordConfigured: Boolean(config.password || fallbackPassword),
+    activeAccountId: config.activeAccountId,
+    accounts: config.accounts.map((account) => ({
+      id: account.id,
+      label: account.label,
+      baseUrl: account.baseUrl,
+      account: account.account,
+      passwordConfigured: Boolean(account.password || (account.id === config.activeAccountId && fallbackPassword)),
+      passwordStored: Boolean(account.password),
+    })),
     configFile: '~/.zentao-web/config.json',
-  }))
+  }
+}
+
+async function rememberActivePassword(ctx, config) {
+  if (config.password) await writeHostPassword(ctx, config.password)
 }
 
 function errorStatus(code) {
   if (code === 'zentao/auth-failed' || code === 'zentao/session-expired') return 401
   if (code === 'zentao/forbidden') return 403
-  if (code === 'zentao/not-found') return 404
+  if (code === 'zentao/not-found' || code === 'zentao/account-not-found') return 404
+  if (code === 'zentao/account-duplicate') return 409
   if (typeof code === 'string' && (code.includes('missing') || code.includes('bad-request') || code.includes('invalid') || code === 'zentao/needs-confirmation')) return 400
   return 500
 }
@@ -132,9 +149,30 @@ function registerRoutes(ctx, engine) {
       const patch = { baseUrl, account }
       if (typeof body.password === 'string' && body.password.length > 0) {
         patch.password = body.password
-        await writeHostPassword(ctx, body.password)
       }
-      await saveConfig(patch)
+      const config = await saveConfig(patch)
+      await rememberActivePassword(ctx, config)
+      engine.reset()
+      return stateOf(ctx)
+    })
+
+    route('accounts/save', async (body) => {
+      const config = await saveAccount(body)
+      await rememberActivePassword(ctx, config)
+      engine.reset()
+      return stateOf(ctx)
+    })
+
+    route('accounts/switch', async (body) => {
+      const config = await switchAccount(body.id)
+      await rememberActivePassword(ctx, config)
+      engine.reset()
+      return stateOf(ctx)
+    })
+
+    route('accounts/delete', async (body) => {
+      const config = await deleteAccount(body.id)
+      await rememberActivePassword(ctx, config)
       engine.reset()
       return stateOf(ctx)
     })

@@ -24,7 +24,11 @@
 
 ![编辑缺陷（演示数据）](docs/screenshots/edit-form.png)
 
-> 以上为 1440px 演示数据。全部 20 张界面图见 [`docs/screenshots/`](docs/screenshots/README.md)，用户提供的参考设计图（已脱敏）见 [`docs/design/`](docs/design/README.md)。面板使用 DSH 宿主设计令牌并保留 fallback，布局用容器查询随宿主宽度自适应，窄于 760px 时统计卡、详情与表单会自动折行。
+![禅道账号管理：保存多个账号并随时切换（演示数据）](docs/screenshots/settings.png)
+
+![切换账号后，新建入口按新账号权限刷新（演示数据）](docs/screenshots/account-permissions.png)
+
+> 以上为 1440px 演示数据。全部 22 张界面图见 [`docs/screenshots/`](docs/screenshots/README.md)，用户提供的参考设计图（已脱敏）见 [`docs/design/`](docs/design/README.md)。面板使用 DSH 宿主设计令牌并保留 fallback，布局用容器查询随宿主宽度自适应，窄于 760px 时统计卡、详情与表单会自动折行。
 
 ## 能力
 
@@ -41,6 +45,7 @@
 | 工作区 | 右上「产品与项目」列出产品/项目摘要与统计；新建入口和从产品卡提需求/提 Bug 均按权限显示，或外链打开禅道页面 |
 | 新建与编辑 | 右上「新建」菜单只列出禅道允许当前账号新建的类型（缺陷、需求、任务、反馈、产品、项目六类）；详情内可编辑。字段、必填、选项和上传字段从禅道当前表单 HTML 解析 |
 | 附件 | 表单内可选择或拖放文件，最多 8 个、单文件 ≤20 MB、总量 ≤40 MB；以 multipart 提交给禅道 |
+| 账号管理 | 保存多个禅道账号（显示名称、地址、账号、密码），随时切换、编辑或删除；切换会重置会话缓存，并按当前账号的权限重新读取新建入口、列表与概览 |
 | 权限 | 不按角色入口；启动时探测六类创建页，列表/详情按该条目的服务端工具栏（hasPriv + 状态）与备注表单探测结果渲染操作，无可用操作时明确提示 |
 | 确认 | UI 弹窗确认；Agent 工具必须 `user_confirmed=true` 才执行 |
 | 多宿主 | DSH 面板 + 工具；MCP stdio server；CLI |
@@ -51,13 +56,13 @@
 
 在 DSH 的 **插件** 页用「添加插件」选择本目录（本地链接安装），或让 DSH Agent 执行 `plugin_manager` 的 `action: install_bundle`、`target` 指向本目录。
 
-装好后：侧边栏出现 **观止** → 打开面板 → 右上 **设置** → 填 **禅道地址** 和 **账号**、**密码** → **保存并测试连接**。默认先到 **概览**：5 张卡显示指派给我、待我评审、已逾期、3 天内到期、高优 P1–P2，下面按「逾期 → 高优 → 更早截止」排优先队列。上方 **概览 / 缺陷 / 需求 / 任务** tabs 可切换；右上角 **新建** 只列出禅道允许当前账号新建的类型，**产品与项目** 打开工作区卡片（新建产品/项目入口同样按权限显示）。
+装好后：侧边栏出现 **观止** → 打开面板 → 右上 **设置** → 在 **禅道账号** 里填 **禅道地址**、**账号**、**密码**（显示名称可选）→ **保存并切换**。可以在已保存账号列表里随时 **切换** / 编辑 / 删除；切换会清空旧会话并按新账号权限重新读取。旧版只有一份账号的 `config.json` 会自动迁移成一个账号。默认先到 **概览**：5 张卡显示指派给我、待我评审、已逾期、3 天内到期、高优 P1–P2，下面按「逾期 → 高优 → 更早截止」排优先队列。上方 **概览 / 缺陷 / 需求 / 任务** tabs 可切换；右上角 **新建** 只列出禅道允许当前账号新建的类型，**产品与项目** 打开工作区卡片（新建产品/项目入口同样按权限显示）。
 
 缺陷 / 需求 / 任务页先列「我的工作」范围胶囊（缺陷/任务：指派给我；需求：指派给我、待我评审），再接「我的贡献」的完成类范围（缺陷：由我解决、由我关闭；需求：由我关闭、我评审过；任务：由我完成、由我关闭）。顶部搜索框支持按标题或编号搜索，也可以按 `/` 聚焦；一次搜索覆盖该类型的「我的工作 + 我的贡献」，并显示扫描进度（每个范围最多 500 条，超出会提示截断）。
 
 列表卡片底部和详情页只显示该条目当前可执行的 **备注 / 指派 / 解决 / 关闭 / 重新激活 / 编辑**。这些能力来自禅道自己渲染的详情工具栏（已按 hasPriv 与条目状态筛选）和备注表单探测；若当前账号没有可用操作，会明确提示。操作弹窗提交即写回，**编辑** 会重新读取真实编辑表单。
 
-界面不按角色划分入口：新建菜单、工作区新建按钮与每条记录的快捷操作，都由当前禅道账号在该处的实际权限决定（退出或换账号后自动刷新）。动态表单主区只展示必填项和核心字段，其余收进 **更多字段**（带数量），支持多选、单选、复选框、富文本/文本域和附件。新建任务需要输入执行 ID（禅道创建任务的第一参数）；提交成功后回到相应列表、详情或工作区，并显示「已保存到禅道 · #编号」提示。新建/编辑最终是否成功以禅道服务端的权限和校验为准。
+界面不按角色划分入口：新建菜单、工作区新建按钮与每条记录的快捷操作，都由当前禅道账号在该处的实际权限决定（切换账号后自动刷新）。动态表单主区只展示必填项和核心字段，其余收进 **更多字段**（带数量），支持多选、单选、复选框、富文本/文本域和附件。新建任务需要输入执行 ID（禅道创建任务的第一参数）；提交成功后回到相应列表、详情或工作区，并显示「已保存到禅道 · #编号」提示。新建/编辑最终是否成功以禅道服务端的权限和校验为准。
 
 ### MCP server（Codex / WorkBuddy）
 
@@ -98,9 +103,11 @@ node bin/zentao-web.mjs activate 12345 --builds trunk --comment "问题复现"
 
 ## 配置与凭据
 
-- 共享配置：`~/.zentao-web/config.json`，权限 `0600`：`{ baseUrl, account, password }`。可用 `ZENTAO_WEB_CONFIG_DIR` 改目录。
-- 密码优先级：DSH 的凭据服务 `ZENTAO_WEB_PASSWORD`（兼容 `ZENTAO_PASSWORD`） → config.json → 环境变量 `ZENTAO_WEB_PASSWORD` / `ZENTAO_PASSWORD`。
-- 在 DSH 设置里保存密码时会写入 `ctx.credentials`，并同步一份到 config.json，方便 CLI / MCP 共用同一个登录。
+- 共享配置：`~/.zentao-web/config.json`，权限 `0600`：`accounts[]` 每项 `{ id, label, baseUrl, account, password }`，`activeAccountId` 是当前账号；顶层 `baseUrl / account / password` 保留为当前账号的镜像，兼容 CLI 与 MCP。可用 `ZENTAO_WEB_CONFIG_DIR` 改目录。
+- 多账号：按「归一化后的禅道地址 + 账号」识别，同一个地址与账号只保存一份。旧版只有顶层 `baseUrl / account / password` 的配置会自动迁移成一个账号，不需要手工改文件。切换、修改或删除账号后立即清空会话与权限缓存，界面重新读取；删除当前账号会自动切到相邻账号，删除最后一个账号则回到空配置。接口不会返回任何账号密码。
+- 密码优先级（当前账号）：config.json 里该账号的 `password` → DSH 的凭据服务 `ZENTAO_WEB_PASSWORD`（兼容 `ZENTAO_PASSWORD`） → 环境变量 `ZENTAO_WEB_PASSWORD` / `ZENTAO_PASSWORD`。DSH 凭据与环境变量只有一个值，仅作为当前账号的回退。
+- 在面板保存或切换账号时，当前账号已存的密码会同步写入 `ctx.credentials`（写入失败不影响 config.json 里的账号使用），方便 CLI / MCP 共用同一个当前登录。
+- DSH 凭据与环境变量只作为当前账号的回退，不按账号分开；各账号的密码各自保存在本机 config.json（0600）。没有跨设备同步。
 - 没有任何数据发往外部：请求只发到你配置的禅道站点。
 
 ## Agent 工具
@@ -146,7 +153,7 @@ ZENTAO_WEB_CONNECTION_TEST=1 node --test test/live.test.mjs   # 可选：对真�
 - `lib/workspace.mjs` — 产品/项目 dtable 列表与六类创建权限探测
 - `lib/capabilities.mjs` — 从详情工具栏与备注表单解析逐条权限能力（缓存、失效、失败降级）
 - `lib/engine.mjs` — 会话缓存、重试、统一入口
-- `lib/store.mjs` — `~/.zentao-web/config.json`
+- `lib/store.mjs` — `~/.zentao-web/config.json` 的多账号存储、旧配置迁移、串行原子写（0600）与密码回退
 - `lib/tool-defs.mjs` — DSH 与 MCP 共用的工具 schema
 - `index.js` — DSH Host（路由 + 工具）
 - `client/client.js` — DSH Web 面板
@@ -158,7 +165,7 @@ ZENTAO_WEB_CONNECTION_TEST=1 node --test test/live.test.mjs   # 可选：对真�
 
 已通过：
 
-- `node --test`：37 项（36 通过、0 失败、1 项 live 默认 skip）。
+- `node --test`：46 项（45 通过、0 失败、1 项 live 默认 skip）。
 - 真实禅道只读联调：网页登录、`story reviewBy`、`bug assignedTo`、详情调通；概览四桶聚合可运行（当前账号四桶均为 0 条）；旧 `my-work` 桶由引擎明确拒绝为 `zentao/bad-request`。
 - 已完成与搜索（真实禅道只读）：缺陷「由我解决」343 条、按编号 92482 搜索命中 1 条（扫描 343 条）；当时账号下需求「由我关闭」与任务「由我完成」为 0 条。
 - 真实禅道写：在已关闭 Bug #75084 上添加一条测试备注，回读详情确认历史里出现该备注；该次返回的 `parent.location.reload` 片段已纳入成功判定并有单元测试。
@@ -169,6 +176,8 @@ ZENTAO_WEB_CONNECTION_TEST=1 node --test test/live.test.mjs   # 可选：对真�
 - 生命周期离线测试（7 项）：用真实禅道保存的 HTML 验证隐藏字段、多选、textarea 尖括号内容、零选项 picker/colorPicker 回退；六类创建路由、user-deny/session-expired/无表单处理；保存字段白名单、URLSearchParams 与 multipart 上传、`labels[]` 文件名清洗、20MB 限制、新 id 提取；dtable 工作区解析、权限探测与 5 分钟缓存。
 - 解析器修复：`interpret()` 保留 `id` / `load` / `locate` / `closeModal` 供新建后定位；`idFromLocate` 按 kind 提取 id，避免把 bug-browse 的 `productID` 误判为新缺陷 id；textarea 解码 HTML 实体后不再二次剥标签。
 - 权限驱动（v0.6.0）：4 项 capabilities 单测覆盖工具栏解析、2 分钟缓存/失效、user-login/user-deny 处理、列表并发附加与单条失败降级；工作区用例已更新为六类创建权限探测。真实只读探测当前账号 bugCreate/feedbackCreate=true，story/task/project/productCreate=false；bug 详情工具栏解析出 assignTo/edit/activate 等（随状态变化）并结合评论表单探测。
+- 多账号管理（v0.7.0）：`test/store.test.mjs` 6 项覆盖旧配置迁移、identity 去重、增改切换删除、校验失败不改动已保存选择、旧 `saveConfig` 兼容、并发串行写、0600 与密码回退顺序；`test/accounts-route.test.mjs` 3 项覆盖 `state` 不返回密码、账号路由的保存/切换/删除与状态同步、重复账号 409、未知 id 404。
+- 账号管理预览：3 个演示账号 → 切到测试账号后新建入口变为缺陷/任务/产品 → 新增临时账号 → 删除当前账号自动切到相邻账号 → 编辑当前账号名称；`accounts/*` 与权限重新读取有断言，控制台错误 0。
 
 尚未验证：
 
@@ -176,6 +185,7 @@ ZENTAO_WEB_CONNECTION_TEST=1 node --test test/live.test.mjs   # 可选：对真�
 - 新建、编辑、上传只在离线测试与 JSDOM 预览中跑通，未在真实禅道提交。`plugin_manager` 重载后应再打开面板确认新 Host 路由。
 - DSH 宿主内的最终视觉确认尚未做：截图来自 JSDOM 独立渲染 + 无头 Chrome 的演示数据，请在 DSH 里打开「观止」查看真实数据效果。
 - `permissions` 与 `list.withCapabilities` 新 Host 路由只有离线测试与 JSDOM 预览覆盖，尚未经 DSH 认证链路对真实禅道验证。
+- 多账号的账号切换与跨账号权限隔离只在临时配置、Host 路由单测与 JSDOM 预览验证，尚未在真实禅道的多个账号间切换；`plugin_manager` 重载后应在面板设置里确认已保存账号列表与切换效果。
 
 ## License
 

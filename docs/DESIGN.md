@@ -37,15 +37,15 @@
 - `lib/forms.mjs` — 动态表单读取（create/edit）、字段白名单、保存与 multipart 上传
 - `lib/workspace.mjs` — 产品/项目 dtable 列表、六类创建权限探测（5 分钟缓存）与单侧读取失败降级
 - `lib/capabilities.mjs` — 详情工具栏与备注表单解析出的逐条能力（2 分钟缓存、失效、失败降级）
-- `lib/engine.mjs` — 会话缓存 key=baseUrl|account|password；session-expired 自动重登一次
-- `lib/store.mjs` — 共享配置（0600 原子写）
-- `index.js` — DSH Host 路由 `/api/zentao-web/{state,settings,test,overview,list,detail,act,form,save,workspace,permissions}` + 三个工具
+- `lib/engine.mjs` — 会话缓存 key=baseUrl|account|password；session-expired 自动重登一次；账号变更后 reset 会话与站点缓存
+- `lib/store.mjs` — 多账号配置（0600 原子写）、旧单账号配置迁移、账号增删改切换与密码回退
+- `index.js` — DSH Host 路由 `/api/zentao-web/{state,settings,accounts/save,accounts/switch,accounts/delete,test,overview,list,detail,act,form,save,workspace,permissions}` + 三个工具
 - `client/client.js` — 主面板 `main` slot + 侧栏 `sidebar.panellist`
 
 ## 面板界面（v0.4.0 基线，v0.5.0 见下）
 
 - 颜色、圆角、阴影都使用宿主的 `--dsw-alias-*` 变量并带 fallback，`--ztw-*` 别名负责映射到设计令牌，因此能跟随 DSH 的浅色/深色主题。
-- 导航：Hero（连接状态 / 账号 / 刷新 / 设置）→ 概览 / 缺陷 / 需求 / 任务 tabs。
+- 导航：Hero（连接状态 / 当前账号 / 刷新 / 设置）→ 概览 / 缺陷 / 需求 / 任务 tabs；设置页（v0.7.0）可保存多个账号并切换。
 - 概览（默认）：5 张统计卡（指派给我、待我评审、已逾期、3 天内到期、高优 P1–P2）→ 优先队列（已逾期 → 优先级 → 截止时间，最多 12 条，来源含「待我评审」徽标）。数据来自 `/api/zentao-web/overview`；按 kind+id 去重，已完成状态不进队列。
 - 列表：类型 tabs → 范围胶囊（我的工作 + 我的贡献完成类）→ 搜索框（`/` 聚焦）→ 分页 → 四张统计卡（当前结果、本页待处理、逾期、P1–P2 高优）→ 条目卡（类型、状态、优先级、严重度、负责人、截止日期）。卡片底部的快捷操作由该条目的 capabilities 决定（v0.6.0；常见为 备注 / 指派 / 解决，已完成条目不再有静态特例）。
 - 搜索：标题或编号搜索，结果顶部显示「我的工作 + 我的贡献 · 已扫描 x / y」，`search.truncated` 时显示提示；搜索结果可继续进入详情。
@@ -151,14 +151,43 @@ loadWorkspace 并发请求 /product-all.html 与 /project-browse.html，取 zui-
 - 当前真实账号只验证了六类创建探测（bug/feedback true）、bug 详情 toolbar（实际为 testing 状态的 92482：assignTo/activate/edit/copy 等）与备注表单可读；没有对权限边界的写操作发真实 POST。
 - 这次改造不动数据范围：列表/搜索/概览仍走 v0.4/v0.5 的禅道原生范围。生命周期的写动作仍只有 comment/assign/resolve/close/activate；评审/变更/转发/删除/批量仍未实现。
 
+## 多账号管理（v0.7.0）
+
+### 存储、迁移与边界
+
+- `~/.zentao-web/config.json`（0600，目录 0700）扩展为 `accounts: [{ id, label, baseUrl, account, password }]` + `activeAccountId`；顶层 `baseUrl / account / password` 继续是当前账号的镜像，CLI、MCP 与旧调用方不用改。
+- 账号 identity 是 `normalizeBaseInput(baseUrl) + '\0' + account`，同一 identity 只保留一份；重复保存返回 `zentao/account-duplicate`（409）。id 默认取 identity 的 sha256 前 16 位并加 `acc_` 前缀，编辑保留 id。
+- `normalizeConfig` 把只有顶层三字段的旧配置在内存中迁移成一个账号并稳定 `activeAccountId`，下一次写入才落成新 schema。旧 `saveConfig` 仍按 identity upsert，缺省沿用已有/当前密码并激活该账号，因此现有 `zentao-web config` 也能新增或切换账号。
+- `saveAccount` 新建必须带密码，编辑空密码保留已存密码；`switchAccount` 只切换 active；`deleteAccount` 删除 active 时按被删位置夹取相邻账号，删空则回到空配置。写入沿用进程内 Promise 串行化、临时文件 rename、chmod 0600，并发保存不会丢账号。
+- 全局 DSH credential / 环境变量只有一个密码值，只作为当前账号没有已存密码时的回退，不按账号分份。账号各自密码只在本机 config.json；没有跨设备同步。
+
+### Host 路由与切换
+
+- `POST /api/zentao-web/state` 新增 `activeAccountId` 与 `accounts[]`（id/label/baseUrl/account/passwordConfigured/passwordStored），保留 `settings` 与 `passwordConfigured` 兼容旧客户端。
+- 新增 `accounts/save`（`id?`, `label?`, `baseUrl`, `account`, `password?`, `activate?`）、`accounts/switch`（`id`）、`accounts/delete`（`id`）。保存/切换/删除后都调用 `engine.reset()` 清掉会话与站点/权限缓存，再返回最新 state；`zentao/account-not-found` 映射 404，`zentao/account-duplicate` 映射 409。
+- 凭据优先级（当前账号）：账号自己的 config 密码 → DSH `ZENTAO_WEB_PASSWORD` → 环境变量。保存当前账号或切换成功后，已存密码会同步写入 `ctx.credentials`，供 CLI / MCP 复用同一 active 账号；写 credential 失败不影响 config 里的账号使用。
+- 切换账号沿用设置保存的状态重置：detail/list/overview/permissions/tick 全部清空，list 与 overview 依赖整个 boot，permissions effect 增加 `activeAccountId` 依赖——不会沿用上一个账号的列表、权限或逐条能力。
+
+### 账号管理界面
+
+- 原单账号 SettingsForm 改为两栏管理器：左列已保存账号（显示名称或 account、账号 · host、当前 badge、切换/编辑/删除），右列添加或编辑表单（显示名称可选、禅道地址、账号、密码）。新账号与无已存密码的编辑必须填密码；删除需二次确认，删除当前账号提示会自动切换。
+- 新增和编辑非当前账号的主按钮是「保存并切换」，编辑当前账号是「保存修改」。切换后自动请求 `test` 显示连接测试结果，但测试失败不回滚切换（与设置保存一致）。顶部 hero 显示当前账号的 host · account。
+- 权限入口没有变成按账号配置的独立前端授权：切换只换会话身份；六类创建权限与逐条 capabilities 仍由禅道的页面响应重新探测，规则同 v0.6.0。
+
+### 验证
+
+- `test/store.test.mjs` 覆盖 legacy 迁移、identity 去重、增改切换删除、重复/缺密码/不存在校验、旧 saveConfig 兼容、并发串行写、0600 权限与密码回退顺序。
+- JSDOM 预览的账号管理器流程：3 个演示账号 → 切到测试账号（新建入口变为缺陷/任务/产品）→ 新增临时账号（4 行、当前为临时账号）→ 删除当前临时账号（自动切到相邻账号）→ 编辑当前账号名称；`accounts/*`、`test`、permissions 重新读取均有断言，控制台错误为 0。
+- 只做了离线存储、Host 路由/状态与 JSDOM 预览验证；没有在真实禅道上切换多个账号或验证不同真实账号的权限差异。
+
 ## 设计参考
 
 - 用户提供的 ZenPilot「禅道领航」工作台设计图（1910×985）可作为设计来源，但原图包含内网地址和用户名，不能入库。脱敏版保存在 `docs/design/reference-zenpilot.png`（敏感区域以不透明色块覆盖），保留要点见 `docs/design/README.md`。
 - 采纳：顶部 KPI 卡、类型 tab + 范围胶囊、`/` 搜索、列表行内快捷操作、主从式详情、逾期/高优/截断状态提示。图标全部是内联 SVG，未引入第三方图标或字体资源；所有颜色均映射 DSH 设计令牌并带 fallback。
-- 全部 20 张演示截图见 `docs/screenshots/README.md`。
+- 全部 22 张演示截图见 `docs/screenshots/README.md`。
 
 ## 安全
 
-- 密码只存在 `~/.zentao-web/config.json`（0600，目录 0700）与 DSH credentials（`ZENTAO_WEB_PASSWORD`），日志与工具输出里不打印。
+- 密码只存在 `~/.zentao-web/config.json`（0600，目录 0700）与 DSH credentials（`ZENTAO_WEB_PASSWORD`），日志与工具输出里不打印；`state` 只暴露 `passwordConfigured` / `passwordStored` 布尔值，不返回密码。
 - 写操作：UI 有确认对话框；Agent 工具要求 `user_confirmed===true`，否则 `zentao/needs-confirmation`。
 - 请求只发往用户填写的禅道站点；没有遥测。
