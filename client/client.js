@@ -55,7 +55,7 @@ window.__ModuleLoader__.load({
       statOverdue: '本页逾期', statOverdueSub: '已过截止时间', statHigh: '本页高优', statHighSub: 'P1 – P2',
       overdue: '已逾期', updatedAt: '更新于', deadline: '截止', owner: '负责人', viewInZenTao: '在禅道中打开',
       typeCodeBug: 'BUG', typeCodeStory: 'STORY', typeCodeTask: 'TASK', retry: '重试', filterAria: '筛选范围', kindAria: '单据类型',
-      pageFilterAll: '全部', pageFilterOpen: '未完成', pageFilterDone: '已结束', pageFilterHigh: '高优', pageFilterEmpty: '当前页没有符合筛选条件的条目。',
+      pageFilterAll: '全部', pageFilterOpen: '未完成', pageFilterDone: '已结束', pageFilterHigh: '高优', pageFilterEmpty: '当前页没有符合筛选条件的条目。', batchSelected: '已选', batchActionPrefix: '批量', selectAll: '全选本页', clearSelection: '清空选择', batchDone: '批量操作完成',
     }
 
     const en = {
@@ -105,7 +105,7 @@ window.__ModuleLoader__.load({
       statOverdue: 'Overdue on this page', statOverdueSub: 'Past the deadline', statHigh: 'High priority here', statHighSub: 'P1 – P2',
       overdue: 'Overdue', updatedAt: 'Updated', deadline: 'Deadline', owner: 'Owner', viewInZenTao: 'Open in ZenTao',
       typeCodeBug: 'BUG', typeCodeStory: 'STORY', typeCodeTask: 'TASK', retry: 'Retry', filterAria: 'Filter scope', kindAria: 'Item type',
-      pageFilterAll: 'All', pageFilterOpen: 'Open', pageFilterDone: 'Finished', pageFilterHigh: 'High priority', pageFilterEmpty: 'No items on this page match this filter.',
+      pageFilterAll: 'All', pageFilterOpen: 'Open', pageFilterDone: 'Finished', pageFilterHigh: 'High priority', pageFilterEmpty: 'No items on this page match this filter.', batchSelected: 'Selected', batchActionPrefix: 'Batch', selectAll: 'Select page', clearSelection: 'Clear selection', batchDone: 'Batch action finished',
     }
 
     Object.assign(zh, {
@@ -484,7 +484,7 @@ window.__ModuleLoader__.load({
     }
 
     function ItemCard(props) {
-      const { t, item, users, onOpen, onQuickAction } = props
+      const { t, item, users, onOpen, onQuickAction, selected, onToggleSelect } = props
       const meta = KIND_META[item.kind] || KIND_META.bug
       const assignee = displayName(users, item.assignedTo)
       const overdue = isOverdue(item)
@@ -507,6 +507,8 @@ window.__ModuleLoader__.load({
       ]
       return h('div', { role: 'button', tabIndex: 0, className: 'ztw-item ztw-kind-' + item.kind, onClick: () => onOpen(item),
         onKeyDown: (event) => { if (event.target !== event.currentTarget) return; if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onOpen(item) } } },
+        onToggleSelect ? h('input', { type: 'checkbox', className: 'ztw-item-check', checked: Boolean(selected), 'aria-label': t('batchSelected') + ' #' + item.id,
+          onClick: (event) => event.stopPropagation(), onChange: () => onToggleSelect(item) }) : null,
         h('span', { className: 'ztw-item-icon' }, h(Icon, { name: meta.icon, size: 19 })),
         h('span', { className: 'ztw-item-main' },
           h('span', { className: 'ztw-item-head' }, head),
@@ -739,10 +741,10 @@ window.__ModuleLoader__.load({
         h('div', { className: 'ztw-modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': label },
           h('div', { className: 'ztw-modal-head' },
             h('div', { className: 'ztw-modalsymbol' }, h(Icon, { name: actionIcon, size: 20 })),
-            h('div', { className: 'ztw-modalheadcopy' }, h('h2', { className: 'ztw-modaltitle' }, label + ' · ' + kindLabel + ' #' + item.id)),
+            h('div', { className: 'ztw-modalheadcopy' }, h('h2', { className: 'ztw-modaltitle' }, label + ' · ' + kindLabel + (props.batchCount ? ' ×' + props.batchCount : ' #' + item.id))),
             h('button', { type: 'button', className: 'ztw-iconbtn ztw-modalclose', 'aria-label': t('close'), disabled: busy, onClick: props.onCancel }, h(Icon, { name: 'close', size: 16 }))),
           h('div', { className: 'ztw-modalbody' },
-            h('div', { className: 'ztw-modalitem' }, item.title),
+            h('div', { className: 'ztw-modalitem' }, props.batchCount ? t('batchSelected') + ' ' + props.batchCount + ' · ' + item.title : item.title),
             h('div', { className: 'ztw-alert ztw-alert-warn' }, h(Icon, { name: 'alert', size: 16 }), h('span', null, t('confirmHint'))),
             ...fields),
           error ? h('div', { className: 'ztw-alert ztw-alert-error', role: 'alert', style: { marginTop: 12 } }, h(Icon, { name: 'alert', size: 16 }), h('span', null, error)) : null,
@@ -1196,6 +1198,10 @@ window.__ModuleLoader__.load({
       const [searchQuery, setSearchQuery] = useState('')
       const [page, setPage] = useState(1)
       const [pageFilter, setPageFilter] = useState('all')
+      const [selected, setSelected] = useState(new Set())
+      const [batchAction, setBatchAction] = useState(null)
+      const [batchBusy, setBatchBusy] = useState(false)
+      const [batchError, setBatchError] = useState('')
       const [list, setList] = useState(null)
       const [loading, setLoading] = useState(false)
       const [listError, setListError] = useState('')
@@ -1218,7 +1224,7 @@ window.__ModuleLoader__.load({
       const [tick, setTick] = useState(0)
       const searchRef = useRef(null)
 
-      useEffect(() => { setPageFilter('all') }, [kind, filter, searchQuery, page])
+      useEffect(() => { setPageFilter('all'); setSelected(new Set()); setBatchAction(null); setBatchError('') }, [kind, filter, searchQuery, page])
 
       const errorText = (error) => (error && error.code ? '[' + error.code + '] ' : '') + (error && error.message ? error.message : String(error || t('unknownError')))
 
@@ -1485,9 +1491,39 @@ window.__ModuleLoader__.load({
         if (pageFilter === 'high') return !FINISHED.has(item.status) && hasNumber(item.pri) && Number(item.pri) <= 2
         return true
       })
+      const allSelected = filteredItems.length > 0 && filteredItems.every((item) => selected.has(item.kind + ':' + item.id))
       const pageFilters = kind !== 'overview' && list && unfilteredItems.length ? h('div', { className: 'ztw-filters', role: 'group', 'aria-label': t('filterAria') },
         PAGE_FILTERS.map(([value, key]) => h('button', { key: 'page-filter-' + value, type: 'button', className: 'ztw-chipbtn',
-          'aria-pressed': pageFilter === value, onClick: () => setPageFilter(value) }, t(key)))) : null
+          'aria-pressed': pageFilter === value, onClick: () => { setPageFilter(value); setSelected(new Set()); setBatchError('') } }, t(key))),
+        h('button', { key: 'page-select-all', type: 'button', className: 'ztw-linkbtn', 'aria-pressed': allSelected,
+          onClick: () => { setBatchError(''); setSelected(allSelected ? new Set() : new Set(filteredItems.map((item) => item.kind + ':' + item.id))) } },
+        t(allSelected ? 'clearSelection' : 'selectAll'))) : null
+      const selectedItems = filteredItems.filter((item) => selected.has(item.kind + ':' + item.id))
+      const batchCandidates = kind === 'bug' ? ['comment', 'assign', 'resolve', 'close', 'activate'] : ['comment', 'assign']
+      const batchActions = selectedItems.length ? batchCandidates.filter((action) => selectedItems.every((item) => canUseCapability(item.capabilities, action))) : []
+      const batchLabel = { comment: 'actComment', assign: 'actAssign', resolve: 'actResolve', close: 'actClose', activate: 'actActivate' }
+      const batchBar = selectedItems.length ? h('div', { className: 'ztw-alert ztw-alert-info', role: 'status', style: { display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' } },
+        h('span', null, t('batchSelected') + ' ' + selectedItems.length),
+        batchActions.map((action) => h(Btn, { key: 'batch-' + action, onClick: () => { setBatchError(''); setBatchAction(action) } }, t('batchActionPrefix') + ' ' + t(batchLabel[action]))),
+        h('button', { type: 'button', className: 'ztw-linkbtn', onClick: () => setSelected(new Set()) }, t('clearSelection'))) : null
+
+      const runBatchAction = async (payload) => {
+        const items = selectedItems.slice()
+        if (!items.length) return
+        setBatchBusy(true); setBatchError('')
+        let done = 0; let firstError = null
+        for (const item of items) {
+          const next = { ...payload, id: item.id }
+          if (payload.action === 'assign' && item.kind === 'story') next.status = item.status
+          if (payload.action === 'assign' && item.kind === 'task') next.executionId = item.executionId
+          try { await api('act', next); done += 1 } catch (error) { firstError = error; break }
+        }
+        setBatchBusy(false)
+        if (done) {
+          setSelected(new Set()); setBatchAction(null); setTick((n) => n + 1)
+          setSceneNotice(t('batchDone') + ' ' + done + '/' + items.length + (firstError ? ' · ' + errorText(firstError) : ''))
+        } else if (firstError) setBatchError(errorText(firstError))
+      }
 
       const content = []
       if (detailError) content.push(h('div', { key: 'detailError', className: 'ztw-alert ztw-alert-error', role: 'alert' }, h(Icon, { name: 'alert', size: 16 }), h('span', null, t('loadFailed') + ': ' + detailError)))
@@ -1496,7 +1532,8 @@ window.__ModuleLoader__.load({
       else if (list && list.items.length === 0) content.push(h(EmptyState, { key: 'empty', t, onRefresh: () => setTick((n) => n + 1) }))
       else if (list && filteredItems.length) content.push(h('div', { key: 'list', className: 'ztw-list' }, filteredItems.map((item) =>
         h(ItemCard, { key: item.kind + ':' + item.id, t, item, users: list.users || [], onOpen: (it) => { void openDetail(it) },
-          onQuickAction: (it, action) => { void openDetail(it, action) } }))))
+          onQuickAction: (it, action) => { void openDetail(it, action) },
+          selected: selected.has(item.kind + ':' + item.id), onToggleSelect: (it) => setSelected((prev) => { const next = new Set(prev); const key = it.kind + ':' + it.id; if (next.has(key)) next.delete(key); else next.add(key); return next }) }))))
       if (list && unfilteredItems.length && !filteredItems.length) content.push(h('p', { key: 'page-filter-empty', className: 'ztw-muted' }, t('pageFilterEmpty')))
 
       const searchInfo = list && list.search ? h('div', { key: 'searchInfo', className: 'ztw-searchmeta', role: 'status' },
@@ -1504,7 +1541,10 @@ window.__ModuleLoader__.load({
         h('span', null, t('searchMeta') + ' “' + list.search.query + '” · ' + t('searchAcross') + ' · ' + t('searchScanned') + ' ' + list.search.scanned + ' / ' + list.search.totalInScope),
         list.search.truncated ? h('span', { className: 'ztw-searchwarn' }, t('searchTruncated')) : null) : null
 
-      return frame(toolbar, sceneBanner, searchInfo, pageFilters, list ? h(StatCards, { t, list }) : null, ...content, ...dialogLayers)
+      if (batchAction && selectedItems.length) dialogLayers.push(h(ActionDialog, { key: 'batch:' + batchAction, t, kind, item: selectedItems[0], action: batchAction, users: list?.users || [], batchCount: selectedItems.length, busy: batchBusy, error: batchError,
+        onCancel: () => { if (!batchBusy) { setBatchAction(null); setBatchError('') } },
+        onSubmit: (payload) => { void runBatchAction(payload) } }))
+      return frame(toolbar, sceneBanner, searchInfo, pageFilters, batchBar, list ? h(StatCards, { t, list }) : null, ...content, ...dialogLayers)
     }
 
     function SidebarIcon(props) {

@@ -241,6 +241,12 @@ loadWorkspace 并发请求 /product-all.html 与 /project-browse.html，取 zui-
 - `WorkspaceDialog` 新增搜索框，按 name/desc/code/PM/PO 过滤已加载的 items；切换产品/项目 tab 时清空 query。仍未向服务端发起搜索或翻页。
 - 验证：JSDOM 预览切「未完成」后 5 条变 3 条，切「全部」恢复；工作区搜索「基线」后 3 张产品卡变 1 张，清空后恢复，控制台错误 0。全量测试数不变（70 项，69 通过、1 项 live skip）。
 
+## 当前页批量操作（v0.12.0）
+
+- `ItemCard` 增加 `ztw-item-check` 复选框和全选/清空控制；选择状态是 `Set<kind:id>`，kind/filter/searchQuery/page/pageFilter 变化时清空。初始「全选本页」只选当前 `filteredItems`。批量操作条仅显示所有选中条目 `capabilities` 都允许的动作：Bug 为 comment/assign/resolve/close/activate，需求/任务为 comment/assign。
+- `runBatchAction` 复用 `ActionDialog` 的字段，按选中顺序依次调用 `api("act")`。指派时每条需求补自己的 status、每条任务补自己的 executionId；任意一条失败立即停止，成功 N 条会清空选择并刷新列表，部分成功在 notice 显示 N/M 和首个错误。没有新增服务端批量接口。
+- 验证：JSDOM 预览勾选 52031/52018 两条缺陷打开「备注 · 缺陷 ×2」，提交「批量回归测试备注」后产生两条 action=comment 请求，弹窗关闭并出现「批量操作完成」；控制台错误 0。
+
 ## 设计参考
 
 - 用户提供的 ZenPilot「禅道领航」工作台设计图（1910×985）可作为设计来源，但原图包含内网地址和用户名，不能入库。脱敏版保存在 `docs/design/reference-zenpilot.png`（敏感区域以不透明色块覆盖），保留要点见 `docs/design/README.md`。
