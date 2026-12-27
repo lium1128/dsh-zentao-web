@@ -938,9 +938,11 @@ window.__ModuleLoader__.load({
       const [busy, setBusy] = useState(false)
       const [moreOpen, setMoreOpen] = useState(false)
       const [dragOver, setDragOver] = useState(false)
+      const [cascadeBusy, setCascadeBusy] = useState(false)
       const [execInput, setExecInput] = useState(props.executionId ? String(props.executionId) : '')
       const [execCtx, setExecCtx] = useState(props.executionId ? String(props.executionId) : '')
       const fileRef = useRef(null)
+      const cascadeSeq = useRef(0)
       const needsExec = !actionName && kind === 'task' && !id && !execCtx
 
       useEffect(() => {
@@ -978,7 +980,38 @@ window.__ModuleLoader__.load({
         setError(''); setExecCtx(next)
       }
 
-      const setField = (name, next) => setValues((previous) => ({ ...previous, [name]: next }))
+      const refreshProduct = async (productId) => {
+        if (actionName || id || (kind !== 'bug' && kind !== 'story')) return
+        const seq = ++cascadeSeq.current
+        setCascadeBusy(true)
+        setError('')
+        try {
+          const data = await api('form', { kind, productId: String(productId ?? '') })
+          if (seq !== cascadeSeq.current || !data.schema) return
+          setSchema(data.schema)
+          setValues((previous) => {
+            const next = {}
+            for (const f of data.schema.fields) {
+              const old = previous[f.name]
+              if (f.type === 'multi' || f.type === 'boxgroup') {
+                const allowed = new Set((f.choices || []).map((choice) => String(choice.value)))
+                if (Array.isArray(old) && allowed.size) next[f.name] = old.map(String).filter((value) => allowed.has(value))
+                else next[f.name] = old === undefined ? (f.value ?? []) : old
+              } else if (f.type === 'select' && Array.isArray(f.choices) && f.choices.length) {
+                const allowed = new Set(f.choices.map((choice) => String(choice.value)))
+                next[f.name] = allowed.has(String(old)) ? old : (f.value ?? '')
+              } else if (old !== undefined) next[f.name] = old
+              else next[f.name] = f.type === 'boolean' ? Boolean(f.value) : (f.value ?? (f.type === 'multi' ? [] : ''))
+            }
+            return next
+          })
+        } catch (err) { if (seq === cascadeSeq.current) setError(fieldErrorText(t, err)) }
+        finally { if (seq === cascadeSeq.current) setCascadeBusy(false) }
+      }
+      const setField = (name, next) => {
+        setValues((previous) => ({ ...previous, [name]: next }))
+        if (name === 'product' && kind !== 'task') void refreshProduct(next)
+      }
 
       const addFiles = (list) => {
         const incoming = Array.from(list || [])
@@ -1025,6 +1058,7 @@ window.__ModuleLoader__.load({
       const rest = actionName ? [] : fields.filter((f) => !primary.includes(f))
       const body = []
       if (error) body.push(h('div', { key: 'formError', className: 'ztw-alert ztw-alert-error', role: 'alert' }, h(Icon, { name: 'alert', size: 16 }), h('span', null, error)))
+      if (cascadeBusy) body.push(h('div', { key: 'cascadeLoading', className: 'ztw-muted' }, t('formLoading')))
       if (needsExec) {
         body.push(h('div', { key: 'needExec', className: 'ztw-alert ztw-alert-info' }, h(Icon, { name: 'alert', size: 16 }), h('span', null, t('formNeedExec'))))
         body.push(h('div', { key: 'execBox', className: 'ztw-field' },
@@ -1063,7 +1097,7 @@ window.__ModuleLoader__.load({
       }
       const footer = needsExec ? null : h('div', { className: 'ztw-modalfoot' },
         h(Btn, { disabled: busy, onClick: () => { if (!busy) onClose() } }, t('cancel')),
-        h(Btn, { kind: 'primary', disabled: busy || loading || !schema || fields.length === 0, onClick: () => { void submit() } }, busy ? t('formSubmitting') : t('formSubmit')))
+        h(Btn, { kind: 'primary', disabled: busy || cascadeBusy || loading || !schema || fields.length === 0, onClick: () => { void submit() } }, busy ? t('formSubmitting') : t('formSubmit')))
 
       return h('div', { className: 'ztw-overlay', role: 'presentation', onClick: (event) => { if (event.target === event.currentTarget && !busy) onClose() } },
         h('div', { className: 'ztw-modal ztw-modalxl', role: 'dialog', 'aria-modal': 'true', 'aria-label': heading },

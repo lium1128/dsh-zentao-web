@@ -122,7 +122,7 @@ loadWorkspace 并发请求 /product-all.html 与 /project-browse.html，取 zui-
 
 - v0.5 初始只做了创建、编辑、读取工作区与附件上传。v0.9.0 已补上详情工具栏驱动的 Bug 确认、需求评审/变更、任务开始/完成/暂停/继续/取消等表单动作；转发、删除、批量操作仍未实现。zentao_web_act 的 5 个 Agent 动作没有变化（面板的流程动作走 Host 专属路由）。
 - 当前真实账号对 story/task/project/product 的创建被禅道 user-deny 拒绝；bug、feedback 的新建表单能读取，但真实提交/编辑/附件上传未执行。已用保存的真实 HTML 离线验证解析和保存行为，并用 JSDOM 预览走通 UI。
-- 不执行禅道前端 JS：依赖脚本联动的选项不会动态刷新，初始无 choices 的字段退化为文本输入，最终以服务端错误为准；工作区只含第一页。
+- v0.10.0 起支持部分动态联动（见下节），仍不执行任意页面 JS：未覆盖的条件字段显隐/联动仍由禅道服务端校验，初始无 choices 的字段退化为文本输入；工作区只含第一页。
 
 ## 权限与可执行操作（v0.6.0）
 
@@ -204,7 +204,7 @@ loadWorkspace 并发请求 /product-all.html 与 /project-browse.html，取 zui-
 
 ### 验证与边界
 
-- `test/legacy.test.mjs` 10 项覆盖 verifyRand 回退、两种登录成功判定、user-deny 归一、旧列表路径与字段、旧工具栏、旧工作区表与权限、dataform 选择；全量 `node --test` 63 项（62 通过、1 项 live 默认 skip）。
+- `test/legacy.test.mjs` 11 项覆盖 verifyRand 回退、两种登录成功判定、user-deny 归一、旧列表路径与字段、旧工具栏、旧工作区表与权限、dataform 选择；全量 `node --test` 64 项（63 通过、1 项 live 默认 skip）。
 - 真实 11.2 只读联调（另用 `protocol=legacy` 的登录会话）：story reviewBy 5 条、story #6 详情及空能力、产品/项目旧表（total 17 / 10、当前页各 10 行）、六类权限仅 bugCreate=true、bug 创建页 18 字段并选到 dataform，均已核对。
 - DSH 宿主重载 v0.8.0 后，用 `zentao_web_list` / `zentao_web_get` 对 11.2 当前账号复验成功（reviewBy 5 条、bug assignedTo 0、story #6 可读且能力为空）；未执行写操作。
 - 尚未在该 11.2 实例执行新建、编辑、评论、指派等真实写操作；只有 biz13.0 与 11.2 两个真实实例的验证证据，未逐一覆盖全部历史版本。未知页面结构会明确报错或退化为无能力，不会猜权限。
@@ -214,6 +214,13 @@ loadWorkspace 并发请求 /product-all.html 与 /project-browse.html，取 zui-
 - 列表请求的 orderBy 从 `id_desc` 改为 `lastEditedDate_desc`，`listMyWork` 归一化后再用 `compareNewestFirst` 排一次；`searchMyWork` 复用同一比较器。真实 11.2 的 `story reviewBy` 返回顺序由旧的 6/5/4/3/2 变为 `3 → 6 → 4 → 2 → 5`（`lastEditedDate` 从新到旧）。旧的 `openedDate_desc` 等参数实测不生效，只能用 ZenTao 支持的 `lastEditedDate_desc`。
 - 表单后端 choices 一直是 `{ value, label }`（来自 option 文本或 picker `item.label`），但 v0.8.1 客户端的 FormField 只读 `choice.text`，导致页面所有下拉框退回显示 `value`（如 0、12、17）。v0.8.2 的 `choiceText` 优先 `choice.label`、兼容旧 `text`；普通 select 和多选共用它；预览 mock 从 `text` 改为 `label`，并断言「代码错误」「资产安全管理系统」等名称。
 
+## 动态字段联动（v0.10.0）
+
+- 新建 Bug/需求切换 `product` 后，FormDialog 用新 productId 重读 `form`，用序号防较早回包覆盖；按字段名保留已填值，select/multi 只保留仍在新 choices 里的旧值（新产品的默认值落在缺失项）。只对 Bug/需求新建生效；编辑表单和流程动作表单不受影响。
+- 11.x 新建任务 `loadForm` 调用 `hydrateLegacyTaskForm`：优先取 `executionId`，没有时取表单 `project` 字段值；并行请求 `tree-ajaxGetOptionMenu-{id}-task.html` 和 `story-ajaxGetProjectStories-{id}-0-0-0.html`，把返回的选择项包成 `<form>` 交给 `extract()`。替换原 module choices，有多个选项的 story 字段插到 module 后；AJAX 失败或不是 legacy 不影响原表单。
+- 实测：11.2 项目 33/32/28/27/22 的模块 AJAX 分别有 5/6/17/24/6 个选项，项目 37 仅 `/`；所测项目 story 响应均只有空选项（不添加字段）。界面不执行 JS，仅执行这些已知联动。
+- 验证：`test/legacy.test.mjs` 新增该 AJAX hydration 用例（现在 11 项）；全量 64 项（63 通过、1 项 live 默认 skip）；JSDOM 预览从产品 11 切到 12 后再切回，断言「安全基线模块」出现、标题已填值保留、控制台错误 0。
+
 ## 通用流程动作表单（v0.9.0 / v0.9.1）
 
 - `lib/action-forms.mjs` 的白名单：bug `confirm` / `confirmBug`，story `review` / `change` / `close` / `activate`，task `start` / `finish` / `pause` / `restart` / `cancel` / `close` / `activate` / `recordEstimate`。先读取 `/{kind}-view-{id}.html`，用 `parseToolbar`（13.x）或 `parseLegacyToolbar`（11.x）找到与 action 同名的 href；href 必须同源且在当前站点 webRoot 内。详情页没给的 action 返回 `zentao/forbidden`，白名单之外一律 `zentao/bad-request`。
@@ -221,7 +228,7 @@ loadWorkspace 并发请求 /product-all.html 与 /project-browse.html，取 zui-
 - `loadActionForm` 以 `redirect: manual` GET 这个 href，检查 user-login / user-deny / HTTP，再把页面交给 `extract()`：字段名、默认值、选项、hidden、uploadName 全部沿用现有表单解析，返回 `schema.mode="action"`、`schema.action`、`path=href`。11.2 动作表单的字段标签在 `<th>` 中，`tableFieldLabels` 会为控件补上中文名（如“我的工时”）。
 - `saveActionForm` 重新读表单取最新 hidden/default；`validateValues` 只保留 schema 字段，hidden 原样带回（不提交 id），`appendField` 处理多选/复选框，附件仍用 base64 → File / files[] multipart；提交到 form.action（或读到的 href）后走统一 `interpret()`，返回 `{ ok, kind, id, mode:"action", action }`。engine 成功后清除该条 capability 缓存。
 - UI 在 `DetailView` 中按 `capabilities.actions` 增加 confirm / confirmBug / review / change / start / finish / pause / restart / cancel 及需求/任务的 close / activate 按钮（白名单与后端一致），点击后同一 `FormDialog` 走 `actionForm` / `actionSave` Host 路由，保存后重读详情并刷新列表；原五个专用动作仍走 `ActionDialog`。`zentao_web_act` 未扩充，仍只有五个 Agent 动作。
-- 验证：`test/action-forms.test.mjs` 5 项覆盖 task start 真实结构表单读取（值、表头 label、hidden）、保存 URLSearchParams、13.x toolbar-item 的 Bug confirm 链接、界面未提供或白名单外动作被拒，以及 recordEstimate 的多行 dates[n]/consumed[n]/left[n]/work[n] 字段和隐藏 id[n]；全量 `node --test` 63 项（62 通过、1 项 live 默认 skip）。当前 11.2 账号没有这些动作权限，未做真实写入；动态 JS 联动仍未执行；删除、批量、转发等不在白名单。 JSDOM 预览新增确认动作：从带 `confirm` 能力的缺陷详情按钮打开动作表单，断言「指派给 / 类型 / 备注」字段，再取消；控制台错误 0，5 张含确认按钮的截图同步更新。
+- 验证：`test/action-forms.test.mjs` 5 项覆盖 task start 真实结构表单读取（值、表头 label、hidden）、保存 URLSearchParams、13.x toolbar-item 的 Bug confirm 链接、界面未提供或白名单外动作被拒，以及 recordEstimate 的多行 dates[n]/consumed[n]/left[n]/work[n] 字段和隐藏 id[n]；全量 `node --test` 64 项（63 通过、1 项 live 默认 skip）。当前 11.2 账号没有这些动作权限，未做真实写入；动态 JS 联动仍未执行；删除、批量、转发等不在白名单。 JSDOM 预览新增确认动作：从带 `confirm` 能力的缺陷详情按钮打开动作表单，断言「指派给 / 类型 / 备注」字段，再取消；控制台错误 0，5 张含确认按钮的截图同步更新。
 
 ## 设计参考
 

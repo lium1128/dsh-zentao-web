@@ -211,3 +211,26 @@ test('loadForm prefers the 11.x dataform over the custom-fields modal form', asy
   assert.deepEqual(loaded.schema.fields.map((field) => field.name), ['title', 'product', 'steps'])
   assert.equal(loaded.schema.fields.some((field) => field.name === 'fields[]'), false)
 })
+
+test('11.x task create hydrates its module and story selectors from ZenTao AJAX endpoints', async () => {
+  const calls = []
+  const form = "<form method='post'><select name='project'><option value='9' selected>项目九</option></select><select name='module'><option value='0'>/</option></select><input name='name'></form>"
+  const session = {
+    protocol: 'legacy', site: SITE, url: (path) => SITE.baseUrl + path,
+    async raw(path) {
+      calls.push(path)
+      if (path === '/task-create-9.html') return new Response(form, { status: 200 })
+      if (path === '/tree-ajaxGetOptionMenu-9-task.html') return new Response("<select name='module'><option value='0'>/</option><option value='4'>研发/平台</option></select>", { status: 200 })
+      if (path === '/story-ajaxGetProjectStories-9-0-0-0.html') return new Response("<select name='story'><option value=''>-</option><option value='12'>任务详情展示优化</option></select>", { status: 200 })
+      return new Response('', { status: 404 })
+    },
+  }
+  const loaded = await loadForm(session, { kind: 'task', executionId: '9' })
+  assert.deepEqual(calls, ['/task-create-9.html', '/tree-ajaxGetOptionMenu-9-task.html', '/story-ajaxGetProjectStories-9-0-0-0.html'])
+  const fields = Object.fromEntries(loaded.schema.fields.map((field) => [field.name, field]))
+  assert.deepEqual(fields.module.choices, [{ value: '0', label: '/' }, { value: '4', label: '研发/平台' }])
+  assert.deepEqual(fields.story.choices.map((choice) => choice.label), ['-', '任务详情展示优化'])
+  assert.equal(fields.story.label, '需求')
+  assert.equal(loaded.schema.fields.findIndex((field) => field.name === 'story'),
+    loaded.schema.fields.findIndex((field) => field.name === 'module') + 1)
+})
