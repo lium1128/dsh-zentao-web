@@ -220,7 +220,7 @@ function registerRoutes(ctx, engine) {
 
     route('actionSave', (body) => engine.actionSave(body))
 
-    route('workspace', () => engine.workspace())
+    route('workspace', (body) => engine.workspace({ productPage: body.productPage, projectPage: body.projectPage }))
 
     route('permissions', () => engine.permissions())
   })

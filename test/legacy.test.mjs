@@ -234,3 +234,30 @@ test('11.x task create hydrates its module and story selectors from ZenTao AJAX 
   assert.equal(loaded.schema.fields.findIndex((field) => field.name === 'story'),
     loaded.schema.fields.findIndex((field) => field.name === 'module') + 1)
 })
+
+test('loadWorkspace follows the 11.x pager data-link-creator and reports page metadata', async () => {
+  const base = legacyWorkspaceHtml()
+  const pager = "<ul class='pager' data-rec-total='17' data-rec-per-page='10' data-page='1' data-link-creator='/zentao/product-all-0-0-noclosed-order_desc-17-{recPerPage}-{page}.html'></ul>"
+  const productPage = base.products + '\n' + pager
+  const calls = []
+  const session = {
+    protocol: 'legacy', site: SITE, url: (path) => SITE.baseUrl + path,
+    async raw(path) {
+      calls.push(String(path))
+      if (path === '/product-all.html') return new Response(productPage, { status: 200 })
+      if (String(path).endsWith('/zentao/product-all-0-0-noclosed-order_desc-17-10-2.html')) return new Response(productPage.replace("data-page='1'", "data-page='2'"), { status: 200 })
+      if (path === '/project-all.html') return new Response(base.projects, { status: 200 })
+      return new Response('', { status: 404 })
+    },
+  }
+  const first = await loadWorkspace(session)
+  assert.equal(first.products.page, 1)
+  assert.equal(first.products.pageTotal, 2)
+  const second = await loadWorkspace(session, { productPage: 2 })
+  assert.equal(second.products.page, 2)
+  assert.equal(second.products.pageTotal, 2)
+  assert.equal(second.products.total, 17)
+  assert.equal(second.projects.page, 1)
+  assert.ok(calls.includes('https://legacy.test/zentao/product-all-0-0-noclosed-order_desc-17-10-2.html'))
+  assert.equal(calls.includes('/product-all.html'), true)
+})

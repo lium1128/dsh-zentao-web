@@ -1116,6 +1116,7 @@ window.__ModuleLoader__.load({
       const [tab, setTab] = useState('products')
       const [reload, setReload] = useState(0)
       const [query, setQuery] = useState('')
+      const [wsPage, setWsPage] = useState({ products: 1, projects: 1 })
       useEffect(() => {
         const onKey = (event) => { if (event.key === 'Escape') onClose() }
         window.addEventListener('keydown', onKey)
@@ -1124,13 +1125,15 @@ window.__ModuleLoader__.load({
       useEffect(() => {
         let alive = true
         setLoading(true); setError('')
-        api('workspace').then((value) => { if (alive) setData(value) }).catch((err) => { if (alive) setError(fieldErrorText(t, err)) }).finally(() => { if (alive) setLoading(false) })
+        api('workspace', { productPage: wsPage.products, projectPage: wsPage.projects }).then((value) => { if (alive) setData(value) }).catch((err) => { if (alive) setError(fieldErrorText(t, err)) }).finally(() => { if (alive) setLoading(false) })
         return () => { alive = false }
-      }, [reload])
+      }, [reload, wsPage.products, wsPage.projects])
       const allItems = data ? (tab === 'products' ? data.products.items : data.projects.items) : []
       const term = query.trim().toLowerCase()
       const items = term ? allItems.filter((item) => [item.name, item.desc, item.code, item.PM, item.PO].filter(Boolean).join(' ').toLowerCase().includes(term)) : allItems
       const total = data ? (tab === 'products' ? data.products.total : data.projects.total) : 0
+      const tabPage = data ? (tab === 'products' ? data.products.page : data.projects.page) || 1 : 1
+      const tabPageTotal = data ? Math.max(1, (tab === 'products' ? data.products.pageTotal : data.projects.pageTotal) || 1) : 1
       const warnings = data && Array.isArray(data.warnings) ? data.warnings : []
       const permissions = data ? data.permissions : null
 
@@ -1174,6 +1177,7 @@ window.__ModuleLoader__.load({
             h('span', { className: 'ztw-toolspacer' }),
             h('input', { className: 'ztw-input', type: 'search', value: query, placeholder: t('wsSearchPlaceholder'), 'aria-label': t('wsSearchPlaceholder'), style: { maxWidth: 240 },
               onChange: (event) => setQuery(event.target.value) }),
+            data ? h(Pager, { t, list: { page: tabPage, pageTotal: tabPageTotal, total }, disabled: loading, onPage: (next) => { setQuery(''); setWsPage((prev) => ({ ...prev, [tab]: next })) } }) : null,
             canCreateKind(permissions, tab === 'products' ? 'product' : 'project') ? h(Btn, { icon: 'plus', kind: 'primary', onClick: () => onCreate(tab === 'products' ? 'product' : 'project') }, t('createTitle') + ' ' + t(tab === 'products' ? 'kindProduct' : 'kindProject')) : null),
           h('p', { className: 'ztw-hint', style: { margin: '0 0 12px' } }, t('permissionHint')),
           ...warnings.map((warning, index) => h('div', { key: 'ws-warning-' + index, className: 'ztw-alert ztw-alert-warn', role: 'status' }, h(Icon, { name: 'alert', size: 16 }), h('span', null, warning))),
