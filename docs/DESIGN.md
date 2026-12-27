@@ -105,13 +105,13 @@ saveRecord 重新 loadForm 后只接受 schema 中存在的字段名（值必须
 
 ### 工作区与权限
 
-loadWorkspace 并发请求 /product-all.html 与 /project-browse.html，取 zui-create-dtable 属性里的配置 JSON（HTML entity 解码后在 node:vm 中求值，1.2 秒超时、禁止字符串/wasm 代码生成；$、jQuery、zui、moment 为 no-op stub）。只取 data 数组和 footPager.recTotal，归一出产品（名称、状态、活跃需求、未解决/总 Bug、描述等）与项目（进度、团队数、起止、模型、PM/PO）的摘要和禅道外链。产品/项目列表单侧 403 不再让整次 workspace 失败：该侧为空并在 warnings 中说明；401 或跳 user-login 才抛 session-expired。创建权限探测 GET 六类创建页（见 v0.6.0），302 user-deny / user-login 记 false、200 且有 form 记 true、其他异常记 null，5 分钟 WeakMap 缓存；返回 permissions 与 warnings，界面显示警告。这里只读取默认第一页，暂不做翻页。
+loadWorkspace 并发请求 /product-all.html 与 /project-browse.html，取 zui-create-dtable 属性里的配置 JSON（HTML entity 解码后在 node:vm 中求值，1.2 秒超时、禁止字符串/wasm 代码生成；$、jQuery、zui、moment 为 no-op stub）。只取 data 数组和 footPager.recTotal，归一出产品（名称、状态、活跃需求、未解决/总 Bug、描述等）与项目（进度、团队数、起止、模型、PM/PO）的摘要和禅道外链。产品/项目列表单侧 403 不再让整次 workspace 失败：该侧为空并在 warnings 中说明；401 或跳 user-login 才抛 session-expired。创建权限探测 GET 六类创建页（见 v0.6.0），302 user-deny / user-login 记 false、200 且有 form 记 true、其他异常记 null，5 分钟 WeakMap 缓存；返回 permissions 与 warnings（仅列表读取失败时产生），界面只显示读取失败警告。这里只读取默认第一页，暂不做翻页。
 
 ### 客户端体验
 
 - 「新建」菜单按 permissions 隐藏明确无权的类型（权限未读到时只显示加载/错误，不闪现菜单）；任务在无 executionId 上下文时先要求输入执行 ID 再加载表单。
 - 表单主区展示必填项 + 核心字段 + 文本域，其余进「更多字段 (N)」的 details；有 choices 的用 select/多选，条目多时退为 input 提示；boolean 为复选框；文件区域支持点击与拖拽，列出文件名/大小/移除按钮。提交前提示缺失必填项，提交后关闭弹窗、显示「已保存到禅道 · #编号」提示并按类型刷新列表/详情/工作区。
-- 产品/项目工作区弹窗以卡片展示摘要与操作（提需求、提 Bug、外链）；产品/项目的新建按钮与产品卡的提需求/提 Bug 都按 permissions 过滤；权限警告与权限说明常显。
+- 产品/项目工作区弹窗以卡片展示摘要与操作（提需求、提 Bug、外链）；产品/项目的新建按钮与产品卡的提需求/提 Bug 都按 permissions 过滤；权限说明常显。v0.8.1 起不再为无创建权限堆叠「无权新建产品/项目」警告——入口已隐藏，说明已覆盖，只保留列表读取失败的 warning。
 - 附件内容和输入只在本机与配置的禅道站点之间传输；表单 schema 与保存响应不写进 localStorage。
 - 响应式：新建菜单 3→2 列，工作区/动态表单在 760px 容器或视口断点折为 1 列。
 
