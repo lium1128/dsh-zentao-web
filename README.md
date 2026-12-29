@@ -93,6 +93,10 @@ v0.9.1 增加任务的 `recordEstimate`（记录工时）：支持 `dates[n]`、
 - 详情页在 `capabilities.actions` 含 `delete` 时显示「删除」按钮；点击后弹窗会显示「删除后不可恢复，请再次确认。」。删除成功后返回列表并刷新，不保留已删除详情。
 - 11.x 使用禅道 `?confirm=yes` 路径，任务带 `projectID-taskID`；13.x Bug/任务不带 confirm、需求仍要 `confirm=yes`。API 路径为 `zentao_web_act` 之外的面板 Host `/api/zentao-web/act`，Agent 工具仍未开放 delete。
 
+### DSH 0.4 兼容修复（v0.14.1）
+
+DSH 升级到 0.4.0-rc.1 后插件被拒载，原因是 `engines.dsh` 仍是 `^0.3.0-rc.5`，不是插件功能坏掉。对照 0.4.0 升级指南，插件使用的 `ctx.tools`、`ctx.slots`、`ctx.locale`、`connection`、`credentials` 等面上没有需要迁移的变更，因此只把 `engines.dsh` 改为 `^0.4.0-rc.1`；重新启用后 bundle 无兼容错误，`zentao_web_list` 可正常读取。
+
 ## 安装
 
 ### DSH 插件
@@ -178,7 +182,7 @@ node bin/zentao-web.mjs activate 12345 --builds trunk --comment "问题复现"
 - 需求指派需要带当前 `status`（调用方或面板会自动带上）。
 - 「重新激活」需要至少一个影响版本（`openedBuild`）。
 - 走的是禅道网页 JSON 接口而非承诺稳定的开放 API：升级禅道后字段或接口可能变。
-- DSH 的 `engines.dsh` 是 `^0.3.0-rc.5`（本机实测版本）。
+- DSH 的 `engines.dsh` 是 `^0.4.0-rc.1`（本机实测版本）。
 
 ## 开发
 
@@ -206,7 +210,7 @@ ZENTAO_WEB_CONNECTION_TEST=1 node --test test/live.test.mjs   # 可选：对真�
 
 ## 验证记录
 
-环境：DSH 0.3.0-rc.5、Node v24.15.0、禅道 biz13.0 与 11.2（网页会话接口）。
+环境：DSH 0.4.0-rc.1、Node v24.15.0、禅道 biz13.0 与 11.2（网页会话接口）。
 
 已通过：
 

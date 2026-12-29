@@ -259,6 +259,11 @@ loadWorkspace 并发请求 /product-all.html 与 /project-browse.html，取 zui-
 - detail `capabilities.actions` 含 delete 才显示按钮；ActionDialog 隐藏备注框、显示不可恢复警告，任务 payload 带 normalized `projectId`（normalizeItem 新增字段）和 executionId。engine.performAction 增加 delete case 并清缓存；UI 成功后回列表刷新。Agent tool 的 ACT_VALUES 未改。
 - 验证：`test/delete-action.test.mjs` 2 项，全量 73 项（72 通过、1 项 live 默认 skip）。未在真实禅道执行删除。
 
+## DSH 0.4 兼容（v0.14.1）
+
+- DSH 运行版本 0.4.0-rc.1 拒载了旧声明 `^0.3.0-rc.5`。按 0.4.0 的升级指南检查插件使用面（工具注册、slots、locale、connection、credentials）后判断为 stale declaration，只更新 `engines.dsh` 为 `^0.4.0-rc.1`，未申请版本豁免。
+- 重新启用后 list_bundles 的 error 消失；工具注册回来，`zentao_web_list` 对当前 11.2 账号返回 total 5。
+
 ## 设计参考
 
 - 用户提供的 ZenPilot「禅道领航」工作台设计图（1910×985）可作为设计来源，但原图包含内网地址和用户名，不能入库。脱敏版保存在 `docs/design/reference-zenpilot.png`（敏感区域以不透明色块覆盖），保留要点见 `docs/design/README.md`。
