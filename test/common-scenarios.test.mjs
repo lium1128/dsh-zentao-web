@@ -107,6 +107,8 @@ test('common configuration errors and unknown action return typed errors without
 test('resolveSite reports missing URL / HTTP failures and bad login returns auth-failed', async () => {
   await assert.rejects(() => resolveSite('', { fetchImpl: async () => new Response('', { status: 200 }) }), (error) => error.code === 'zentao/missing-url')
   await assert.rejects(() => resolveSite(ORIGIN, { fetchImpl: async () => new Response('', { status: 503 }) }), (error) => error.code === 'zentao/http-error' && error.details.status === 503)
+  await assert.rejects(() => resolveSite(ORIGIN, { fetchImpl: async () => new Response('', { status: 502 }) }), (error) => error.code === 'zentao/http-error' && /暂时不可用/.test(error.message) && /HTTP 502/.test(error.message))
+  await assert.rejects(() => resolveSite(ORIGIN, { fetchImpl: async () => new Response('', { status: 404 }) }), (error) => error.code === 'zentao/http-error' && /\/zentao|地址/.test(error.message))
   const site = makeSite(ORIGIN, '/biz')
   const session = new WebSession(site, { fetchImpl: async (url, init = {}) => {
     const path = new URL(String(url)).pathname

@@ -264,6 +264,11 @@ loadWorkspace 并发请求 /product-all.html 与 /project-browse.html，取 zui-
 - DSH 运行版本 0.4.0-rc.1 拒载了旧声明 `^0.3.0-rc.5`。按 0.4.0 的升级指南检查插件使用面（工具注册、slots、locale、connection、credentials）后判断为 stale declaration，只更新 `engines.dsh` 为 `^0.4.0-rc.1`，未申请版本豁免。
 - 重新启用后 list_bundles 的 error 消失；工具注册回来，`zentao_web_list` 对当前 11.2 账号返回 total 5。
 
+## 错误提示可操作化（v0.14.2）
+
+- `lib/web.mjs` 新增 `httpFailureMessage(status, what)`：404 提示检查 `/zentao` 或 `/biz` 子路径；401/403 提示检查站点访问权限；502/503/504 提示站点暂时不可用并可在设置切换禅道账号；其他 HTTP 状态给出检查地址/网络的通用说明。`resolveSite`、`WebSession.login` 与 `getJson` 改用该说明；`raw` 的超时/网络错误附检查网络/VPN/地址的文字，原 `zentao/http-error`/details.status 不变。
+- `test/common-scenarios.test.mjs` 增加 502 与 404 友好文字断言；全量 73 项（72 通过、1 项 live skip）。
+
 ## 设计参考
 
 - 用户提供的 ZenPilot「禅道领航」工作台设计图（1910×985）可作为设计来源，但原图包含内网地址和用户名，不能入库。脱敏版保存在 `docs/design/reference-zenpilot.png`（敏感区域以不透明色块覆盖），保留要点见 `docs/design/README.md`。
