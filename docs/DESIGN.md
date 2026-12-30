@@ -309,7 +309,7 @@ loadWorkspace 并发请求 /product-all.html 与 /project-browse.html，取 zui-
 ## 整体视觉系统与应用外壳（v0.17.0）
 
 - 视觉基线：按 `/ui-ux-pro-max` 检索到的 Swiss / minimal 企业风格与 Productivity Tool 方向重构全部界面，而不是只改当前页。移除了 `.ztw-root` 的径向渐变背景、品牌标与卡片渐变、`herocard` 光斑和统计卡装饰性圆/after 伪元素；表面统一细边框、6–10px 小圆角，`--ztw-shadow` 只用于账号浮层和弹窗，卡片/面板以边框建立层级。
-- 应用外壳：`.ztw-shell` 最大宽度 1680px，内容从 `<hero><children>` 改为 `<hero><ztw-body><ztw-side><ztw-main>`；侧栏标签来自 `TAB_VALUES`（概览/缺陷/需求/任务），高亮用 2px accent 内嵌线。`@container ztw-panel (max-width: 1199px)` 将侧栏收为 54px 图标轨并隐藏文字，标签按钮带 `title`/`aria-label`；`@container ztw-panel (max-width: 820px)` 改为顶部横向滚动标签。工具栏只保留范围筛选、搜索与分页。
+- 应用外壳：`.ztw-shell` 最大宽度 v0.17.1 由 1680px 收紧至 1320px（居中），`.ztw-body` 侧栏列 172px、栏距 20px，避免宽屏下主内容被拉伸；内容从 `<hero><children>` 改为 `<hero><ztw-body><ztw-side><ztw-main>`；侧栏标签来自 `TAB_VALUES`（概览/缺陷/需求/任务），高亮用 2px accent 内嵌线。`@container ztw-panel (max-width: 1199px)` 将侧栏收为 54px 图标轨并隐藏文字，标签按钮带 `title`/`aria-label`；`@container ztw-panel (max-width: 820px)` 改为顶部横向滚动标签。工具栏只保留范围筛选、搜索与分页。
 - 统计与列表：`ztw-stats` 从多张独立卡片改为单条分段统计带，`ztw-ovstats` 5 列；`.ztw-master` 设为命名容器，`@container ztw-master (max-width: 620px)` 在左右分栏时把统计改为 2 列、最后一个奇数卡跨两列；列表改为一个带边框的紧凑行容器，条目用类型图标色块 + 细分割线，活跃项用 accent 左侧线；快捷动作改为 inline-flex 小按钮。
 - 详情、表单与弹窗：详情事实网格、操作条、描述/时间线面板、设置账号区、新建/编辑表单、动作弹窗、产品/项目工作区、账号菜单全部换成同一套按钮/输入框/分段控件/徽标语言；弹窗头部与底部 sticky，长表单保持提交按钮可见；下拉、文件区域与更多字段区域统一为 6–8px 圆角与细虚线边框。
 - 主题与可访问性：颜色全部继续取 DSH 令牌并带 fallback；小号三级文字 fallback 从 #868d99 调整为 #6b7280（白底对比度 > 4.5:1），深浅两套主题在预览中分别核对；按钮最小高度 34px、快捷动作 24px，focus-visible 2px accent ring，保留 44px 行高节奏与 `prefers-reduced-motion` 停机动画。
