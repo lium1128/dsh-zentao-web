@@ -277,6 +277,12 @@ loadWorkspace 并发请求 /product-all.html 与 /project-browse.html，取 zui-
 - 设置页 `SettingsForm` 自动检查更新，显示当前版本；有更新时提供「立即更新 / 暂不更新」，apply 后 1.6s 刷新页面。`state.version` 来自 host state。
 - 验证：`test/updater.test.mjs` 4 项；全量 77 项（76 通过、1 项 live 默认 skip）。JSDOM 预览设置页在无新版本时显示「已是最新版本」，控制台错误 0。
 
+## 详情历史附件（v0.15.1）
+
+- 13.x `actionModel->getList` 会为每个 action 挂 `files`（`file->groupByObjectID("comment", actionIDs)`），11.x 同; 原 `fetchDetail` 丢弃了它。现在异常/普通 action 的 `files` 统一为 `{id,name,extension,size,url}` 并随 history 返回（兼容数组/对象 map、字段 title/name/oldName）。
+- 客户端 Timeline 在每条 comment 下渲染 `.ztw-tl-files a.ztw-tl-file` 链接，target blank，使用 file.url 或 `/file-download-{id}.html`；comment 为空时附件仍显示。
+- 验证：`test/common-scenarios.test.mjs` 详情 fixture 增加 file map，断言 history[0].files；JSDOM 预览给 HISTORY 添加「现场截图.png」并断言 `HISTORY_ATTACHMENT`，控制台错误 0。全量 77 项（76 通过、1 项 live skip）。
+
 ## 设计参考
 
 - 用户提供的 ZenPilot「禅道领航」工作台设计图（1910×985）可作为设计来源，但原图包含内网地址和用户名，不能入库。脱敏版保存在 `docs/design/reference-zenpilot.png`（敏感区域以不透明色块覆盖），保留要点见 `docs/design/README.md`。

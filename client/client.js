@@ -538,7 +538,10 @@ window.__ModuleLoader__.load({
               h('span', { className: 'ztw-tl-actor' }, actor),
               h('span', { className: 'ztw-tl-action' }, actionText(t, entry.action)),
               h('time', { className: 'ztw-tl-date' }, dateTime(entry.date))),
-            entry.comment ? h('div', { className: 'ztw-tl-comment' }, entry.comment) : null))
+            entry.comment ? h('div', { className: 'ztw-tl-comment' }, entry.comment) : null,
+            Array.isArray(entry.files) && entry.files.length ? h('div', { className: 'ztw-tl-files', style: { display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '4px' } },
+              entry.files.map((file, fileIndex) => file.url ? h('a', { key: file.id || fileIndex, className: 'ztw-tl-file', href: file.url, target: '_blank', rel: 'noreferrer',
+                style: { display: 'inline-flex', alignItems: 'center', gap: '3px', fontSize: '12px' } }, h(Icon, { name: 'paperclip', size: 12 }), file.name || ('附件 ' + file.id)) : h('span', { key: file.id || fileIndex, className: 'ztw-tl-file' }, file.name || ('附件 ' + file.id)))) : null))
       }))
     }
 

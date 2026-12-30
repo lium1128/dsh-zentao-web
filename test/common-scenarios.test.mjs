@@ -10,7 +10,7 @@ const LOGIN = '<html><script>var config = {"webRoot":"/biz/"};</script></html>'
 const CAP_HTML = "<div class='main-actions'><a class='toolbar-item btn' name='assignTo' href='/biz/bug-assignTo-1.html'>指派</a><a class='toolbar-item btn' name='edit' href='/biz/bug-edit-1.html'>编辑</a></div>"
 const COMMENT_HTML = "<form action='/biz/action-comment-bug-1.html' method='post'><textarea name='comment'></textarea></form>"
 const LIST_DATA = { pager: { recTotal: 1, pageID: 1, pageTotal: 1 }, bugs: { 1: { id: 1, title: '登录失败', status: 'active', pri: 1, severity: 2, assignedTo: 'zhangsan', lastEditedDate: '2026-01-02 10:00:00', productTitle: '产品A' } }, users: { zhangsan: '张三' } }
-const DETAIL_DATA = { bug: { id: 1, title: '登录失败', status: 'active', pri: 1, severity: 2, assignedTo: 'zhangsan', openedBy: 'lisi', openedDate: '2026-01-01 09:00:00', lastEditedDate: '2026-01-02 10:00:00', steps: '<p>复现步骤</p>', productName: '产品A' }, users: { zhangsan: '张三', lisi: '李四' }, actions: { 1: { id: 1, actor: 'lisi', action: 'opened', date: '2026-01-01 09:00:00', comment: '' }, 2: { id: 2, actor: 'zhangsan', action: 'commented', date: '2026-01-02 10:00:00', comment: '<b>已复现</b>' } } }
+const DETAIL_DATA = { bug: { id: 1, title: '登录失败', status: 'active', pri: 1, severity: 2, assignedTo: 'zhangsan', openedBy: 'lisi', openedDate: '2026-01-01 09:00:00', lastEditedDate: '2026-01-02 10:00:00', steps: '<p>复现步骤</p>', productName: '产品A' }, users: { zhangsan: '张三', lisi: '李四' }, actions: { 1: { id: 1, actor: 'lisi', action: 'opened', date: '2026-01-01 09:00:00', comment: '' }, 2: { id: 2, actor: 'zhangsan', action: 'commented', date: '2026-01-02 10:00:00', comment: '<b>已复现</b>', files: { 9: { id: 9, title: '现场截图.png', extension: 'png', size: 2048, url: '/biz/file-download-9.html' } } } } }
 
 function json(payload) { return new Response(JSON.stringify(payload), { status: 200, headers: { 'content-type': 'application/json' } }) }
 function envelope(data) { return json({ status: 'success', data: JSON.stringify(data) }) }
@@ -83,6 +83,8 @@ test('engine list capabilities, detail normalization and assign action work thro
   assert.equal(detail.description, '复现步骤')
   assert.deepEqual(detail.history.map((entry) => entry.action), ['commented', 'opened'])
   assert.equal(detail.history[0].comment, '已复现')
+  assert.deepEqual(detail.history[0].files, [{ id: '9', name: '现场截图.png', extension: 'png', size: 2048, url: 'https://engine.test/biz/file-download-9.html' }])
+  assert.deepEqual(detail.history[1].files, [])
   assert.deepEqual(detail.capabilities, { actions: ['assignTo', 'edit'], comment: true })
   const assigned = await h.engine.act({ action: 'assign', kind: 'bug', id: '1', assignedTo: 'lisi', comment: '转派给李四' })
   assert.equal(assigned.ok, true)
