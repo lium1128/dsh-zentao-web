@@ -51,6 +51,7 @@ window.__ModuleLoader__.load({
       assignStatus: '当前状态（指派需求时必填）', execId: '执行 ID（指派任务必填）',
       connectionTitle: '连接禅道', connectionDesc: '填写禅道地址和账号，保存后马上测试一次登录与读取。',
       credentialNote: '账号与密码只保存在本机（~/.zentao-web/config.json，权限 0600），页面与工具不会返回密码。',
+      updateTitle: '插件更新', updateCurrent: '当前版本', updateCheck: '检查更新', updateChecking: '正在检查…', updateLatest: '已是最新版本', updateFound: '发现新版本', updateNow: '立即更新', updateLater: '暂不更新', updateApplying: '正在更新…', updateDone: '更新已完成，正在重新加载…', updateDoneManual: '更新已完成，请刷新或重启 DSH。', updateError: '检查更新失败：', updateHint: '更新会从 GitHub 拉取新版本并重新加载插件。',
       connected: '网页会话已连接', statTotal: '当前结果', statTotalSub: '当前筛选范围', statOpen: '本页待处理', statOpenSub: '尚未结束',
       statOverdue: '本页逾期', statOverdueSub: '已过截止时间', statHigh: '本页高优', statHighSub: 'P1 – P2',
       overdue: '已逾期', updatedAt: '更新于', deadline: '截止', owner: '负责人', viewInZenTao: '在禅道中打开',
@@ -101,6 +102,7 @@ window.__ModuleLoader__.load({
       assignStatus: 'Current status (required when assigning a story)', execId: 'Execution ID (required when assigning a task)',
       connectionTitle: 'Connect ZenTao', connectionDesc: 'Enter your ZenTao URL and account; saving tests login and a read request right away.',
       credentialNote: 'Accounts and passwords stay on this machine (~/.zentao-web/config.json, mode 0600); the UI and tools never return passwords.',
+      updateTitle: 'Plugin updates', updateCurrent: 'Current version', updateCheck: 'Check for updates', updateChecking: 'Checking…', updateLatest: 'You are on the latest version.', updateFound: 'New version available', updateNow: 'Update now', updateLater: 'Not now', updateApplying: 'Updating…', updateDone: 'Update complete. Reloading plugin…', updateDoneManual: 'Update complete. Refresh or restart DSH.', updateError: 'Update check failed: ', updateHint: 'The update pulls the new release from GitHub and reloads the plugin.',
       connected: 'Web session connected', statTotal: 'Results', statTotalSub: 'Current scope', statOpen: 'Open on this page', statOpenSub: 'Still in flow',
       statOverdue: 'Overdue on this page', statOverdueSub: 'Past the deadline', statHigh: 'High priority here', statHighSub: 'P1 – P2',
       overdue: 'Overdue', updatedAt: 'Updated', deadline: 'Deadline', owner: 'Owner', viewInZenTao: 'Open in ZenTao',
@@ -550,6 +552,8 @@ window.__ModuleLoader__.load({
       const [busy, setBusy] = useState('')
       const [message, setMessage] = useState(null)
       const [deleteConfirmId, setDeleteConfirmId] = useState('')
+      const [update, setUpdate] = useState(null)
+      const [updateBusy, setUpdateBusy] = useState('')
       const editingId = draft.id
       const draftAccount = accounts.find((item) => item.id === editingId)
       const passwordRequired = !editingId || !draftAccount?.passwordStored
@@ -557,6 +561,28 @@ window.__ModuleLoader__.load({
 
       const setField = (key) => (event) => setDraft((prev) => ({ ...prev, [key]: event.target.value }))
       const failureText = (error) => (error && error.code ? '[' + error.code + '] ' : '') + (error && error.message ? error.message : String(error || t('unknownError')))
+      const checkUpdate = async () => {
+        setUpdateBusy('check')
+        try { setUpdate(await api('update/check')) }
+        catch (error) { setUpdate({ error: failureText(error) }) }
+        finally { setUpdateBusy('') }
+      }
+      const applyUpdate = async () => {
+        if (!update?.hasUpdate) return
+        setUpdateBusy('apply')
+        try {
+          const applied = await api('update/apply', { version: update.latest })
+          setUpdate((prev) => ({ ...prev, hasUpdate: false, applied }))
+          setMessage({ ok: true, text: applied.reloading ? t('updateDone') : t('updateDoneManual') })
+          if (applied.reloading && typeof window !== 'undefined') setTimeout(() => window.location.reload(), 1600)
+        } catch (error) { setUpdate((prev) => ({ ...prev, error: failureText(error) })) }
+        finally { setUpdateBusy('') }
+      }
+      useEffect(() => {
+        let alive = true
+        api('update/check').then((value) => { if (alive) setUpdate(value) }).catch((error) => { if (alive) setUpdate({ error: failureText(error) }) })
+        return () => { alive = false }
+      }, [])
 
       const testActive = async (successText, failedText) => {
         try {
@@ -629,6 +655,19 @@ window.__ModuleLoader__.load({
                 h(Btn, { disabled: Boolean(busy), onClick: () => setDeleteConfirmId('') }, t('cancel')))) : null)
         })) : h('div', { className: 'ztw-acctempty' }, t('accountsEmpty'))
 
+      const updatePanel = h('div', { className: 'ztw-panel', style: { marginTop: 20, padding: 16 } },
+        h('div', { className: 'ztw-section-head' },
+          h('div', { className: 'ztw-section-icon' }, h(Icon, { name: 'refresh', size: 20 })),
+          h('div', null, h('h3', { className: 'ztw-section-title' }, t('updateTitle')), h('p', { className: 'ztw-section-desc' }, t('updateHint')))),
+        h('p', { className: 'ztw-muted' }, t('updateCurrent') + ' ' + (props.state?.version || '—')),
+        update?.error ? h('div', { className: 'ztw-alert ztw-alert-error', role: 'alert' }, h(Icon, { name: 'alert', size: 16 }), h('span', null, t('updateError') + update.error)) : null,
+        update?.hasUpdate ? h('div', { className: 'ztw-alert ztw-alert-warn', role: 'status' }, h(Icon, { name: 'spark', size: 16 }), h('span', null, t('updateFound') + ' · v' + update.latest),
+          h('div', { className: 'ztw-formfoot' },
+            h(Btn, { kind: 'primary', disabled: updateBusy !== '', onClick: () => { void applyUpdate() } }, updateBusy === 'apply' ? t('updateApplying') : t('updateNow')),
+            h(Btn, { disabled: updateBusy !== '', onClick: () => setUpdate((prev) => ({ ...prev, hasUpdate: false, dismissed: true })) }, t('updateLater')))) : null,
+        update && !update.error && !update.hasUpdate ? h('div', { className: 'ztw-alert ztw-alert-success', role: 'status' }, h(Icon, { name: 'check-circle', size: 16 }), h('span', null, t('updateLatest'))) : null,
+        h('div', { className: 'ztw-formfoot' }, h(Btn, { disabled: updateBusy !== '', onClick: () => { void checkUpdate() } }, updateBusy === 'check' ? t('updateChecking') : t('updateCheck'))))
+
       return h('section', { className: 'ztw-settings' },
         h('div', { className: 'ztw-section-head' },
           h('div', { className: 'ztw-section-icon' }, h(Icon, { name: 'user', size: 20 })),
@@ -665,6 +704,7 @@ window.__ModuleLoader__.load({
                 busy === 'save' ? t('saving') : (editingId && editingId === activeAccountId ? t('accountSaveEdit') : t('accountSave')))))),
         message ? h('div', { className: 'ztw-alert ' + (message.ok ? 'ztw-alert-success' : 'ztw-alert-error'), role: 'status', style: { marginTop: 12 } },
           h(Icon, { name: message.ok ? 'check-circle' : 'alert', size: 16 }), h('span', null, message.text)) : null,
+        updatePanel,
         h('div', { className: 'ztw-formfoot' },
           props.onClose ? h(Btn, { kind: 'ghost', onClick: props.onClose }, t('backWork')) : null),
         h('p', { className: 'ztw-fineprint' }, t('credentialNote')))

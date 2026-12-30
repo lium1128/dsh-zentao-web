@@ -16,9 +16,10 @@ import { TOOL_DEFS, validateActArgs, summarizeList, summarizeDetail, summarizeAc
 import { renderJson } from './lib/render.mjs'
 import { normalizeBaseInput } from './lib/web.mjs'
 import { collectOverview } from './lib/overview.mjs'
+import { checkForUpdate, applyUpdate } from './lib/updater.mjs'
 
 export const name = 'dsh-zentao-web'
-export const inject = ['tools']
+export const inject = ['tools', 'pluginManager']
 
 const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'))
 const PASSWORD_REF = 'ZENTAO_WEB_PASSWORD'
@@ -223,6 +224,27 @@ function registerRoutes(ctx, engine) {
     route('workspace', (body) => engine.workspace({ productPage: body.productPage, projectPage: body.projectPage }))
 
     route('permissions', () => engine.permissions())
+
+    route('update/check', () => checkForUpdate())
+    route('update/apply', async (body) => {
+      const result = await applyUpdate({ version: body.version })
+      // Reload after the response has been sent. The file watcher alone is not
+      // guaranteed to observe a git merge in every DSH profile.
+      try {
+        const manager = ctx.get('pluginManager')
+        if (manager?.setBundleEnabled) {
+          const timer = setTimeout(async () => {
+            try {
+              await manager.setBundleEnabled('dsh-zentao-web', false)
+              await manager.setBundleEnabled('dsh-zentao-web', true)
+            } catch (error) { console.error('[dsh-zentao-web] reload after update failed:', error?.message ?? error) }
+          }, 800)
+          if (typeof timer.unref === 'function') timer.unref()
+          return { ...result, reloading: true }
+        }
+      } catch (error) { console.error('[dsh-zentao-web] could not schedule reload:', error?.message ?? error) }
+      return { ...result, reloading: false }
+    })
   })
 }
 

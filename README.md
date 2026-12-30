@@ -102,6 +102,13 @@ DSH 升级到 0.4.0-rc.1 后插件被拒载，原因是 `engines.dsh` 仍是 `^0
 - 禅道登录页 404/401/403/502/503/504 等 HTTP 错误不再只显示“登录页返回 HTTP 502”：提示会说明可能原因（地址子路径、访问权限、站点暂时不可用），并提示确认浏览器能打开、在设置里切换其他禅道账号后重试。
 - 请求超时/网络失败也补充检查网络/VPN/站点地址的提示；底层错误码仍保留。网络超时提示补充“检查网络或 VPN 后重试”和站点地址检查。
 
+### 插件更新（v0.15.0）
+
+- 设置页新增「插件更新」区：自动检查并显示当前版本；有新 tag 时显示「发现新版本 vX / 立即更新 / 暂不更新」，不会自动更新。
+- 检查使用 `git ls-remote --tags --refs origin refs/tags/v*` 并按语义化版本取最高 tag。
+- 点「立即更新」后先拒绝脏工作区，再 `git fetch --tags --force origin`、`git merge --ff-only refs/tags/vX`，核对 package.json 版本；成功后通过 DSH pluginManager 禁用/启用插件自动重载。只支持当前 git link 安装。
+- Host 路由：`/api/zentao-web/update/check`、`/api/zentao-web/update/apply`。
+
 ## 安装
 
 ### DSH 插件
@@ -219,7 +226,7 @@ ZENTAO_WEB_CONNECTION_TEST=1 node --test test/live.test.mjs   # 可选：对真�
 
 已通过：
 
-- `node --test`：73 项（72 通过、0 失败、1 项 live 默认 skip）。
+- `node --test`：77 项（76 通过、0 失败、1 项 live 默认 skip）。
 - 真实禅道只读联调：网页登录、`story reviewBy`、`bug assignedTo`、详情调通；概览四桶聚合可运行（当前账号四桶均为 0 条）；旧 `my-work` 桶由引擎明确拒绝为 `zentao/bad-request`。
 - 已完成与搜索（真实禅道只读）：缺陷「由我解决」343 条、按编号 92482 搜索命中 1 条（扫描 343 条）；当时账号下需求「由我关闭」与任务「由我完成」为 0 条。
 - 真实禅道写：在已关闭 Bug #75084 上添加一条测试备注，回读详情确认历史里出现该备注；该次返回的 `parent.location.reload` 片段已纳入成功判定并有单元测试。
@@ -236,12 +243,13 @@ ZENTAO_WEB_CONNECTION_TEST=1 node --test test/live.test.mjs   # 可选：对真�
 - 列表排序与选项名称（v0.8.2）：`test/overview.test.mjs` 新增乱序回包按 `lastEditedDate` 排序与缺省日期回退用例；`test/lifecycle.test.mjs` 断言 select/picker 的 choices 带业务 label；`test/unit.test.mjs` 锁定客户端读取 `choice.label`。真实 11.2 的 `story reviewBy` 现按 `lastEditedDate` 返回 `#3 → #6 → #4 → #2 → #5`；JSDOM 预览显示「代码错误」「资产安全管理系统」等选项名，断言通过且控制台错误 0。
 - 流程动作表单（v0.9.0—v0.9.1）：`test/action-forms.test.mjs` 5 项覆盖 task start 动作表单读取（字段值、表头 label、hidden）、保存 URLSearchParams、13.x toolbar-item 的 Bug confirm 链接、未在详情工具栏出现的动作与白名单外动作被拒，以及 task recordEstimate 的索引字段（dates[n] 等）与隐藏 id[n] 提交。 JSDOM 预览新增确认动作：从带 `confirm` 能力的缺陷详情按钮打开动作表单，断言「指派给 / 类型 / 备注」字段，再取消；控制台错误 0，5 张含确认按钮的截图同步更新。
 - 动态字段联动（v0.10.0）：`test/legacy.test.mjs` 新增 11.x 任务模块/需求 AJAX 选项合并用例（含请求路径、choice 文本和字段插入位置）；JSDOM 预览把产品从 11 切到 12 后再切回，断言「安全基线模块」出现且已填标题保留，控制台错误 0。
-- 常用场景回归（v0.10.1）：新增 `test/common-scenarios.test.mjs` 6 项，覆盖 engine 会话复用/账号变更/重置/强制重登、列表重定向后的登录重试、列表 capabilities + 详情归一化 + 指派写回、缺地址/缺凭据/未知动作错误、resolveSite HTTP 失败与登录失败，以及 render/summarize 输出。`node --test --experimental-test-coverage` 行覆盖 87.57% → 93.60%，函数覆盖 78.00% → 84.59%；全量 73 项（72 通过、1 项 live skip）。
+- 常用场景回归（v0.10.1）：新增 `test/common-scenarios.test.mjs` 6 项，覆盖 engine 会话复用/账号变更/重置/强制重登、列表重定向后的登录重试、列表 capabilities + 详情归一化 + 指派写回、缺地址/缺凭据/未知动作错误、resolveSite HTTP 失败与登录失败，以及 render/summarize 输出。`node --test --experimental-test-coverage` 行覆盖 87.57% → 93.60%，函数覆盖 78.00% → 84.59%；全量 77 项（76 通过、1 项 live skip）。
 - 本页筛选 / 工作区搜索（v0.11.0）：JSDOM 预览在 5 条缺陷页切「未完成」剩 3 条、切回「全部」恢复 5 条；工作区搜索「基线」剩 1 张产品卡、清空恢复 3 张，控制台错误 0；9 张相关截图同步更新。
-- 工作区翻页（v0.13.0）：`test/legacy.test.mjs` 新增 11.x pager data-link-creator 用例，验证 page/pageTotal 和 page-2 URL；全量 73 项（72 通过、1 项 live skip），JSDOM 预览控制台错误 0。
-- 删除操作（v0.14.0）：`test/delete-action.test.mjs` 2 项覆盖 11.x confirm URL、任务 projectID-taskID 路由、13.x 确认差异与缺 projectId 拒绝；全量 73 项（72 通过、1 项 live skip）。
+- 工作区翻页（v0.13.0）：`test/legacy.test.mjs` 新增 11.x pager data-link-creator 用例，验证 page/pageTotal 和 page-2 URL；全量 77 项（76 通过、1 项 live skip），JSDOM 预览控制台错误 0。
+- 删除操作（v0.14.0）：`test/delete-action.test.mjs` 2 项覆盖 11.x confirm URL、任务 projectID-taskID 路由、13.x 确认差异与缺 projectId 拒绝；全量 77 项（76 通过、1 项 live skip）。
 - 批量操作（v0.12.0）：JSDOM 预览勾选两条缺陷并批量备注，断言两条 `act:comment` 请求的 id 与注释一致，成功后弹窗关闭并显示「批量操作完成」；未选择条目时无批量操作条。
-- 全量 `node --test`：73 项（72 通过、1 项 live 默认 skip）。
+- 插件更新（v0.15.0）：`test/updater.test.mjs` 4 项覆盖 semver 比较/tag 选择、只检查不修改、脏工作区拒绝、fetch+ff-only 更新；设置页自动检查并显示版本，新版本由用户选择「立即更新 / 暂不更新」。
+- 全量 `node --test`：77 项（76 通过、1 项 live 默认 skip）。
 - 真实禅道 11.2 只读联调：登录得到 `protocol=legacy`；`story reviewBy` 当前页 5 条且 `productTitle` 映射为产品名；story #6 详情与能力探测；`/product-all.html` 与 `/project-all.html` 得到产品 total 17 / 项目 total 10（当前页各 10 行）；六类创建权限中只有 `bugCreate=true`；bug 创建页正确选到 `dataform` 并解析 18 个字段。该实例未执行真实写操作。
 - DSH 宿主重载（v0.8.0）：`plugin_manager` 禁用/启用 `dsh-zentao-web` 均返回 `applied`；随后 `zentao_web_list` 对 11.2 当前账号的 `story reviewBy` 返回 total 5、5 条数据且 `productName` 正常，`bug assignedTo` 返回 total 0；`zentao_web_get` story #6 成功并返回空能力（`actions: []`、`comment: false`）。
 
