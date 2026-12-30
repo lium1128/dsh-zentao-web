@@ -95,6 +95,7 @@ test('client uses a Swiss-minimal app shell across every layout', () => {
   assert.match(source, /className: 'ztw-body'/)
   assert.match(source, /\.ztw-shell \{ width: 100%; max-width: 1680px; margin: 0 auto; padding: 0 clamp\(12px, 1\.5vw, 24px\) 36px;/)
   assert.match(source, /\.ztw-body \{ display: grid; grid-template-columns: 160px minmax\(0, 1fr\); gap: 12px;/)
+  assert.match(source, /\.ztw-side \.ztw-tabs \{[^}]*width: 100%; align-self: stretch;/)
   assert.match(source, /className: 'ztw-side'/)
   assert.match(source, /title: t\(meta\.label\), 'aria-label': t\(meta\.label\)/)
   assert.match(source, /@container ztw-panel \(max-width: 1199px\)/)
