@@ -132,6 +132,11 @@ DSH 升级到 0.4.0-rc.1 后插件被拒载，原因是 `engines.dsh` 仍是 `^0
 - 窄屏（容器 < 1000px）下详情占满主区，显示「返回列表」按钮，保持原来的列表 ↔ 详情浏览节奏。
 - 列表和概览在详情打开时保持挂载（不再整页替换），详情加载失败只在详情面板里提示并支持重试；快速连续点选通过请求序号防串台。
 
+### 主内容左移修正（v0.17.2）
+
+- v0.17.1 把整体容器从 1680px 收窄到 1320px 并居中，实际效果是右侧主内容在 1440px 视口下反而进一步右移，理解有误。
+- v0.17.2 恢复 `.ztw-shell` 的 **1680px 居中上限**，真正收紧左侧「工作区」导航：导航列 **188px → 120px**、栏间距 **24px → 12px**、横向内边距上限 **28px → 24px**。
+- 右侧主内容因此比 v0.17.0 向左移动约 **84–86px**（1440px 预览与 1680px+ 宽屏一致），同时保留居中容器与宽屏下的左右平衡。
 ### 宽度收敛（v0.17.1）
 
 - `.ztw-shell` 最大宽度由 1680px 收至 **1320px** 并居中，宽屏下不再把统计带和列表行拉到整屏宽度。
@@ -290,6 +295,7 @@ ZENTAO_WEB_CONNECTION_TEST=1 node --test test/live.test.mjs   # 可选：对真�
 - 主从分栏（v0.16.0）：`test/unit.test.mjs` 新增静态回归断言覆盖 `ztw-workspace` / `ztw-detailpane` / 选中高亮、1000px/999px 容器查询和详情请求序号；JSDOM 预览断言宽屏同时存在列表与详情、当前卡片高亮、关闭详情后详情面板移除，并输出 900px 窄屏截图验证单页详情与「返回列表」；全量 79 项（78 通过、1 项 live skip），控制台错误 0，22 张文档截图同步更新。
 - 整体视觉重构（v0.17.0）：`test/unit.test.mjs` 新增静态回归断言覆盖 app shell（`ztw-body` / `ztw-side`）、1199px 图标导航与 820px 顶部标签断点、左右分栏主列 620px 统计折行、图标导航的 `title`/`aria-label`、对比度 fallback 及去除装饰渐变；JSDOM 预览断言四个侧栏标签和 app shell 区域，输出 600/900px 与深色主题截图；全量 80 项（79 通过、1 项 live skip），控制台错误 0，24 张文档截图同步更新（含深色/移动端概览）。
 - 宽度收敛（v0.17.1）：Swiss-minimal 回归断言追加 `.ztw-shell` 1320px 上限与 `.ztw-body` 172px 侧栏/20px 栏距；重跑全量 80 项（79 通过、1 项 live skip）与 JSDOM 预览（控制台错误 0），24 张截图同步更新。
+- 主内容左移（v0.17.2）：回归断言改为 `.ztw-shell` 1680px 居中上限、`clamp(12px, 1.5vw, 24px)` 横向内边距，以及 `.ztw-body` 120px 侧栏 / 12px 栏距；JSDOM 预览控制台错误 0，全量 80 项（79 通过、1 项 live skip），24 张截图同步更新。
 - 真实禅道 11.2 只读联调：登录得到 `protocol=legacy`；`story reviewBy` 当前页 5 条且 `productTitle` 映射为产品名；story #6 详情与能力探测；`/product-all.html` 与 `/project-all.html` 得到产品 total 17 / 项目 total 10（当前页各 10 行）；六类创建权限中只有 `bugCreate=true`；bug 创建页正确选到 `dataform` 并解析 18 个字段。该实例未执行真实写操作。
 - DSH 宿主重载（v0.8.0）：`plugin_manager` 禁用/启用 `dsh-zentao-web` 均返回 `applied`；随后 `zentao_web_list` 对 11.2 当前账号的 `story reviewBy` 返回 total 5、5 条数据且 `productName` 正常，`bug assignedTo` 返回 total 0；`zentao_web_get` story #6 成功并返回空能力（`actions: []`、`comment: false`）。
 
