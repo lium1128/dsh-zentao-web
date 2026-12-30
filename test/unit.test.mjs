@@ -93,8 +93,8 @@ test('client keeps list and detail in a wide split pane with a narrow back fallb
 test('client uses a Swiss-minimal app shell across every layout', () => {
   const source = readFileSync(new URL('../client/client.js', import.meta.url), 'utf8')
   assert.match(source, /className: 'ztw-body'/)
-  assert.match(source, /\.ztw-shell \{ width: 100%; max-width: 1680px; margin: 0 auto; padding: 0 clamp\(12px, 1\.5vw, 24px\) 36px;/)
-  assert.match(source, /\.ztw-body \{ display: grid; grid-template-columns: 160px minmax\(0, 1fr\); gap: 12px;/)
+  assert.match(source, /\.ztw-shell \{ width: 100%; max-width: 1680px; margin: 0 auto; padding: 0 clamp\(12px, 1\.5vw, 16px\) 36px;/)
+  assert.match(source, /\.ztw-body \{ display: grid; grid-template-columns: 108px minmax\(0, 1fr\); gap: 10px; align-items: start; padding-top: 14px;/)
   assert.match(source, /\.ztw-side \.ztw-tabs \{[^}]*width: 100%; align-self: stretch;/)
   assert.match(source, /className: 'ztw-side'/)
   assert.match(source, /title: t\(meta\.label\), 'aria-label': t\(meta\.label\)/)

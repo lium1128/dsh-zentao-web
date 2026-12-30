@@ -132,6 +132,11 @@ DSH 升级到 0.4.0-rc.1 后插件被拒载，原因是 `engines.dsh` 仍是 `^0
 - 窄屏（容器 < 1000px）下详情占满主区，显示「返回列表」按钮，保持原来的列表 ↔ 详情浏览节奏。
 - 列表和概览在详情打开时保持挂载（不再整页替换），详情加载失败只在详情面板里提示并支持重试；快速连续点选通过请求序号防串台。
 
+### 主内容再向左移（v0.17.6）
+
+- 导航列宽 160px → **108px**，导航与内容间距 12px → **10px**，页面横向内边距上限 24px → **16px**，顶部布局间距 16px → 14px。
+- 1440px 预览中主内容左边缘由 x=196 移到 x≈134，整体左移约 **62px**，内容区宽度同步增加；导航项仍保持整列宽度的选中高亮（108px）与 36px 行高。
+- 整体容器上限 1680px 及左右分栏规则保持不变，820px 以下仍是横向标签导航。
 ### 导航占满整列（v0.17.5）
 
 - 原因：全局 `.ztw-tabs` 为横向标签栏设置了 `align-self: flex-start`，侧栏沿用后标签容器被内容撑开，只占约 70px；导航列虽然有 160px，但选中高亮和点击区只到文字末尾，视觉上在导航和主内容之间留下了一大块空白。
@@ -312,6 +317,7 @@ ZENTAO_WEB_CONNECTION_TEST=1 node --test test/live.test.mjs   # 可选：对真�
 - 导航与内容放宽（v0.17.3）：回归断言更新为 `.ztw-shell` 1800px 居中上限、`clamp(16px, 2vw, 28px)` 内边距，以及 `.ztw-body` 160px 导航列 / 20px 栏距；JSDOM 预览控制台错误 0，全量 80 项（79 通过、1 项 live skip），24 张截图同步更新。
 - 仅放宽导航（v0.17.4）：回归断言改为 `.ztw-shell` 1680px 居中上限 / `clamp(12px, 1.5vw, 24px)` 内边距，以及 `.ztw-body` 160px 导航列 / 12px 栏距；JSDOM 预览控制台错误 0，全量 80 项（79 通过、1 项 live skip），24 张截图同步更新。
 - 导航占满整列（v0.17.5）：Swiss-minimal 回归断言追加 `.ztw-side .ztw-tabs` 的 `width: 100%; align-self: stretch`；JSDOM 预览控制台错误 0，全量 80 项（79 通过、1 项 live skip），24 张截图同步更新。
+- 主内容再左移（v0.17.6）：回归断言更新为 `.ztw-shell` 内边距 `clamp(12px, 1.5vw, 16px)`、`.ztw-body` 108px 导航列 / 10px 栏距 / 14px 顶部间距；JSDOM 预览控制台错误 0，全量 80 项（79 通过、1 项 live skip），23 张截图同步更新。
 - 真实禅道 11.2 只读联调：登录得到 `protocol=legacy`；`story reviewBy` 当前页 5 条且 `productTitle` 映射为产品名；story #6 详情与能力探测；`/product-all.html` 与 `/project-all.html` 得到产品 total 17 / 项目 total 10（当前页各 10 行）；六类创建权限中只有 `bugCreate=true`；bug 创建页正确选到 `dataform` 并解析 18 个字段。该实例未执行真实写操作。
 - DSH 宿主重载（v0.8.0）：`plugin_manager` 禁用/启用 `dsh-zentao-web` 均返回 `applied`；随后 `zentao_web_list` 对 11.2 当前账号的 `story reviewBy` 返回 total 5、5 条数据且 `productName` 正常，`bug assignedTo` 返回 total 0；`zentao_web_get` story #6 成功并返回空能力（`actions: []`、`comment: false`）。
 
