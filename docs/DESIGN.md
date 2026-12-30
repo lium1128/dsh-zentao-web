@@ -116,7 +116,7 @@ loadWorkspace 并发请求 /product-all.html 与 /project-browse.html，取 zui-
 - 表单主区展示必填项 + 核心字段 + 文本域，其余进「更多字段 (N)」的 details；有 choices 的用 select/多选，选项文本取后端 `choice.label`（兼容旧 `text`），不直接显示 `value`；条目多时退为 input 提示；boolean 为复选框；文件区域支持点击与拖拽，列出文件名/大小/移除按钮。提交前提示缺失必填项，提交后关闭弹窗、显示「已保存到禅道 · #编号」提示并按类型刷新列表/详情/工作区。
 - 产品/项目工作区弹窗以卡片展示摘要与操作（提需求、提 Bug、外链）；产品/项目的新建按钮与产品卡的提需求/提 Bug 都按 permissions 过滤；权限说明常显。v0.8.1 起不再为无创建权限堆叠「无权新建产品/项目」警告——入口已隐藏，说明已覆盖，只保留列表读取失败的 warning。
 - 附件内容和输入只在本机与配置的禅道站点之间传输；表单 schema 与保存响应不写进 localStorage。
-- 响应式：新建菜单 3→2 列，工作区/动态表单在 760px 容器或视口断点折为 1 列。
+- 响应式：新建菜单 3→2 列，工作区/动态表单在 760px 容器或视口断点折为 1 列；应用外壳在 1199px 收成图标导航、820px 转为顶部横向标签（v0.17.0）。
 
 ### 尚未实现与验证边界
 
@@ -306,11 +306,20 @@ loadWorkspace 并发请求 /product-all.html 与 /project-browse.html，取 zui-
 - 切换页签、筛选、搜索、页码或切换账号时立即 `closeDetail()`，并通过 `scopeResetRef` effect 兜底清理；详情 pane 自身在切换条目时滚回顶部。
 - 验证：`test/unit.test.mjs` 增加静态回归；JSDOM 预览断言 `.ztw-workspace.ztw-has-detail` 同时含 `.ztw-master` 与 `.ztw-detailpane`、当前卡片 `.ztw-item-active` 含 #52031、关闭后详情面板消失，并生成 `/tmp/ztw-preview/split-detail-narrow.png`（900px）人工确认窄屏回退；全量 79 项（78 通过、1 项 live skip），控制台错误 0。
 
+## 整体视觉系统与应用外壳（v0.17.0）
+
+- 视觉基线：按 `/ui-ux-pro-max` 检索到的 Swiss / minimal 企业风格与 Productivity Tool 方向重构全部界面，而不是只改当前页。移除了 `.ztw-root` 的径向渐变背景、品牌标与卡片渐变、`herocard` 光斑和统计卡装饰性圆/after 伪元素；表面统一细边框、6–10px 小圆角，`--ztw-shadow` 只用于账号浮层和弹窗，卡片/面板以边框建立层级。
+- 应用外壳：`.ztw-shell` 最大宽度 1680px，内容从 `<hero><children>` 改为 `<hero><ztw-body><ztw-side><ztw-main>`；侧栏标签来自 `TAB_VALUES`（概览/缺陷/需求/任务），高亮用 2px accent 内嵌线。`@container ztw-panel (max-width: 1199px)` 将侧栏收为 54px 图标轨并隐藏文字，标签按钮带 `title`/`aria-label`；`@container ztw-panel (max-width: 820px)` 改为顶部横向滚动标签。工具栏只保留范围筛选、搜索与分页。
+- 统计与列表：`ztw-stats` 从多张独立卡片改为单条分段统计带，`ztw-ovstats` 5 列；`.ztw-master` 设为命名容器，`@container ztw-master (max-width: 620px)` 在左右分栏时把统计改为 2 列、最后一个奇数卡跨两列；列表改为一个带边框的紧凑行容器，条目用类型图标色块 + 细分割线，活跃项用 accent 左侧线；快捷动作改为 inline-flex 小按钮。
+- 详情、表单与弹窗：详情事实网格、操作条、描述/时间线面板、设置账号区、新建/编辑表单、动作弹窗、产品/项目工作区、账号菜单全部换成同一套按钮/输入框/分段控件/徽标语言；弹窗头部与底部 sticky，长表单保持提交按钮可见；下拉、文件区域与更多字段区域统一为 6–8px 圆角与细虚线边框。
+- 主题与可访问性：颜色全部继续取 DSH 令牌并带 fallback；小号三级文字 fallback 从 #868d99 调整为 #6b7280（白底对比度 > 4.5:1），深浅两套主题在预览中分别核对；按钮最小高度 34px、快捷动作 24px，focus-visible 2px accent ring，保留 44px 行高节奏与 `prefers-reduced-motion` 停机动画。
+- 验证：`test/unit.test.mjs` 增加 v0.17.0 静态回归，覆盖 app shell、图标导航与顶部标签断点、主列统计折行、可访问标签、对比度 fallback、无 `radial-gradient`；JSDOM 预览断言 `.ztw-body`/`.ztw-side`/`.ztw-main` 与四个标签存在且带标题，输出 600px/900px、深色概览与深色详情、账号菜单截图，控制台错误 0；全量 80 项（79 通过、1 项 live skip）。
+
 ## 设计参考
 
 - 用户提供的 ZenPilot「禅道领航」工作台设计图（1910×985）可作为设计来源，但原图包含内网地址和用户名，不能入库。脱敏版保存在 `docs/design/reference-zenpilot.png`（敏感区域以不透明色块覆盖），保留要点见 `docs/design/README.md`。
 - 采纳：顶部 KPI 卡、类型 tab + 范围胶囊、`/` 搜索、列表行内快捷操作、主从式详情、逾期/高优/截断状态提示。图标全部是内联 SVG，未引入第三方图标或字体资源；所有颜色均映射 DSH 设计令牌并带 fallback。
-- 全部 22 张演示截图见 `docs/screenshots/README.md`。
+- 全部 24 张演示截图见 `docs/screenshots/README.md`（新增深色/移动端概览）。
 
 ## 安全
 

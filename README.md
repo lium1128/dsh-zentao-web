@@ -28,7 +28,7 @@
 
 ![切换账号后，新建入口按新账号权限刷新（演示数据）](docs/screenshots/account-permissions.png)
 
-> 以上为 1440px 演示数据。全部 22 张界面图见 [`docs/screenshots/`](docs/screenshots/README.md)，用户提供的参考设计图（已脱敏）见 [`docs/design/`](docs/design/README.md)。面板使用 DSH 宿主设计令牌并保留 fallback，布局用容器查询随宿主宽度自适应：容器宽于 1000px 时列表与详情左右并排、详情独立滚动；窄于 1000px 时回到单页详情并保留返回列表；760px 以下统计卡、详情与表单继续折行。
+> 以上为 1440px 演示数据。全部 24 张界面图见 [`docs/screenshots/`](docs/screenshots/README.md)，用户提供的参考设计图（已脱敏）见 [`docs/design/`](docs/design/README.md)。面板使用 DSH 宿主设计令牌并保留 fallback，已按明暗两套主题核对。布局用容器查询随宿主宽度自适应：顶部品牌栏 + 左侧工作区导航，侧栏在 1200px 以下收成图标导航、820px 以下转为顶部横向标签；容器宽于 1000px 时列表与详情左右并排、详情独立滚动；窄于 1000px 时回到单页详情并保留返回列表；760px 以下统计卡、详情与表单继续折行。
 
 ## 能力
 
@@ -131,6 +131,14 @@ DSH 升级到 0.4.0-rc.1 后插件被拒载，原因是 `engines.dsh` 仍是 `^0
 - 详情面板独立滚动并吸顶，支持「关闭详情」；切换页签、范围筛选、搜索或页码时自动收起详情。
 - 窄屏（容器 < 1000px）下详情占满主区，显示「返回列表」按钮，保持原来的列表 ↔ 详情浏览节奏。
 - 列表和概览在详情打开时保持挂载（不再整页替换），详情加载失败只在详情面板里提示并支持重试；快速连续点选通过请求序号防串台。
+
+### 整体视觉重构（v0.17.0）
+
+- 采用 Swiss / minimal 企业风格：去掉顶部与卡片的渐变、光斑和装饰性圆点，面板、卡片和弹窗统一为细边框、6–10px 小圆角，阴影只保留在浮层和弹窗。
+- 布局改为「顶部品牌栏 + 左侧工作区导航 + 主内容」的 app shell：侧栏在容器 < 1200px 收成图标导航，< 820px 转为顶部横向标签；列表与详情仍在 ≥ 1000px 并排。
+- 首页统计从 5 张独立浮起卡片改为单条分段统计带，左右分栏时自动改为 2 列；列表改为紧凑行式卡片，活跃项用左侧 accent 细线标识。
+- 详情、设置、新建/编辑表单、备注/流程动作弹窗、产品与项目工作区、账号菜单统一使用同一套按钮、输入框、分段控件、徽标和弹窗结构；长表单弹窗头部/底部吸顶。所有颜色继续映射 DSH 令牌，已检查明暗两套主题。
+- 验证：`test/unit.test.mjs` 新增 v0.17.0 静态回归断言覆盖 app shell、断点、图标导航可访问名称、对比度 fallback 和去除装饰渐变；JSDOM 预览新增 600/900px 与深色主题截图，控制台错误 0；全量 80 项（79 通过、1 项 live skip）。文档截图 22 → 24 张（新增深色/移动端概览）。
 
 ## 安装
 
@@ -273,8 +281,9 @@ ZENTAO_WEB_CONNECTION_TEST=1 node --test test/live.test.mjs   # 可选：对真�
 - 批量操作（v0.12.0）：JSDOM 预览勾选两条缺陷并批量备注，断言两条 `act:comment` 请求的 id 与注释一致，成功后弹窗关闭并显示「批量操作完成」；未选择条目时无批量操作条。
 - 插件更新（v0.15.0）：`test/updater.test.mjs` 4 项覆盖 semver 比较/tag 选择、只检查不修改、脏工作区拒绝、fetch+ff-only 更新；设置页自动检查并显示版本，新版本由用户选择「立即更新 / 暂不更新」。
  - 浏览位置、类型标签与完成时间（v0.15.3）：`test/unit.test.mjs` 新增静态回归断言覆盖 localStorage 视图快照、中文类型标签和完成时间字段，并验证 `normalizeItem` 透传 `closedDate` / `finishedDate`；JSDOM 预览断言刷新后恢复打开的详情、恢复「需求 → 未完成」列表位置、概览显示「缺陷 / 需求」、已关闭需求卡片显示「完成于」且详情含完成时间，控制台错误 0。
-- 全量 `node --test`：78 项（77 通过、1 项 live 默认 skip）。
+- 全量 `node --test`：80 项（79 通过、1 项 live 默认 skip）。
 - 主从分栏（v0.16.0）：`test/unit.test.mjs` 新增静态回归断言覆盖 `ztw-workspace` / `ztw-detailpane` / 选中高亮、1000px/999px 容器查询和详情请求序号；JSDOM 预览断言宽屏同时存在列表与详情、当前卡片高亮、关闭详情后详情面板移除，并输出 900px 窄屏截图验证单页详情与「返回列表」；全量 79 项（78 通过、1 项 live skip），控制台错误 0，22 张文档截图同步更新。
+- 整体视觉重构（v0.17.0）：`test/unit.test.mjs` 新增静态回归断言覆盖 app shell（`ztw-body` / `ztw-side`）、1199px 图标导航与 820px 顶部标签断点、左右分栏主列 620px 统计折行、图标导航的 `title`/`aria-label`、对比度 fallback 及去除装饰渐变；JSDOM 预览断言四个侧栏标签和 app shell 区域，输出 600/900px 与深色主题截图；全量 80 项（79 通过、1 项 live skip），控制台错误 0，24 张文档截图同步更新（含深色/移动端概览）。
 - 真实禅道 11.2 只读联调：登录得到 `protocol=legacy`；`story reviewBy` 当前页 5 条且 `productTitle` 映射为产品名；story #6 详情与能力探测；`/product-all.html` 与 `/project-all.html` 得到产品 total 17 / 项目 total 10（当前页各 10 行）；六类创建权限中只有 `bugCreate=true`；bug 创建页正确选到 `dataform` 并解析 18 个字段。该实例未执行真实写操作。
 - DSH 宿主重载（v0.8.0）：`plugin_manager` 禁用/启用 `dsh-zentao-web` 均返回 `applied`；随后 `zentao_web_list` 对 11.2 当前账号的 `story reviewBy` 返回 total 5、5 条数据且 `productName` 正常，`bug assignedTo` 返回 total 0；`zentao_web_get` story #6 成功并返回空能力（`actions: []`、`comment: false`）。
 

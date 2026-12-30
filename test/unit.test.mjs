@@ -90,6 +90,21 @@ test('client keeps list and detail in a wide split pane with a narrow back fallb
   assert.doesNotMatch(source, /hasDetail/)
 })
 
+test('client uses a Swiss-minimal app shell across every layout', () => {
+  const source = readFileSync(new URL('../client/client.js', import.meta.url), 'utf8')
+  assert.match(source, /className: 'ztw-body'/)
+  assert.match(source, /className: 'ztw-side'/)
+  assert.match(source, /title: t\(meta\.label\), 'aria-label': t\(meta\.label\)/)
+  assert.match(source, /@container ztw-panel \(max-width: 1199px\)/)
+  assert.match(source, /@container ztw-panel \(max-width: 820px\)/)
+  assert.match(source, /@container ztw-master \(max-width: 620px\)/)
+  assert.match(source, /ztw-accountpop/)
+  assert.match(source, /--ztw-text-3: var\(--dsw-alias-label-tertiary, #6b7280\)/)
+  assert.doesNotMatch(source, /radial-gradient/)
+  assert.doesNotMatch(source, /\.ztw-mark \{[^}]*linear-gradient/)
+  assert.doesNotMatch(source, /\.ztw-herocard \{[^}]*linear-gradient/)
+})
+
 test('stripHtml turns block tags and breaks into newlines', () => {
   assert.equal(stripHtml('<p>a</p><p>b<br>c</p>'), 'a\nb\nc')
   assert.equal(stripHtml('a &amp; b &lt;c&gt;'), 'a & b <c>')
