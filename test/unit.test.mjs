@@ -50,6 +50,11 @@ test('normalizeItem keeps the fields the UI reads', () => {
   assert.equal(item.kind, 'bug')
   assert.equal(item.severity, 3)
   assert.equal(item.url, 'http://x/biz/bug-view-5.html')
+  assert.equal(item.closedDate, '')
+  assert.equal(item.finishedDate, '')
+  const done = normalizeItem('task', { id: 6, closedDate: '2026-12-01 10:00:00', finishedDate: '2026-12-02 11:00:00' }, { baseUrl: 'http://x/biz' })
+  assert.equal(done.closedDate, '2026-12-01 10:00:00')
+  assert.equal(done.finishedDate, '2026-12-02 11:00:00')
 })
 
 test('form selects render the parser-provided label, never only the numeric value', () => {
@@ -57,6 +62,18 @@ test('form selects render the parser-provided label, never only the numeric valu
   assert.match(source, /choice\.label \?\? choice\.text/)
   assert.doesNotMatch(source, /choice\.text \|\| String\(choice\.value\)/)
   assert.match(source, /choiceText\(choice\)\)\)/)
+})
+
+test('client remembers the last view, uses readable kind labels, and shows completion time', () => {
+  const source = readFileSync(new URL('../client/client.js', import.meta.url), 'utf8')
+  assert.match(source, /VIEW_STORAGE_KEY = 'dsh-zentao-web:view:v1'/)
+  assert.match(source, /function readViewSnapshot\(\)/)
+  assert.match(source, /function writeViewSnapshot\(snapshot\)/)
+  assert.match(source, /window\.localStorage/)
+  assert.match(source, /typeCodeBug: '缺陷', typeCodeStory: '需求', typeCodeTask: '任务'/)
+  assert.match(source, /const completionDate = item\.closedDate \|\| item\.finishedDate \|\| item\.resolvedDate/)
+  assert.match(source, /completedAt: '完成于'/)
+  assert.match(source, /dCompleted: '完成时间'/)
 })
 
 test('stripHtml turns block tags and breaks into newlines', () => {

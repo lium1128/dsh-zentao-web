@@ -289,6 +289,14 @@ loadWorkspace 并发请求 /product-all.html 与 /project-browse.html，取 zui-
 - 点选账号调用 `accounts/switch` 后复用 `resetForAccountChange` 清空详情/列表/概览/权限等状态，并显示切换提示；点击菜单外部会关闭。`SettingsForm` 原有切换逻辑不变。
 - 验证：JSDOM 预览断言顶部显示「主账号」而非原始 host、点开菜单有 3 个账号项，切到测试账号并切回主账号后 overview 重新加载，控制台错误 0。全量 77 项（76 通过、1 项 live skip）。
 
+## 浏览位置、类型标签与完成时间（v0.15.3）
+
+- `client/client.js` 用 `dsh-zentao-web:view:v1` 保存 `{ kind, filter, searchQuery, page, pageFilter, detail: { kind, id } }`；通过 `window.localStorage`（不可用时安全降级）读写，首次挂载用快照初始化 state，并只在 `boot.passwordConfigured` 后允许保存。
+- 原有的「页签/范围/搜索/页码变化时重置当前页筛选和批量选择」effect 由 `scopeResetRef` 跳过首次运行，避免恢复的 `pageFilter` 被立刻清空；之后的变化仍按原行为重置。`resumedDetailRef` 确保快照里的详情只自动打开一次，详情请求失败时显示错误而不阻塞列表。
+- 切换账号沿用 `resetForAccountChange`，清空详情、列表和权限缓存，下一次快照不会带上旧账号的详情。
+- `ItemCard`（概览与列表共用）优先取 `closedDate || finishedDate || resolvedDate` 显示「完成于」（日期），详情事实栏新增「完成时间」并显示到秒；`lib/work.mjs` 的 `normalizeItem` 透传 `closedDate` / `finishedDate`。类型标签使用中文「缺陷/需求/任务」。
+- 验证：`test/unit.test.mjs` 断言字段透传与客户端关键源码；JSDOM 预览用 `root.unmount()` 后重新挂载模拟刷新，断言详情自动恢复到 #52031、列表恢复「需求 → 未完成」、概览类型为「缺陷/需求」、关闭需求卡片含「完成于 2026-12-19」且详情含完成时间，控制台错误 0。全量 78 项（77 通过、1 项 live skip）。
+
 ## 设计参考
 
 - 用户提供的 ZenPilot「禅道领航」工作台设计图（1910×985）可作为设计来源，但原图包含内网地址和用户名，不能入库。脱敏版保存在 `docs/design/reference-zenpilot.png`（敏感区域以不透明色块覆盖），保留要点见 `docs/design/README.md`。

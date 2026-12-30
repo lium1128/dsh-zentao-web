@@ -119,6 +119,12 @@ DSH 升级到 0.4.0-rc.1 后插件被拒载，原因是 `engines.dsh` 仍是 `^0
 - 顶部连接胶囊从显示原始 `host · account` 改为显示当前账号的**显示名称 + 账号**（例如「ultra · liumiao」），host 留在悬停提示和账号菜单第二行。
 - 点击胶囊直接展开账号菜单（当前账号标记 + 其余账号及地址），点选即可切换；不用再进入设置页。切换会沿用原本的会话/权限/列表/详情重置逻辑。
 
+### 浏览位置、类型标签与完成时间（v0.15.3）
+
+- 面板把当前页签、范围筛选、搜索词、页码、当前页筛选和打开的详情保存到 `localStorage`（`dsh-zentao-web:view:v1`）；下次打开面板时恢复这些位置，并重新拉取详情数据。切换账号仍会清空详情、列表和缓存，不会串账号。
+- 首页和列表卡片类型标签从 `BUG / STORY / TASK` 改为中文「缺陷 / 需求 / 任务」（英文界面为 `Bug / Story / Task`），首页混排可直接区分类型。
+- 列表卡片显示「完成于 YYYY-MM-DD」，优先级为 `closedDate` → `finishedDate` → `resolvedDate`；详情事实栏新增「完成时间」。`normalizeItem` 补齐透传 `closedDate` 和 `finishedDate`。
+
 ## 安装
 
 ### DSH 插件
@@ -236,7 +242,7 @@ ZENTAO_WEB_CONNECTION_TEST=1 node --test test/live.test.mjs   # 可选：对真�
 
 已通过：
 
-- `node --test`：77 项（76 通过、0 失败、1 项 live 默认 skip）。
+- `node --test`：78 项（77 通过、0 失败、1 项 live 默认 skip）。
 - 真实禅道只读联调：网页登录、`story reviewBy`、`bug assignedTo`、详情调通；概览四桶聚合可运行（当前账号四桶均为 0 条）；旧 `my-work` 桶由引擎明确拒绝为 `zentao/bad-request`。
 - 已完成与搜索（真实禅道只读）：缺陷「由我解决」343 条、按编号 92482 搜索命中 1 条（扫描 343 条）；当时账号下需求「由我关闭」与任务「由我完成」为 0 条。
 - 真实禅道写：在已关闭 Bug #75084 上添加一条测试备注，回读详情确认历史里出现该备注；该次返回的 `parent.location.reload` 片段已纳入成功判定并有单元测试。
@@ -259,7 +265,8 @@ ZENTAO_WEB_CONNECTION_TEST=1 node --test test/live.test.mjs   # 可选：对真�
 - 删除操作（v0.14.0）：`test/delete-action.test.mjs` 2 项覆盖 11.x confirm URL、任务 projectID-taskID 路由、13.x 确认差异与缺 projectId 拒绝；全量 77 项（76 通过、1 项 live skip）。
 - 批量操作（v0.12.0）：JSDOM 预览勾选两条缺陷并批量备注，断言两条 `act:comment` 请求的 id 与注释一致，成功后弹窗关闭并显示「批量操作完成」；未选择条目时无批量操作条。
 - 插件更新（v0.15.0）：`test/updater.test.mjs` 4 项覆盖 semver 比较/tag 选择、只检查不修改、脏工作区拒绝、fetch+ff-only 更新；设置页自动检查并显示版本，新版本由用户选择「立即更新 / 暂不更新」。
-- 全量 `node --test`：77 项（76 通过、1 项 live 默认 skip）。
+ - 浏览位置、类型标签与完成时间（v0.15.3）：`test/unit.test.mjs` 新增静态回归断言覆盖 localStorage 视图快照、中文类型标签和完成时间字段，并验证 `normalizeItem` 透传 `closedDate` / `finishedDate`；JSDOM 预览断言刷新后恢复打开的详情、恢复「需求 → 未完成」列表位置、概览显示「缺陷 / 需求」、已关闭需求卡片显示「完成于」且详情含完成时间，控制台错误 0。
+ - 全量 `node --test`：78 项（77 通过、1 项 live 默认 skip）。
 - 真实禅道 11.2 只读联调：登录得到 `protocol=legacy`；`story reviewBy` 当前页 5 条且 `productTitle` 映射为产品名；story #6 详情与能力探测；`/product-all.html` 与 `/project-all.html` 得到产品 total 17 / 项目 total 10（当前页各 10 行）；六类创建权限中只有 `bugCreate=true`；bug 创建页正确选到 `dataform` 并解析 18 个字段。该实例未执行真实写操作。
 - DSH 宿主重载（v0.8.0）：`plugin_manager` 禁用/启用 `dsh-zentao-web` 均返回 `applied`；随后 `zentao_web_list` 对 11.2 当前账号的 `story reviewBy` 返回 total 5、5 条数据且 `productName` 正常，`bug assignedTo` 返回 total 0；`zentao_web_get` story #6 成功并返回空能力（`actions: []`、`comment: false`）。
 

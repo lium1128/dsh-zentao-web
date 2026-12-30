@@ -32,7 +32,7 @@ window.__ModuleLoader__.load({
       total: '共', page: '第', of: '页', prev: '上一页', next: '下一页',
       empty: '没有匹配的条目', emptyHint: '换个范围看看，或点刷新再试一次。', loadFailed: '读取失败', listFailed: '列表读取失败',
       dTitle: '标题', dStatus: '状态', dAssignee: '负责人', dOpenedBy: '创建人', dOpenedDate: '创建时间',
-      dUpdated: '最后更新', dDeadline: '截止', dProduct: '产品', dType: '类型', dSeverity: '严重度', dPriority: '优先级',
+      dUpdated: '最后更新', dCompleted: '完成时间', completedAt: '完成于', dDeadline: '截止', dProduct: '产品', dType: '类型', dSeverity: '严重度', dPriority: '优先级',
       description: '描述', history: '最近动态', actions: '操作', noDescription: '（没有描述）', noHistory: '还没有动态',
       actComment: '备注', actAssign: '指派', actAssignee: '接收人', actResolve: '解决', actClose: '关闭', actActivate: '重新激活',
       actConfirm: '确认', actReview: '评审', actChange: '变更', actStart: '开始', actFinish: '完成', actPause: '暂停', actRestart: '继续', actCancel: '取消', actRecordEstimate: '记录工时', actDelete: '删除', deleteHint: '删除后不可恢复，请再次确认。',
@@ -55,7 +55,7 @@ window.__ModuleLoader__.load({
       connected: '网页会话已连接', statTotal: '当前结果', statTotalSub: '当前筛选范围', statOpen: '本页待处理', statOpenSub: '尚未结束',
       statOverdue: '本页逾期', statOverdueSub: '已过截止时间', statHigh: '本页高优', statHighSub: 'P1 – P2',
       overdue: '已逾期', updatedAt: '更新于', deadline: '截止', owner: '负责人', viewInZenTao: '在禅道中打开',
-      typeCodeBug: 'BUG', typeCodeStory: 'STORY', typeCodeTask: 'TASK', retry: '重试', filterAria: '筛选范围', kindAria: '单据类型',
+      typeCodeBug: '缺陷', typeCodeStory: '需求', typeCodeTask: '任务', retry: '重试', filterAria: '筛选范围', kindAria: '单据类型',
       pageFilterAll: '全部', pageFilterOpen: '未完成', pageFilterDone: '已结束', pageFilterHigh: '高优', pageFilterEmpty: '当前页没有符合筛选条件的条目。', batchSelected: '已选', batchActionPrefix: '批量', selectAll: '全选本页', clearSelection: '清空选择', batchDone: '批量操作完成',
     }
 
@@ -83,7 +83,7 @@ window.__ModuleLoader__.load({
       total: 'Total', page: 'Page', of: 'of', prev: 'Previous', next: 'Next',
       empty: 'No matching items', emptyHint: 'Try another scope, or refresh again.', loadFailed: 'Load failed', listFailed: 'Failed to load the list',
       dTitle: 'Title', dStatus: 'Status', dAssignee: 'Assignee', dOpenedBy: 'Opened by', dOpenedDate: 'Opened',
-      dUpdated: 'Last updated', dDeadline: 'Deadline', dProduct: 'Product', dType: 'Type', dSeverity: 'Severity', dPriority: 'Priority',
+      dUpdated: 'Last updated', dCompleted: 'Completed at', completedAt: 'Completed', dDeadline: 'Deadline', dProduct: 'Product', dType: 'Type', dSeverity: 'Severity', dPriority: 'Priority',
       description: 'Description', history: 'Recent activity', actions: 'Actions', noDescription: '(no description)', noHistory: 'No activity yet',
       actComment: 'Comment', actAssign: 'Assign', actAssignee: 'Assignee', actResolve: 'Resolve', actClose: 'Close', actActivate: 'Reactivate',
       actConfirm: 'Confirm', actReview: 'Review', actChange: 'Change', actStart: 'Start', actFinish: 'Finish', actPause: 'Pause', actRestart: 'Restart', actCancel: 'Cancel', actRecordEstimate: 'Log effort', actDelete: 'Delete', deleteHint: 'This cannot be undone. Confirm again to delete.',
@@ -106,7 +106,7 @@ window.__ModuleLoader__.load({
       connected: 'Web session connected', statTotal: 'Results', statTotalSub: 'Current scope', statOpen: 'Open on this page', statOpenSub: 'Still in flow',
       statOverdue: 'Overdue on this page', statOverdueSub: 'Past the deadline', statHigh: 'High priority here', statHighSub: 'P1 – P2',
       overdue: 'Overdue', updatedAt: 'Updated', deadline: 'Deadline', owner: 'Owner', viewInZenTao: 'Open in ZenTao',
-      typeCodeBug: 'BUG', typeCodeStory: 'STORY', typeCodeTask: 'TASK', retry: 'Retry', filterAria: 'Filter scope', kindAria: 'Item type',
+      typeCodeBug: 'Bug', typeCodeStory: 'Story', typeCodeTask: 'Task', retry: 'Retry', filterAria: 'Filter scope', kindAria: 'Item type',
       pageFilterAll: 'All', pageFilterOpen: 'Open', pageFilterDone: 'Finished', pageFilterHigh: 'High priority', pageFilterEmpty: 'No items on this page match this filter.', batchSelected: 'Selected', batchActionPrefix: 'Batch', selectAll: 'Select page', clearSelection: 'Clear selection', batchDone: 'Batch action finished',
     }
 
@@ -363,6 +363,22 @@ window.__ModuleLoader__.load({
       }
       return { total: Number(list.total) || 0, open, overdue, high }
     }
+    const VIEW_STORAGE_KEY = 'dsh-zentao-web:view:v1'
+    function viewStorage() {
+      try { return typeof window !== 'undefined' ? window.localStorage : (typeof localStorage !== 'undefined' ? localStorage : null) } catch { return null }
+    }
+    function readViewSnapshot() {
+      try {
+        const storage = viewStorage()
+        if (!storage) return {}
+        const value = JSON.parse(storage.getItem(VIEW_STORAGE_KEY) || '{}')
+        return value && typeof value === 'object' ? value : {}
+      } catch { return {} }
+    }
+    function writeViewSnapshot(snapshot) {
+      try { const storage = viewStorage(); if (storage) storage.setItem(VIEW_STORAGE_KEY, JSON.stringify(snapshot)) } catch { /* storage unavailable */ }
+    }
+
     function hostOf(value) {
       try { const url = new URL(value); return url.host + (url.pathname && url.pathname !== '/' ? url.pathname.replace(/\/$/, '') : '') }
       catch { return String(value || '').replace(/^https?:\/\//, '').replace(/\/$/, '') }
@@ -493,6 +509,7 @@ window.__ModuleLoader__.load({
       const dueSoon = isDueSoon(item)
       const sources = Array.isArray(item.sources) ? item.sources : []
       const quickActions = onQuickAction ? (QUICK_ACTIONS_BY_KIND[item.kind] || []).filter((action) => canUseCapability(item.capabilities, action)) : []
+      const completionDate = item.closedDate || item.finishedDate || item.resolvedDate || ''
       const head = [
         h('span', { key: 'id', className: 'ztw-item-id' }, t(meta.code) + ' · #' + item.id),
         sources.includes('reviewBy') ? h(Pill, { key: 'review', tone: 'info' }, t('fReviewBy')) : null,
@@ -506,6 +523,7 @@ window.__ModuleLoader__.load({
         assignee ? h('span', { key: 'assignee', className: 'ztw-meta-item' }, h(Icon, { name: 'user', size: 13 }), assignee) : null,
         item.deadline ? h('span', { key: 'deadline', className: 'ztw-meta-item' + (overdue ? ' ztw-meta-danger' : '') }, h(Icon, { name: 'clock', size: 13 }), dateOnly(item.deadline)) : null,
         item.lastEditedDate ? h('span', { key: 'updated', className: 'ztw-meta-item' }, h(Icon, { name: 'history', size: 13 }), t('updatedAt') + ' ' + dateOnly(item.lastEditedDate)) : null,
+        completionDate ? h('span', { key: 'completed', className: 'ztw-meta-item' }, h(Icon, { name: 'check-circle', size: 13 }), t('completedAt') + ' ' + dateOnly(completionDate)) : null,
       ]
       return h('div', { role: 'button', tabIndex: 0, className: 'ztw-item ztw-kind-' + item.kind, onClick: () => onOpen(item),
         onKeyDown: (event) => { if (event.target !== event.currentTarget) return; if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onOpen(item) } } },
@@ -811,6 +829,7 @@ window.__ModuleLoader__.load({
         [t('dOpenedBy'), displayName(users, item.openedBy) || '—'],
         [t('dOpenedDate'), dateTime(item.openedDate) || '—'],
         [t('dUpdated'), dateTime(item.lastEditedDate) || '—'],
+        [t('dCompleted'), dateTime(item.closedDate || item.finishedDate || item.resolvedDate) || '—'],
         [t('dDeadline'), item.deadline ? dateOnly(item.deadline) : '—'],
         [t('dProduct'), item.productName || '—'],
       ]
@@ -1244,12 +1263,13 @@ window.__ModuleLoader__.load({
       const [boot, setBoot] = useState(null)
       const [bootError, setBootError] = useState('')
       const [settingsOpen, setSettingsOpen] = useState(false)
-      const [kind, setKind] = useState('overview')
-      const [filter, setFilter] = useState('assignedTo')
-      const [searchInput, setSearchInput] = useState('')
-      const [searchQuery, setSearchQuery] = useState('')
-      const [page, setPage] = useState(1)
-      const [pageFilter, setPageFilter] = useState('all')
+      const [savedView] = useState(readViewSnapshot)
+      const [kind, setKind] = useState(() => ['overview', 'bug', 'story', 'task'].includes(savedView.kind) ? savedView.kind : 'overview')
+      const [filter, setFilter] = useState(() => filtersForKind(savedView.kind).includes(savedView.filter) ? savedView.filter : 'assignedTo')
+      const [searchInput, setSearchInput] = useState(() => typeof savedView.searchQuery === 'string' ? savedView.searchQuery : '')
+      const [searchQuery, setSearchQuery] = useState(() => typeof savedView.searchQuery === 'string' ? savedView.searchQuery : '')
+      const [page, setPage] = useState(() => Math.max(1, Math.floor(Number(savedView.page) || 1)))
+      const [pageFilter, setPageFilter] = useState(() => ['all', 'open', 'done', 'overdue', 'high'].includes(savedView.pageFilter) ? savedView.pageFilter : 'all')
       const [selected, setSelected] = useState(new Set())
       const [batchAction, setBatchAction] = useState(null)
       const [batchBusy, setBatchBusy] = useState(false)
@@ -1279,7 +1299,18 @@ window.__ModuleLoader__.load({
       const [tick, setTick] = useState(0)
       const searchRef = useRef(null)
 
-      useEffect(() => { setPageFilter('all'); setSelected(new Set()); setBatchAction(null); setBatchError('') }, [kind, filter, searchQuery, page])
+      const scopeResetRef = useRef(null)
+      useEffect(() => {
+        const key = [kind, filter, searchQuery, page].join('|')
+        if (scopeResetRef.current === null) { scopeResetRef.current = key; return }
+        if (scopeResetRef.current === key) return
+        scopeResetRef.current = key
+        setPageFilter('all'); setSelected(new Set()); setBatchAction(null); setBatchError('')
+      }, [kind, filter, searchQuery, page])
+      useEffect(() => {
+        if (!boot || !boot.passwordConfigured) return
+        writeViewSnapshot({ kind, filter, searchQuery, page, pageFilter, detail: detail ? { kind: detail.item.kind, id: detail.item.id } : null })
+      }, [boot, kind, filter, searchQuery, page, pageFilter, detail])
 
       const errorText = (error) => (error && error.code ? '[' + error.code + '] ' : '') + (error && error.message ? error.message : String(error || t('unknownError')))
 
@@ -1325,6 +1356,15 @@ window.__ModuleLoader__.load({
         catch (error) { setDetailError(errorText(error)) }
         finally { setDetailLoading(false) }
       }
+
+      const resumedDetailRef = useRef(false)
+      useEffect(() => {
+        if (resumedDetailRef.current || !boot || !boot.passwordConfigured || !savedView.detail) return
+        const saved = savedView.detail
+        if (!saved || !['bug', 'story', 'task'].includes(saved.kind) || !/^\d+$/.test(String(saved.id ?? ''))) { resumedDetailRef.current = true; return }
+        resumedDetailRef.current = true
+        void openDetail({ kind: saved.kind, id: String(saved.id) })
+      }, [boot, savedView])
 
       const reloadDetail = async () => {
         if (!detail) return
