@@ -283,6 +283,12 @@ loadWorkspace 并发请求 /product-all.html 与 /project-browse.html，取 zui-
 - 客户端 Timeline 在每条 comment 下渲染 `.ztw-tl-files a.ztw-tl-file` 链接，target blank，使用 file.url 或 `/file-download-{id}.html`；comment 为空时附件仍显示。
 - 验证：`test/common-scenarios.test.mjs` 详情 fixture 增加 file map，断言 history[0].files；JSDOM 预览给 HISTORY 添加「现场截图.png」并断言 `HISTORY_ATTACHMENT`，控制台错误 0。全量 77 项（76 通过、1 项 live skip）。
 
+## 顶部账号快捷切换（v0.15.2）
+
+- Panel 顶部 `.ztw-conn` 改为 `ztw-accountmenu` 内的 button：主文本用 `accounts` 里当前项的 `label || account`，再拼账号；完整 baseUrl 放进 title。下拉菜单列出 `boot.accounts`，含当前标记及 `account · host` 次要文字。
+- 点选账号调用 `accounts/switch` 后复用 `resetForAccountChange` 清空详情/列表/概览/权限等状态，并显示切换提示；点击菜单外部会关闭。`SettingsForm` 原有切换逻辑不变。
+- 验证：JSDOM 预览断言顶部显示「主账号」而非原始 host、点开菜单有 3 个账号项，切到测试账号并切回主账号后 overview 重新加载，控制台错误 0。全量 77 项（76 通过、1 项 live skip）。
+
 ## 设计参考
 
 - 用户提供的 ZenPilot「禅道领航」工作台设计图（1910×985）可作为设计来源，但原图包含内网地址和用户名，不能入库。脱敏版保存在 `docs/design/reference-zenpilot.png`（敏感区域以不透明色块覆盖），保留要点见 `docs/design/README.md`。

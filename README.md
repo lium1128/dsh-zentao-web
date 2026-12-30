@@ -114,6 +114,11 @@ DSH 升级到 0.4.0-rc.1 后插件被拒载，原因是 `engines.dsh` 仍是 `^0
 - 禅道动作 JSON 的每个 action 除 `comment` 外还带 `files`；此前 `fetchDetail` 只取 comment/extra，导致“解决/修改备注”下的附件不显示。现在历史项新增 `files`（id、name、extension、size、url）。
 - 详情页“最近动态”会在备注下显示附件名链接（新窗口打开；优先用禅道给的 file.url，缺失时用 `/file-download-{id}.html`）。即使动作没有 comment，也会显示附件。
 
+### 顶部账号快捷切换（v0.15.2）
+
+- 顶部连接胶囊从显示原始 `host · account` 改为显示当前账号的**显示名称 + 账号**（例如「ultra · liumiao」），host 留在悬停提示和账号菜单第二行。
+- 点击胶囊直接展开账号菜单（当前账号标记 + 其余账号及地址），点选即可切换；不用再进入设置页。切换会沿用原本的会话/权限/列表/详情重置逻辑。
+
 ## 安装
 
 ### DSH 插件

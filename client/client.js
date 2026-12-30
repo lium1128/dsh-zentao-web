@@ -139,7 +139,7 @@ window.__ModuleLoader__.load({
       accountManagerDesc: '保存多个禅道账号，随时切换。列表、详情与可执行操作都会按当前账号的权限重新读取。',
       accountsTitle: '已保存账号', accountsEmpty: '还没有保存的账号，请添加一个。',
       accountsDesc: '切换后，列表、详情与可执行操作都会按当前账号的禅道权限重新读取。',
-      accountCurrent: '当前', accountSwitch: '切换', accountSwitching: '切换中…',
+      accountCurrent: '当前', accountSwitch: '切换', accountSwitching: '切换中…', accountSwitchTitle: '切换禅道账号', accountSwitchHint: '点击切换账号',
       accountEdit: '编辑', accountDelete: '删除', accountDeleteYes: '确认删除',
       accountDeleteConfirm: '确认删除这个账号？', accountDeleteActive: '删除当前账号后会自动切换到下一个账号。',
       accountAddTitle: '添加账号', accountEditTitle: '编辑账号',
@@ -179,7 +179,7 @@ window.__ModuleLoader__.load({
       accountManagerDesc: 'Save multiple ZenTao accounts and switch any time. Lists, detail and available actions reload with the current account\'s permissions.',
       accountsTitle: 'Saved accounts', accountsEmpty: 'No saved accounts yet. Add one to get started.',
       accountsDesc: 'Switching changes the active ZenTao login; lists, detail and available actions reload with that account\'s permissions.',
-      accountCurrent: 'Current', accountSwitch: 'Switch', accountSwitching: 'Switching…',
+      accountCurrent: 'Current', accountSwitch: 'Switch', accountSwitching: 'Switching…', accountSwitchTitle: 'Switch ZenTao account', accountSwitchHint: 'Click to switch account',
       accountEdit: 'Edit', accountDelete: 'Delete', accountDeleteYes: 'Delete account',
       accountDeleteConfirm: 'Delete this account?', accountDeleteActive: 'Deleting the current account automatically switches to the next one.',
       accountAddTitle: 'Add an account', accountEditTitle: 'Edit account',
@@ -1254,6 +1254,9 @@ window.__ModuleLoader__.load({
       const [batchAction, setBatchAction] = useState(null)
       const [batchBusy, setBatchBusy] = useState(false)
       const [batchError, setBatchError] = useState('')
+      const [accountMenuOpen, setAccountMenuOpen] = useState(false)
+      const [accountSwitchBusy, setAccountSwitchBusy] = useState('')
+      const [accountSwitchError, setAccountSwitchError] = useState('')
       const [list, setList] = useState(null)
       const [loading, setLoading] = useState(false)
       const [listError, setListError] = useState('')
@@ -1382,15 +1385,36 @@ window.__ModuleLoader__.load({
         setTick((n) => n + 1)
       }
 
-      const handleSettingsState = (next) => {
-        setBoot(next); setBootError(''); setSettingsOpen(true)
+      const resetForAccountChange = (next) => {
+        setBoot(next); setBootError('')
         setDetail(null); setDetailError(''); setDetailLoading(false); setActionDialog(null); setActionError(''); setNotice('')
         setSearchInput(''); setSearchQuery('')
         setList(null); setOverview(null); setOverviewError(''); setOverviewLoading(false); setPage(1); setTick((n) => n + 1)
         setCreateMenu(false); setWorkspaceOpen(false); setFormCtx(null); setSceneNotice('')
         setPermissions(null); setPermissionError('')
       }
+      const handleSettingsState = (next) => { resetForAccountChange(next); setSettingsOpen(true) }
+      const switchAccountFromHero = async (id) => {
+        if (!id || id === boot?.activeAccountId) { setAccountMenuOpen(false); return }
+        setAccountSwitchBusy(String(id)); setAccountSwitchError('')
+        try {
+          const next = await api('accounts/switch', { id })
+          resetForAccountChange(next)
+          setSceneNotice(t('accountSwitched') + ' · ' + (next.settings?.account || ''))
+          setAccountMenuOpen(false)
+        } catch (error) { setAccountSwitchError(errorText(error)) }
+        finally { setAccountSwitchBusy('') }
+      }
+      useEffect(() => {
+        if (!accountMenuOpen) return undefined
+        const onPointer = (event) => { if (!(event.target && event.target.closest && event.target.closest('.ztw-accountmenu'))) setAccountMenuOpen(false) }
+        document.addEventListener('pointerdown', onPointer)
+        return () => document.removeEventListener('pointerdown', onPointer)
+      }, [accountMenuOpen])
 
+      const activeAccount = (boot?.accounts || []).find((item) => item.id === boot?.activeAccountId) || null
+      const activeAccountName = activeAccount?.label || activeAccount?.account || boot?.settings?.account || ''
+      const activeAccountSub = activeAccount?.label && activeAccount?.account && activeAccount.account !== activeAccount.label ? ' · ' + activeAccount.account : ''
       const configured = Boolean(boot?.settings?.baseUrl)
       const ready = configured && Boolean(boot?.passwordConfigured)
       const refreshing = loading || overviewLoading
@@ -1427,10 +1451,18 @@ window.__ModuleLoader__.load({
             h('h1', { className: 'ztw-title' }, t('title')),
             h('p', { className: 'ztw-sub' }, t('subtitle')))),
         h('div', { className: 'ztw-hero-actions' },
-          configured ? h('span', { className: 'ztw-conn', title: t('connected') },
-            h('span', { className: 'ztw-dot' }),
-            h('span', { className: 'ztw-conntext' }, hostOf(boot.settings.baseUrl)),
-            h('span', { className: 'ztw-conntail' }, '· ' + (boot.settings.account || ''))) : null,
+          configured ? h('div', { className: 'ztw-accountmenu', style: { position: 'relative' } },
+            h('button', { type: 'button', className: 'ztw-conn', title: t('accountSwitchHint') + ' · ' + boot.settings.baseUrl, 'aria-haspopup': 'menu', 'aria-expanded': accountMenuOpen, style: { cursor: 'pointer' },
+              onClick: () => { setAccountSwitchError(''); setAccountMenuOpen((open) => !open) } },
+              h('span', { className: 'ztw-dot' }), h('span', { className: 'ztw-conntext' }, activeAccountName + activeAccountSub), h('span', { className: 'ztw-conntail' }, ' ▾')),
+            accountMenuOpen ? h('div', { role: 'menu', 'aria-label': t('accountSwitchTitle'), style: { position: 'absolute', right: 0, top: 'calc(100% + 8px)', zIndex: 30, width: 280, padding: 10, background: 'var(--ztw-surface)', border: '1px solid var(--ztw-line)', borderRadius: 14, boxShadow: 'var(--ztw-shadow)' } },
+              h('div', { style: { fontSize: 12, fontWeight: 600, padding: '2px 6px 6px' } }, t('accountSwitchTitle')),
+              (boot.accounts || []).map((item) => h('button', { key: item.id, type: 'button', role: 'menuitemradio', 'aria-checked': item.id === boot.activeAccountId, disabled: Boolean(accountSwitchBusy),
+                onClick: () => { void switchAccountFromHero(item.id) },
+                style: { display: 'block', width: '100%', textAlign: 'left', padding: '8px 10px', marginTop: 4, borderRadius: 10, border: '1px solid ' + (item.id === boot.activeAccountId ? 'var(--ztw-accent)' : 'var(--ztw-line-soft)'), background: item.id === boot.activeAccountId ? 'var(--ztw-surface-2)' : 'transparent', cursor: 'pointer' } },
+                h('div', { style: { fontWeight: 600 } }, (item.label || item.account) + (item.id === boot.activeAccountId ? ' · ' + t('accountCurrent') : '')),
+                h('div', { style: { fontSize: 11, color: 'var(--ztw-text-3)' } }, (item.label ? item.account + ' · ' : '') + hostOf(item.baseUrl)))),
+              accountSwitchError ? h('div', { className: 'ztw-alert ztw-alert-error', role: 'alert', style: { marginTop: 8 } }, h(Icon, { name: 'alert', size: 14 }), h('span', null, accountSwitchError)) : null) : null) : null,
           boot ? h(Btn, { icon: 'plus', kind: 'primary', disabled: !ready, onClick: () => setCreateMenu(true) }, t('create')) : null,
           boot ? h(Btn, { icon: 'folder', disabled: !ready, onClick: () => setWorkspaceOpen(true) }, t('workspace')) : null,
           configured ? h('button', { type: 'button', className: 'ztw-iconbtn', title: t('refresh'), 'aria-label': t('refresh'), disabled: refreshing,
