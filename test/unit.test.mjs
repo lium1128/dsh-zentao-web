@@ -76,6 +76,20 @@ test('client remembers the last view, uses readable kind labels, and shows compl
   assert.match(source, /dCompleted: '完成时间'/)
 })
 
+test('client keeps list and detail in a wide split pane with a narrow back fallback', () => {
+  const source = readFileSync(new URL('../client/client.js', import.meta.url), 'utf8')
+  assert.match(source, /className: 'ztw-workspace' \+ \(detailNode \? ' ztw-has-detail' : ''\)/)
+  assert.match(source, /className: 'ztw-detailpane'/)
+  assert.match(source, /className: 'ztw-detailback'/)
+  assert.match(source, /className: 'ztw-detailclose'/)
+  assert.match(source, /ztw-item-active/)
+  assert.match(source, /@container ztw-panel \(min-width: 1000px\)/)
+  assert.match(source, /@container ztw-panel \(max-width: 999px\)/)
+  assert.match(source, /\.ztw-workspace\.ztw-has-detail \.ztw-master \{ display: none; \}/)
+  assert.match(source, /detailRequestRef/)
+  assert.doesNotMatch(source, /hasDetail/)
+})
+
 test('stripHtml turns block tags and breaks into newlines', () => {
   assert.equal(stripHtml('<p>a</p><p>b<br>c</p>'), 'a\nb\nc')
   assert.equal(stripHtml('a &amp; b &lt;c&gt;'), 'a & b <c>')

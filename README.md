@@ -28,7 +28,7 @@
 
 ![切换账号后，新建入口按新账号权限刷新（演示数据）](docs/screenshots/account-permissions.png)
 
-> 以上为 1440px 演示数据。全部 22 张界面图见 [`docs/screenshots/`](docs/screenshots/README.md)，用户提供的参考设计图（已脱敏）见 [`docs/design/`](docs/design/README.md)。面板使用 DSH 宿主设计令牌并保留 fallback，布局用容器查询随宿主宽度自适应，窄于 760px 时统计卡、详情与表单会自动折行。
+> 以上为 1440px 演示数据。全部 22 张界面图见 [`docs/screenshots/`](docs/screenshots/README.md)，用户提供的参考设计图（已脱敏）见 [`docs/design/`](docs/design/README.md)。面板使用 DSH 宿主设计令牌并保留 fallback，布局用容器查询随宿主宽度自适应：容器宽于 1000px 时列表与详情左右并排、详情独立滚动；窄于 1000px 时回到单页详情并保留返回列表；760px 以下统计卡、详情与表单继续折行。
 
 ## 能力
 
@@ -40,7 +40,7 @@
 | 已完成 | 「我的贡献」中的完成类范围（`scope=contribute`）：缺陷 `resolvedBy` / `closedBy`、需求 `closedBy` / `reviewedBy`、任务 `finishedBy` / `closedBy`；同样按最后更新时间倒序 |
 | 搜索 | 按标题关键词或编号（如 `#12345`）搜索该类型的「我的工作 + 我的贡献」；每个范围最多扫描 500 条，界面显示已扫描/总数/是否截断；结果按最后更新时间倒序 |
 | 概览 | 汇总四个原生桶：指派给我、待我评审、已逾期、3 天内到期、高优 P1–P2；按 逾期 → 优先级 → 截止日 排出优先队列（最多 12 条） |
-| 详情 | 描述、状态、负责人、时间、最近 40 条动态（actions） |
+| 详情 | 描述、状态、负责人、时间、最近 40 条动态（actions）；宽屏主从左右分栏，选中项高亮，窄屏保留返回列表 |
 | 写 | 基础五种：备注（bug/story/task）、指派、解决 Bug、关闭 Bug、重新激活 Bug；v0.9.0 按详情工具栏与禅道真实动作表单补齐 Bug 确认、需求评审/变更/关闭/激活、任务开始/完成/暂停/继续/取消/关闭/激活/记录工时 |
 | 快捷操作 | 列表卡片按该条目的服务端能力直接 备注 / 指派 / 解决（仅显示有权且当前状态可用的动作），`/` 聚焦搜索框 |
 | 工作区 | 右上「产品与项目」列出产品/项目摘要与统计；新建入口和从产品卡提需求/提 Bug 均按权限显示，或外链打开禅道页面 |
@@ -124,6 +124,13 @@ DSH 升级到 0.4.0-rc.1 后插件被拒载，原因是 `engines.dsh` 仍是 `^0
 - 面板把当前页签、范围筛选、搜索词、页码、当前页筛选和打开的详情保存到 `localStorage`（`dsh-zentao-web:view:v1`）；下次打开面板时恢复这些位置，并重新拉取详情数据。切换账号仍会清空详情、列表和缓存，不会串账号。
 - 首页和列表卡片类型标签从 `BUG / STORY / TASK` 改为中文「缺陷 / 需求 / 任务」（英文界面为 `Bug / Story / Task`），首页混排可直接区分类型。
 - 列表卡片显示「完成于 YYYY-MM-DD」，优先级为 `closedDate` → `finishedDate` → `resolvedDate`；详情事实栏新增「完成时间」。`normalizeItem` 补齐透传 `closedDate` 和 `finishedDate`。
+
+### 宽屏主从分栏与窄屏回退（v0.16.0）
+
+- 宽屏（容器 ≥ 1000px）下，列表/概览留在左侧，详情在右侧面板打开；点击另一条记录原地替换详情，不跳转整页，当前卡片高亮（`aria-current`）。
+- 详情面板独立滚动并吸顶，支持「关闭详情」；切换页签、范围筛选、搜索或页码时自动收起详情。
+- 窄屏（容器 < 1000px）下详情占满主区，显示「返回列表」按钮，保持原来的列表 ↔ 详情浏览节奏。
+- 列表和概览在详情打开时保持挂载（不再整页替换），详情加载失败只在详情面板里提示并支持重试；快速连续点选通过请求序号防串台。
 
 ## 安装
 
@@ -266,7 +273,8 @@ ZENTAO_WEB_CONNECTION_TEST=1 node --test test/live.test.mjs   # 可选：对真�
 - 批量操作（v0.12.0）：JSDOM 预览勾选两条缺陷并批量备注，断言两条 `act:comment` 请求的 id 与注释一致，成功后弹窗关闭并显示「批量操作完成」；未选择条目时无批量操作条。
 - 插件更新（v0.15.0）：`test/updater.test.mjs` 4 项覆盖 semver 比较/tag 选择、只检查不修改、脏工作区拒绝、fetch+ff-only 更新；设置页自动检查并显示版本，新版本由用户选择「立即更新 / 暂不更新」。
  - 浏览位置、类型标签与完成时间（v0.15.3）：`test/unit.test.mjs` 新增静态回归断言覆盖 localStorage 视图快照、中文类型标签和完成时间字段，并验证 `normalizeItem` 透传 `closedDate` / `finishedDate`；JSDOM 预览断言刷新后恢复打开的详情、恢复「需求 → 未完成」列表位置、概览显示「缺陷 / 需求」、已关闭需求卡片显示「完成于」且详情含完成时间，控制台错误 0。
- - 全量 `node --test`：78 项（77 通过、1 项 live 默认 skip）。
+- 全量 `node --test`：78 项（77 通过、1 项 live 默认 skip）。
+- 主从分栏（v0.16.0）：`test/unit.test.mjs` 新增静态回归断言覆盖 `ztw-workspace` / `ztw-detailpane` / 选中高亮、1000px/999px 容器查询和详情请求序号；JSDOM 预览断言宽屏同时存在列表与详情、当前卡片高亮、关闭详情后详情面板移除，并输出 900px 窄屏截图验证单页详情与「返回列表」；全量 79 项（78 通过、1 项 live skip），控制台错误 0，22 张文档截图同步更新。
 - 真实禅道 11.2 只读联调：登录得到 `protocol=legacy`；`story reviewBy` 当前页 5 条且 `productTitle` 映射为产品名；story #6 详情与能力探测；`/product-all.html` 与 `/project-all.html` 得到产品 total 17 / 项目 total 10（当前页各 10 行）；六类创建权限中只有 `bugCreate=true`；bug 创建页正确选到 `dataform` 并解析 18 个字段。该实例未执行真实写操作。
 - DSH 宿主重载（v0.8.0）：`plugin_manager` 禁用/启用 `dsh-zentao-web` 均返回 `applied`；随后 `zentao_web_list` 对 11.2 当前账号的 `story reviewBy` 返回 total 5、5 条数据且 `productName` 正常，`bug assignedTo` 返回 total 0；`zentao_web_get` story #6 成功并返回空能力（`actions: []`、`comment: false`）。
 

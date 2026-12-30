@@ -297,6 +297,15 @@ loadWorkspace 并发请求 /product-all.html 与 /project-browse.html，取 zui-
 - `ItemCard`（概览与列表共用）优先取 `closedDate || finishedDate || resolvedDate` 显示「完成于」（日期），详情事实栏新增「完成时间」并显示到秒；`lib/work.mjs` 的 `normalizeItem` 透传 `closedDate` / `finishedDate`。类型标签使用中文「缺陷/需求/任务」。
 - 验证：`test/unit.test.mjs` 断言字段透传与客户端关键源码；JSDOM 预览用 `root.unmount()` 后重新挂载模拟刷新，断言详情自动恢复到 #52031、列表恢复「需求 → 未完成」、概览类型为「缺陷/需求」、关闭需求卡片含「完成于 2026-12-19」且详情含完成时间，控制台错误 0。全量 78 项（77 通过、1 项 live skip）。
 
+## 宽屏主从分栏与窄屏回退（v0.16.0）
+
+- `Panel` 不再在 `detail` / `detailLoading` 时提前 `return frame(DetailView…)`，而是始终渲染 `.ztw-workspace`：左侧 `.ztw-master` 保留工具栏、概览/列表内容，右侧 `.ztw-detailpane` 承载 `DetailView`、加载态或错误态（带重试）。
+- `detailTarget` 记录当前选中项，驱动 `ItemCard` 的 `active` / `.ztw-item-active` / `aria-current`；`detailRequestRef` 作为请求序号丢弃过期响应，避免快速点选或关闭后旧响应覆盖新状态。
+- `.ztw-shell` 最大宽度从 1160px 放宽到 1480px；`.ztw-root` 仍是命名容器 `ztw-panel`。`@container ztw-panel (min-width: 1000px)` 时 `.ztw-workspace.ztw-has-detail` 使用 `0.95fr / 1.25fr` 双列，详情 `.ztw-detailpane` `position: sticky; top: 0; max-height: var(--ztw-detail-height); overflow: auto`；`--ztw-detail-height` 由 `ResizeObserver` 按根容器高度写入。
+- `@container ztw-panel (max-width: 999px)` 时隐藏 `.ztw-master`，显示详情栏里的 `.ztw-detailback`（返回列表）并隐藏 `.ztw-detailclose`；错误/加载态同样带返回/关闭按钮。宽屏默认显示「关闭详情」并隐藏返回按钮。
+- 切换页签、筛选、搜索、页码或切换账号时立即 `closeDetail()`，并通过 `scopeResetRef` effect 兜底清理；详情 pane 自身在切换条目时滚回顶部。
+- 验证：`test/unit.test.mjs` 增加静态回归；JSDOM 预览断言 `.ztw-workspace.ztw-has-detail` 同时含 `.ztw-master` 与 `.ztw-detailpane`、当前卡片 `.ztw-item-active` 含 #52031、关闭后详情面板消失，并生成 `/tmp/ztw-preview/split-detail-narrow.png`（900px）人工确认窄屏回退；全量 79 项（78 通过、1 项 live skip），控制台错误 0。
+
 ## 设计参考
 
 - 用户提供的 ZenPilot「禅道领航」工作台设计图（1910×985）可作为设计来源，但原图包含内网地址和用户名，不能入库。脱敏版保存在 `docs/design/reference-zenpilot.png`（敏感区域以不透明色块覆盖），保留要点见 `docs/design/README.md`。
